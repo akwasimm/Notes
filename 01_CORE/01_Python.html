@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Study Notes - Topper's Scanned Notebook</title>
+  <!-- Google Fonts for Handwritten and Sketchy Style -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@400;700&family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --paper-bg: #fcf9f2;
+      --rule-color: rgba(181, 210, 255, 0.5);
+      --margin-color: rgba(255, 123, 114, 0.8);
+      --marker-red: #cc2936;
+      --gel-blue: #1b4965;
+      --pencil-black: #2b2d42;
+      --highlighter-yellow: rgba(255, 230, 0, 0.45);
+      --highlighter-pink: rgba(255, 150, 180, 0.45);
+      --highlighter-blue: rgba(150, 220, 255, 0.45);
+      --shadow-color: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #e5e5f7;
+      background-image: radial-gradient(#d3d3f5 1px, transparent 0), radial-gradient(#d3d3f5 1px, #e5e5f7 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      font-family: 'Patrick Hand', cursive;
+      color: var(--gel-blue);
+      font-size: 19px;
+      line-height: 1.6;
+      padding: 20px 10px;
+    }
+
+    /* Print & Floating Menu Styling */
+    .top-menu {
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px var(--shadow-color);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .top-menu h1 {
+      font-size: 1.3rem;
+      color: var(--pencil-black);
+    }
+
+    .btn-action {
+      background: #4a4e69;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Architects Daughter', sans-serif;
+      font-weight: bold;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #22223b;
+      transform: scale(1.05);
+    }
+
+    /* Notebook Page Styling */
+    .notebook {
+      max-width: 950px;
+      margin: 0 auto;
+      background-color: var(--paper-bg);
+      background-image: linear-gradient(var(--rule-color) 1px, transparent 1px);
+      background-size: 100% 2.2rem;
+      position: relative;
+      box-shadow: 2px 5px 25px rgba(0,0,0,0.15), 
+                  -2px 0 10px rgba(0,0,0,0.05);
+      border-radius: 4px;
+      padding: 3rem 1.5rem 3rem 4rem; /* Leave room for red margin line */
+      overflow: hidden;
+    }
+
+    /* The Red Margin Line */
+    .notebook::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3.2rem;
+      width: 2px;
+      background-color: var(--margin-color);
+      z-index: 2;
+    }
+
+    /* Soft paper texture overlay */
+    .paper-texture {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.04;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      z-index: 10;
+    }
+
+    /* Binder Holes on the extreme left */
+    .binder-holes {
+      position: absolute;
+      top: 0;
+      left: 0.8rem;
+      width: 1.5rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 2rem 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .hole {
+      width: 16px;
+      height: 16px;
+      background: #444;
+      border-radius: 50%;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.8), 2px 2px 2px rgba(255,255,255,0.4);
+    }
+
+    /* Custom Highlight CSS */
+    .hl {
+      background-color: var(--highlighter-yellow);
+      padding: 2px 6px;
+      border-radius: 30% 10% 25% 12% / 15% 18% 12% 20%;
+      display: inline;
+    }
+
+    .hl-pink {
+      background-color: var(--highlighter-pink);
+      padding: 2px 6px;
+      border-radius: 12% 30% 15% 25% / 20% 12% 18% 15%;
+      display: inline;
+    }
+
+    /* Red marker titles */
+    h2.section-title {
+      font-family: 'Permanent Marker', cursive;
+      color: var(--marker-red);
+      font-size: 2.2rem;
+      margin-top: 2rem;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+      border-bottom: 3px double var(--marker-red);
+      padding-bottom: 5px;
+      transform: rotate(-1deg);
+      display: inline-block;
+    }
+
+    h3.question-title {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      color: var(--marker-red);
+      font-size: 1.65rem;
+      margin-top: 1.8rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .q-num {
+      background-color: var(--marker-red);
+      color: var(--paper-bg);
+      border-radius: 50% 40% 45% 50% / 40% 45% 50% 55%;
+      width: 28px;
+      height: 28px;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transform: rotate(-5deg);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    /* Answer content wrapper */
+    .answer {
+      margin-bottom: 2rem;
+      padding-left: 0.5rem;
+    }
+
+    .answer p {
+      margin-bottom: 0.6rem;
+    }
+
+    /* Bullet points styling */
+    .bullets {
+      list-style: none;
+      margin-left: 1.2rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .bullets li {
+      position: relative;
+      margin-bottom: 0.4rem;
+    }
+
+    .bullets li::before {
+      content: '👉';
+      position: absolute;
+      left: -1.2rem;
+      top: -1px;
+    }
+
+    /* Hand-drawn Table styling */
+    .sketchy-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2rem 0;
+      font-family: 'Patrick Hand', cursive;
+      background: rgba(255,255,255,0.5);
+      transform: rotate(0.5deg);
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.03);
+    }
+
+    .sketchy-table th, .sketchy-table td {
+      border: 2px solid var(--gel-blue);
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .sketchy-table th {
+      background-color: rgba(27, 73, 101, 0.1);
+      color: var(--marker-red);
+      font-family: 'Caveat', cursive;
+      font-size: 1.3rem;
+    }
+
+    /* Code block styling - mimics handwritten code */
+    .code-block {
+      background: rgba(27, 73, 101, 0.05);
+      border: 1px dashed var(--gel-blue);
+      border-radius: 6px;
+      padding: 10px 15px;
+      margin: 1rem 0;
+      font-family: 'Architects Daughter', monospace;
+      font-size: 0.95rem;
+      color: #0d3b66;
+      white-space: pre-wrap;
+      word-break: break-all;
+      position: relative;
+    }
+
+    .code-block::after {
+      content: "[Python Code]";
+      position: absolute;
+      top: 2px;
+      right: 5px;
+      font-size: 0.7rem;
+      opacity: 0.5;
+    }
+
+    /* Callout & Sticky note boxes */
+    .callout {
+      margin: 1.5rem 0;
+      padding: 15px 20px;
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 3px 5px 12px rgba(0,0,0,0.08);
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      line-height: 1.3;
+    }
+
+    .callout-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tip {
+      background-color: #fefae0;
+      border-left: 5px solid #d4a373;
+      transform: rotate(-1.5deg);
+    }
+
+    .mistake {
+      background-color: #fec5bb;
+      border-left: 5px solid #f07167;
+      transform: rotate(1deg);
+    }
+
+    .remember {
+      background-color: #d8f3dc;
+      border-left: 5px solid #52b788;
+      transform: rotate(-0.5deg);
+    }
+
+    .asked {
+      background-color: #e0f2fe;
+      border-left: 5px solid #38bdf8;
+      transform: rotate(1.2deg);
+    }
+
+    /* Rough SVGs & Visual layout */
+    .visual-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 1.5rem 0;
+    }
+
+    .hand-drawn-svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Decorative Margin Doodles */
+    .doodle {
+      position: absolute;
+      opacity: 0.45;
+      font-family: 'Caveat', cursive;
+      font-size: 2rem;
+      pointer-events: none;
+      color: var(--pencil-black);
+    }
+
+    /* Dividers */
+    .divider {
+      text-align: center;
+      margin: 2.5rem 0 1.5rem 0;
+      opacity: 0.6;
+    }
+
+    /* Quick navigation for high questions list */
+    .quick-nav {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px var(--shadow-color);
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .quick-nav h3 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      color: var(--pencil-black);
+    }
+
+    .quick-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .quick-nav-links a {
+      text-decoration: none;
+      background: #f0f0f5;
+      color: #333;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .quick-nav-links a:hover {
+      background: var(--marker-red);
+      color: white;
+    }
+
+    /* Filter styling */
+    .filter-section {
+      margin-bottom: 15px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Print Override styling */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .top-menu, .quick-nav, .filter-section {
+        display: none !important;
+      }
+      .notebook {
+        box-shadow: none;
+        border: none;
+        padding: 1.5rem 1rem 1.5rem 3rem;
+        background-color: white;
+      }
+      .notebook::before {
+        left: 2.2rem;
+      }
+    }
+
+    /* Sticky Index styling for top 20 list */
+    .top-20-badge {
+      display: inline-block;
+      background: var(--marker-red);
+      color: white;
+      font-family: 'Architects Daughter', sans-serif;
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+      transform: rotate(-2deg);
+    }
+
+    /* Responsive scaling adjustments */
+    @media (max-width: 768px) {
+      .notebook {
+        padding: 2.5rem 1rem 2.5rem 2.5rem;
+      }
+      .notebook::before {
+        left: 2rem;
+      }
+      .binder-holes {
+        display: none;
+      }
+      body {
+        font-size: 17px;
+      }
+      h2.section-title {
+        font-size: 1.8rem;
+      }
+      h3.question-title {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Print Options Menu -->
+  <div class="top-menu">
+    <h1>📝 Python Topper's Placement Notes</h1>
+    <div>
+      <button class="btn-action" onclick="window.print()">🖨️ Save as PDF / Print</button>
+    </div>
+  </div>
+
+  <!-- Quick Section Jump index -->
+  <div class="quick-nav">
+    <h3>📂 Quick Notebook Jump Links:</h3>
+    <div class="quick-nav-links">
+      <a href="#sec-top20">⭐ TOP 20 MUST-KNOWS</a>
+      <a href="#sec1">📘 SECTION 1: Basics</a>
+      <a href="#sec2">📗 SECTION 2: Core Concepts</a>
+      <a href="#sec3">📕 SECTION 3: Comparisons</a>
+      <a href="#sec4">📙 SECTION 4: Scenarios</a>
+      <a href="#sec5">📒 SECTION 5: Advanced</a>
+      <a href="#sec6">📐 SECTION 6: Architecture</a>
+      <a href="#sec7">⚡ SECTION 7: Rapid Fire</a>
+    </div>
+  </div>
+
+  <div style="max-width:950px; margin: 0 auto 15px auto;">
+    <div class="filter-section">
+      <span style="font-family:'Architects Daughter', sans-serif; font-size: 0.9rem; align-self: center;">🔍 Filter:</span>
+      <button class="btn-action" style="background:#cc2936; font-size:0.8rem;" onclick="filterQuestions('all')">Show All Notes</button>
+      <button class="btn-action" style="background:#38bdf8; font-size:0.8rem;" onclick="filterQuestions('top20')">Show ⭐ Top 20 Must-Knows Only</button>
+    </div>
+  </div>
+
+  <div class="notebook">
+    <div class="paper-texture"></div>
+    <div class="binder-holes">
+      <div class="hole"></div>
+      <div class="hole"></div>
+      <div class="hole"></div>
+      <div class="hole"></div>
+      <div class="hole"></div>
+      <div class="hole"></div>
+      <div class="hole"></div>
+      <div class="hole"></div>
+      <div class="hole"></div>
+      <div class="hole"></div>
+    </div>
+
+    <!-- Marginal doodle indicators -->
+    <div class="doodle" style="top: 2%; right: 8%; transform: rotate(15deg);">💡</div>
+    <div class="doodle" style="top: 15%; right: 4%; transform: rotate(-10deg);">🐍</div>
+    <div class="doodle" style="top: 35%; right: 7%; transform: rotate(20deg);">☕</div>
+    <div class="doodle" style="top: 55%; right: 3%; transform: rotate(-5deg);">🚀</div>
+    <div class="doodle" style="top: 75%; right: 6%; transform: rotate(12deg);">📚</div>
+    <div class="doodle" style="top: 92%; right: 5%; transform: rotate(-15deg);">✨</div>
+
+    <!-- Title Header Page Block -->
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <h1 style="font-family: 'Permanent Marker', cursive; font-size: 3.2rem; color: var(--marker-red); text-transform: uppercase; transform: rotate(-2deg); margin-top: 1.5rem;">
+        Python Prep Book
+      </h1>
+      <p style="font-family: 'Caveat', cursive; font-size: 1.7rem; color: var(--gel-blue); font-weight: bold; margin-top: 0.5rem;">
+        "Last-minute short notes written in deep Hinglish style for quick placement rounds! 🔥"
+      </p>
+      <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+    </div>
+
+    <!-- TOP 20 SUMMARY INDEX -->
+    <div id="sec-top20">
+      <h2 class="section-title">⭐ TOP 20 MUST-KNOWS INDEX</h2>
+      <p style="margin-bottom: 1rem;">Agar placement ke liye time kam hai, toh in <span class="hl">Top 20 questions</span> ko sabse pehle chaat lo!</p>
+      <table class="sketchy-table">
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Question Name</th>
+            <th>Priority Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>What is Python? Why popular?</td><td><a href="#q1" style="color:var(--marker-red);">Q1</a></td></tr>
+          <tr><td>2</td><td>List vs Tuple</td><td><a href="#q6" style="color:var(--marker-red);">Q6</a></td></tr>
+          <tr><td>3</td><td>Mutable vs Immutable</td><td><a href="#q9" style="color:var(--marker-red);">Q9</a></td></tr>
+          <tr><td>4</td><td>*args & **kwargs</td><td><a href="#q30" style="color:var(--marker-red);">Q30</a></td></tr>
+          <tr><td>5</td><td>List Comprehension</td><td><a href="#q41" style="color:var(--marker-red);">Q41</a></td></tr>
+          <tr><td>6</td><td>Four Pillars of OOP</td><td><a href="#q51" style="color:var(--marker-red);">Q51</a></td></tr>
+          <tr><td>7</td><td>__init__() method</td><td><a href="#q53" style="color:var(--marker-red);">Q53</a></td></tr>
+          <tr><td>8</td><td>What is self?</td><td><a href="#q54" style="color:var(--marker-red);">Q54</a></td></tr>
+          <tr><td>9</td><td>Inheritance and patterns</td><td><a href="#q56" style="color:var(--marker-red);">Q56</a></td></tr>
+          <tr><td>10</td><td>@staticmethod vs @classmethod</td><td><a href="#q64" style="color:var(--marker-red);">Q64</a></td></tr>
+          <tr><td>11</td><td>try/except/else/finally block</td><td><a href="#q69" style="color:var(--marker-red);">Q69</a></td></tr>
+          <tr><td>12</td><td>Deep copy vs Shallow copy</td><td><a href="#q77" style="color:var(--marker-red);">Q77</a></td></tr>
+          <tr><td>13</td><td>is vs ==</td><td><a href="#q78" style="color:var(--marker-red);">Q78</a></td></tr>
+          <tr><td>14</td><td>Generator vs List</td><td><a href="#q82" style="color:var(--marker-red);">Q82</a></td></tr>
+          <tr><td>15</td><td>File Handling and 'with' syntax</td><td><a href="#q91" style="color:var(--marker-red);">Q91</a></td></tr>
+          <tr><td>16</td><td>Virtual environments concept</td><td><a href="#q92" style="color:var(--marker-red);">Q92</a></td></tr>
+          <tr><td>17</td><td>Swap variables in one line</td><td><a href="#q100" style="color:var(--marker-red);">Q100</a></td></tr>
+          <tr><td>18</td><td>Mutable default arguments trap</td><td><a href="#q105" style="color:var(--marker-red);">Q105</a></td></tr>
+          <tr><td>19</td><td>Decorators usage</td><td><a href="#q113" style="color:var(--marker-red);">Q113</a></td></tr>
+          <tr><td>20</td><td>if __name__ == '__main__' magic</td><td><a href="#q121" style="color:var(--marker-red);">Q121</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 1: Basics / Fundamentals
+         ============================================== -->
+    <div id="sec1">
+      <h2 class="section-title">📘 SECTION 1: Basics / Fundamentals</h2>
+
+      <!-- Q1 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q1">
+        <h3 class="question-title">
+          <span class="q-num">1</span> What is Python? Why is it so popular? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Python ek lightweight, high-level aur <span class="hl">dynamically-typed programming language</span> hai jiska syntax bilkul English jaisa clean aur straightforward hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Tumhe semicolons, curly braces aur redundant types ki tension nahi leni padti. Code fatfat likho aur output pao.</p>
+          <p><strong>Popular kyun hai?</strong> Iska use web development (Django), Data Science, Machine Learning aur Automation mein bheed ke hota hai. Badi community hai, toh help aasani se milti hai.</p>
+          <ul class="bullets">
+            <li>Easy-to-read syntax</li>
+            <li>Inbuilt massive libraries (Pandas, Numpy, Request)</li>
+            <li>Cross-platform support</li>
+          </ul>
+          <div class="callout tip">
+            <div class="callout-title">Interview Tip 💡</div>
+            Guido van Rossum ne ise 1991 mein banaya tha. Interviewer ko btao ki iska naam actual snake ke upar nahi balki unke favourite comedy show 'Monty Python's Flying Circus' par pada tha!
+          </div>
+          <p><strong>Yaad rakho:</strong> Python readability focus karta hai, isliye developers ka favourite hai.</p>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-block" id="q2">
+        <h3 class="question-title"><span class="q-num">2</span> What are the key features of Python?</h3>
+        <div class="answer">
+          <p>Python simple, visual aur super versatile hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Iske unique features developers ki development speed ko double kar dete hain.</p>
+          <ul class="bullets">
+            <li><strong>Easy-to-learn:</strong> Sahi mein, thoda English aati hai toh samajh aa jayega.</li>
+            <li><strong>Dynamically Typed:</strong> Data type explicitly define nahi karna padta.</li>
+            <li><strong>Interpreted:</strong> Line by line execution hoti hai.</li>
+            <li><strong>Free & Open Source:</strong> Free download karo, customize karo.</li>
+            <li><strong>Extensible:</strong> C ya C++ ke codes isme integrate ho jate hain.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Highly readable aur flexible language hai jo multi-paradigm (OOPs aur Functional dono) support karti hai.</p>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-block" id="q3">
+        <h3 class="question-title"><span class="q-num">3</span> Is Python an interpreted or compiled language? Explain.</h3>
+        <div class="answer">
+          <p>Technically, Python <span class="hl">dono compilation aur interpretation</span> use karta hai par user ko bas interpreted feel hota hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab hum code run karte hain, toh pehle Python silently humare code ko internal <span class="hl-pink">Bytecode (`.pyc` file)</span> mein compile karta hai. Phir us Bytecode ko Python Virtual Machine (PVM) line-by-line interpret karti hai.</p>
+          
+          <div class="visual-wrapper">
+            <!-- Sketchy SVG Diagram -->
+            <svg class="hand-drawn-svg" width="350" height="110" viewBox="0 0 350 110" style="background:#fff7ed; border: 1.5px dashed var(--pencil-black); padding: 5px;">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <rect x="10" y="30" width="70" height="40" rx="5" />
+                <path d="M 80 50 L 110 50" />
+                <rect x="110" y="30" width="100" height="40" rx="5" />
+                <path d="M 210 50 L 240 50" />
+                <rect x="240" y="30" width="80" height="40" rx="5" />
+              </g>
+              <g font-family="Caveat" font-size="16" fill="currentColor">
+                <text x="20" y="55">Source Code</text>
+                <text x="120" y="55">Bytecode (.pyc)</text>
+                <text x="250" y="55">PVM / CPU</text>
+                <text x="85" y="25" fill="red">Compile</text>
+                <text x="212" y="25" fill="blue">Interpret</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Yaad rakho:</strong> Python basically ek interpreted language hai kyunki runtime end-user ko line-by-line validation hi milti hai.</p>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-block" id="q4">
+        <h3 class="question-title"><span class="q-num">4</span> What is the difference between Python 2 and Python 3?</h3>
+        <div class="answer">
+          <p>Python 2 purana tha aur legacy systems ke liye use hota tha, jabki Python 3 modern and performant hai aur default ban chuka hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Python 3 ne kafi purane design faults ko improve kiya. Dono backward compatible nahi hain!</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Python 2</th>
+                <th>Python 3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Print Statement</td>
+                <td><code>print "Hello"</code></td>
+                <td><code>print("Hello")</code> (brackets mandatory)</td>
+              </tr>
+              <tr>
+                <td>Division</td>
+                <td><code>5 / 2</code> gives <code>2</code> (integer)</td>
+                <td><code>5 / 2</code> gives <code>2.5</code> (float)</td>
+              </tr>
+              <tr>
+                <td>Strings</td>
+                <td>ASCII by default</td>
+                <td>Unicode by default (Emoji supportive)</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Python 2 ab officially dead ho chuka hai (EOL in 2020), so humesha Python 3 hi seekho.</p>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q-block" id="q5">
+        <h3 class="question-title"><span class="q-num">5</span> What are the different data types available in Python?</h3>
+        <div class="answer">
+          <p>Python mein variables bina state kiye data store kar sakte hain, isme dynamic data typing hoti hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Value ka type runtime pe automatically design ho jata hai. Standard built-in types ye hain:</p>
+          <ul class="bullets">
+            <li><strong>Numeric:</strong> `int`, `float`, `complex` (eg. `2 + 3j`)</li>
+            <li><strong>Sequence:</strong> `str`, `list`, `tuple`</li>
+            <li><strong>Mapping:</strong> `dict` (Key-value pairs)</li>
+            <li><strong>Set Types:</strong> `set`, `frozenset`</li>
+            <li><strong>Boolean:</strong> `True`, `False`</li>
+            <li><strong>Binary:</strong> `bytes`, `bytearray`</li>
+          </ul>
+          <p><strong>Example:</strong> `x = 5` (int), `y = "didi"` (string).</p>
+          <p><strong>Yaad rakho:</strong> Type checking ke liye `type(variable)` use kiya jata hai.</p>
+        </div>
+      </div>
+
+      <!-- Q6 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q6">
+        <h3 class="question-title">
+          <span class="q-num">6</span> What is the difference between a list and a tuple? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Dono sequential storage ke liye use hote hain par sabse bada farak mutable structure ka hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> <span class="hl">List changeable hai, Tuple change nahi ho sakta (Fixed structure).</span></p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>List</th>
+                <th>Tuple</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Syntax</td>
+                <td>Square brackets <code>[1, 2]</code></td>
+                <td>Parentheses <code>(1, 2)</code></td>
+              </tr>
+              <tr>
+                <td>Mutability</td>
+                <td>Mutable (Modify can be done)</td>
+                <td>Immutable (Cannot change)</td>
+              </tr>
+              <tr>
+                <td>Performance</td>
+                <td>Slow, needs more memory</td>
+                <td>Fast, read-only memory allocation</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Kayi log bolte hain tuple dynamic elements store nahi kar sakta isliye scale nahi ho sakta. Tuple actually security sensitive configurations store karne ke liye perfect aur lightweight hota hai.
+          </div>
+          <p><strong>Yaad rakho:</strong> List mutable aur flexible hai, tuple permanent aur fast hai.</p>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q-block" id="q7">
+        <h3 class="question-title"><span class="q-num">7</span> What is a dictionary in Python? How does it store data internally?</h3>
+        <div class="answer">
+          <p>Dictionary ek un-ordered collection hai jo <span class="hl">Key-Value pairs</span> ke tarike se data store karti hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Hash Map jaisa system hota hai jahan uniquely key fetch karke turant constant time O(1) mein data mil jata hai.</p>
+          <p><strong>Internally:</strong> Python dictionaries <span class="hl-pink">Hashing</span> algorithm par kaam karti hain. Key ka hash value address point karta hai, jisse retrieval fast ho jata hai.</p>
+          <div class="code-block">my_dict = {"naam": "Topper", "rank": 1}
+print(my_dict["naam"]) # Output: Topper</div>
+          <p><strong>Yaad rakho:</strong> Python 3.7 se dictionary insertion order maintain karti hai.</p>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="q-block" id="q8">
+        <h3 class="question-title"><span class="q-num">8</span> What is a set in Python? When would you use it?</h3>
+        <div class="answer">
+          <p>Set ek unordered aur unindexed collection hai jo sirf <span class="hl">unique elements</span> store karti hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Agar tum set mein duplicacy daloge toh yeh auto-remove kar dega.</p>
+          <div class="code-block">my_set = {1, 2, 2, 3}
+print(my_set) # Output: {1, 2, 3}</div>
+          <p><strong>Usage:</strong> Jab database se unique items fetch karne hon ya list se duplicates hatane hon, ya math ke union/intersection operations perform karne hon.</p>
+          <p><strong>Yaad rakho:</strong> Set curly brackets se define hote hain par set elements mutable nahi hone chahiye.</p>
+        </div>
+      </div>
+
+      <!-- Q9 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q9">
+        <h3 class="question-title">
+          <span class="q-num">9</span> What are mutable and immutable data types in Python? Give examples. <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Object state change hone ke mechanism ko dynamic reference structure bolte hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Mutable matlab jise change kiya ja sake same memory ID pe. Immutable matlab jise modify karne par nayi memory location pe naya object banta hai.</p>
+          <ul class="bullets">
+            <li><strong>Mutable:</strong> `List`, `Dictionary`, `Set`</li>
+            <li><strong>Immutable:</strong> `Int`, `Float`, `String`, `Tuple`, `Frozen Set`</li>
+          </ul>
+          
+          <div class="visual-wrapper">
+            <svg class="hand-drawn-svg" width="340" height="130" viewBox="0 0 340 130" style="background:#fff7ed; border:1px dashed var(--pencil-black);">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- String immutable memory explanation -->
+                <rect x="20" y="40" width="100" height="30" rx="3" />
+                <rect x="220" y="20" width="100" height="30" rx="3" />
+                <rect x="220" y="70" width="100" height="30" rx="3" />
+                <path d="M 120 55 L 210 35" stroke="red" marker-end="arrow" />
+                <path d="M 120 55 L 210 85" stroke="blue" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="25" y="60">s = "Hello"</text>
+                <text x="225" y="40">"Hello" (Id: 101)</text>
+                <text x="225" y="90">"World" (Id: 102)</text>
+                <text x="80" y="25" fill="red">s += "World"</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Yaad rakho:</strong> Immutable types change safely hote hain but operations se thodi dynamic memory impact ho sakti hai.</p>
+        </div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="q-block" id="q10">
+        <h3 class="question-title"><span class="q-num">10</span> What is dynamic typing in Python?</h3>
+        <div class="answer">
+          <p>Python runtime pe design type check karta hai na ki compilation pe.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Variables ko explicitly declare nahi karna padta ki ye array hai, int hai ya string hai. Tum direct bind karo.</p>
+          <div class="code-block">x = 10     # Pehle integer hai
+x = "Name" # Ab automatic string ban gaya! No compilation error.</div>
+          <p><strong>Yaad rakho:</strong> static variables (jaise Java mein string array check) se safety badhti hai but dynamic typing se writing execution super flexible ho jati hai.</p>
+        </div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="q-block" id="q11">
+        <h3 class="question-title"><span class="q-num">11</span> What is the difference between `=`, `==`, and `is`?</h3>
+        <div class="answer">
+          <p>Teeno pointers alag tarah ki comparison logic carry karte hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong></p>
+          <ul class="bullets">
+            <li>`=` assignment operator hai (value assign karne ke liye).</li>
+            <li>`==` value match checking hai (sirf objects ki content values compare hoti hain).</li>
+            <li>`is` identity check operator hai (check karta hai ki referential memory level address same hai ya nahi).</li>
+          </ul>
+          <div class="code-block">a = [1, 2]
+b = [1, 2]
+print(a == b) # True (Value same hai)
+print(a is b) # False (Memory address completely space optimized aur independent hai)</div>
+          <p><strong>Yaad rakho:</strong> Memory blocks reference analysis ke liye `is` use karo.</p>
+        </div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="q-block" id="q12">
+        <h3 class="question-title"><span class="q-num">12</span> What are Python's naming conventions for variables, functions, and classes?</h3>
+        <div class="answer">
+          <p>Python PEP 8 style guide standard naming formatting enforce karta hai jisse cleaner design readability mil sake.</p>
+          <p><strong>Naming Formats:</strong></p>
+          <ul class="bullets">
+            <li><strong>Variables / Functions:</strong> snake_case use karein (eg. `my_variable`, `calculate_sum`).</li>
+            <li><strong>Classes:</strong> PascalCase use karein (eg. `MyClass`, `DatabaseConnector`).</li>
+            <li><strong>Constants:</strong> Capital snake_case use karein (eg. `MAX_VALUE`, `PI`).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Standards follow karne se readable code build hota hai aur team coordination efficient ho jata hai.</p>
+        </div>
+      </div>
+
+      <!-- Q13 -->
+      <div class="q-block" id="q13">
+        <h3 class="question-title"><span class="q-num">13</span> What is `None` in Python?</h3>
+        <div class="answer">
+          <p>`None` Python ka special null type status class representation hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Yeh emptiness represent karta hai. Yeh default fallback point hai.</p>
+          <div class="code-block">def my_func():
+    pass
+
+result = my_func()
+print(result) # Output: None (Kuch return nahi kiya toh None)</div>
+          <p><strong>Yaad rakho:</strong> None false array ya dummy variable reference logic initiate karne ke liye standard initialization point ban jata hai.</p>
+        </div>
+      </div>
+
+      <!-- Q14 -->
+      <div class="q-block" id="q14">
+        <h3 class="question-title"><span class="q-num">14</span> How does indentation work in Python and why is it important?</h3>
+        <div class="answer">
+          <p>Python brackets ke bina loops aur checks scope control maintain karne ke liye block space enforce karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Visual spaces and tabs indent compile and check systems are standard representation.</p>
+          <div class="code-block">if True:
+    print("Scope 1 indent block")
+    if True:
+        print("Scope 2 sub block")</div>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Tab spaces aur generic backspaces mix karne se `IndentationError: unexpected indent` aa jata hai. Ek page design style uniform rkho!
+          </div>
+          <p><strong>Yaad rakho:</strong> Clean structural indentation hi humari core visual scope execution handle karta hai.</p>
+        </div>
+      </div>
+
+      <!-- Q15 -->
+      <div class="q-block" id="q15">
+        <h3 class="question-title"><span class="q-num">15</span> What are comments and docstrings in Python? How are they different?</h3>
+        <div class="answer">
+          <p>Comments developer instructions hain, par docstrings dynamic interface analysis system ke details build karne ke liye multi-line specifications store karti hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Hash code lines compiler process level check ignore karta hai, par docstring metadata analysis read functions level logic query execute karta hai.</p>
+          <div class="code-block"># Single Line Comment: This is simple
+def add(a, b):
+    """
+    Docstring:
+    Adds two components.
+    """
+    return a + b</div>
+          <p><strong>Yaad rakho:</strong> Dynamic help documentation design karne ke liye standard docstring methods (`__doc__`) best mechanism hai.</p>
+        </div>
+      </div>
+
+      <!-- Q16 -->
+      <div class="q-block" id="q16">
+        <h3 class="question-title"><span class="q-num">16</span> What is type casting / type conversion? Give examples.</h3>
+        <div class="answer">
+          <p>Type casting dynamic content representation format transformation rules trigger karta hai.</p>
+          <p><strong>Implicit vs Explicit:</strong> Automatic type casting is implicit, manually converting via class constructors (`int()`, `str()`) is explicit.</p>
+          <div class="code-block"># Implicit float conversion
+val = 5 + 2.5 # Automatically 7.5 float ban gaya
+# Explicit conversion
+num_str = "100"
+converted = int(num_str)</div>
+          <p><strong>Yaad rakho:</strong> Incompatible strings transform logic exception hit karegi standard data flow formats check kar lo.</p>
+        </div>
+      </div>
+
+      <!-- Q17 -->
+      <div class="q-block" id="q17">
+        <h3 class="question-title"><span class="q-num">17</span> How do you take user input in Python?</h3>
+        <div class="answer">
+          <p>Python standard console processing interface input fetch functionality natively standard mechanism represent karti hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `input()` wrapper string dynamic format line stream buffer standard user execution return karti hai.</p>
+          <div class="code-block">name = input("Apna naam batayein: ")
+age = int(input("Age daalein: ")) # Casting key to integer</div>
+          <p><strong>Yaad rakho:</strong> Input buffer automatic standard string class load karega manual casting custom rules apply honge handle kar lo.</p>
+        </div>
+      </div>
+
+      <!-- Q18 -->
+      <div class="q-block" id="q18">
+        <h3 class="question-title"><span class="q-num">18</span> What is the difference between `print()` in Python 2 vs Python 3?</h3>
+        <div class="answer">
+          <p>Python 2 print variable keyword tha, jabki Python 3 mein print standard parameter custom helper function logic configuration hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Output print processing stream structure format cleaner framework interfaces logic support design layout setup trigger kar sakti hai.</p>
+          <div class="code-block"># Python 2 syntax
+print "Legacy structure values"
+# Python 3 syntax
+print("Modern execution system", end="\n")</div>
+          <p><strong>Yaad rakho:</strong> Modern architectures and interfaces build processes update framework code blocks compatible setups enforce karti hain.</p>
+        </div>
+      </div>
+
+      <!-- Q19 -->
+      <div class="q-block" id="q19">
+        <h3 class="question-title"><span class="q-num">19</span> What is string formatting in Python? Explain f-strings, `.format()`, and `%` formatting.</h3>
+        <div class="answer">
+          <p>String structure representation formatting text data and variable expressions dynamic templates binding mechanism run karti hai.</p>
+          <p><strong>Formatting Options:</strong></p>
+          <ul class="bullets">
+            <li><strong>f-strings (Recommended):</strong> Super modern execution, syntax `f"{variable}"` readability clean rakhti hai.</li>
+            <li><strong>.format():</strong> Standard intermediate template binding format.</li>
+            <li><strong>% formatting:</strong> C standard pattern legacy conversion rules.</li>
+          </ul>
+          <div class="code-block">name = "Alice"
+print(f"Hi {name}") # Alice integration standard dynamic</div>
+          <p><strong>Yaad rakho:</strong> Clean f-strings inline parameters mathematical and logical computations dynamic evaluate logic allow karti hai.</p>
+        </div>
+      </div>
+
+      <!-- Q20 -->
+      <div class="q-block" id="q20">
+        <h3 class="question-title"><span class="q-num">20</span> What is string immutability? Can you modify a string in place?</h3>
+        <div class="answer">
+          <p>String block references constant memory structure memory mapping elements override behavior disable rakhti hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> String dynamically design creation block ke baad variable modifications process block directly modify nahi kar sakte.</p>
+          <div class="code-block">text = "Py"
+# text[0] = "K" # TypeError output crash pattern line check</div>
+          <p><strong>Yaad rakho:</strong> Modification requirements standard variables runtime instances dynamic buffers allocate kar dega string copy patterns update logic logic setup execute karegi.</p>
+        </div>
+      </div>
+
+      <!-- Q21 -->
+      <div class="q-block" id="q21">
+        <h3 class="question-title"><span class="q-num">21</span> What is string slicing? How does negative indexing work?</h3>
+        <div class="answer">
+          <p>Slicing dynamic collection sequence extraction mechanism standard range indexing handle karta hai.</p>
+          <p><strong>Negative Indexing:</strong> Sequence start right index offset `-1` end value track framework reverse loop calculation execute karti hai.</p>
+          <div class="code-block">word = "Python"
+print(word[0:3]) # Pyt extraction slice
+print(word[-1])  # 'n' value end boundary extraction</div>
+          <p><strong>Yaad rakho:</strong> Syntax design structured sequence boundaries target sequence pattern `[start:stop:step]` parameters control parameters update flow control control dynamic mapping layout manage karta hai.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts
+         ============================================== -->
+    <div id="sec2">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts</h2>
+
+      <!-- Q22 -->
+      <div class="q-block" id="q22">
+        <h3 class="question-title"><span class="q-num">22</span> What are conditional statements in Python? Explain `if`, `elif`, `else`.</h3>
+        <div class="answer">
+          <p>Decision mapping block execution path controls logic variables values evaluate rules apply coordinate structure standard system flow execute karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Condition logical true flow standard tracking points output target selection block direct pattern trigger dynamic setup configuration structure provide karegi.</p>
+          <div class="code-block">score = 85
+if score > 90:
+    print("A")
+elif score > 80:
+    print("B")
+else:
+    print("C")</div>
+          <p><strong>Yaad rakho:</strong> Proper indentation logical nesting structures complex logic trees resolution patterns evaluate dynamic setup enforce karti hain.</p>
+        </div>
+      </div>
+
+      <!-- Q23 -->
+      <div class="q-block" id="q23">
+        <h3 class="question-title"><span class="q-num">23</span> What is the difference between `for` loop and `while` loop?</h3>
+        <div class="answer">
+          <p>Dono execution state iteration structures provide runtime control systems dynamic loops execute parameters evaluate mapping criteria process apply.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `for` predefined structures collections sequences iteration direct boundaries map index structure follow range update design check karta hai, jabki `while` boolean state parameter logic variable dynamics validation run pattern processing trigger system follow execute.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Loop Type</th>
+                <th>When to Use</th>
+                <th>Logic Control Pattern</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>for</td>
+                <td>Predefined elements range processing</td>
+                <td>Sequence length verification index boundary standard</td>
+              </tr>
+              <tr>
+                <td>while</td>
+                <td>Condition driven loop execution</td>
+                <td>Boolean condition check inside block dynamic updates</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Dynamic looping infinite execution control scenarios while setup control boundary conditions strict rules implement control setup optimize runtime memory handle setup criteria loop.</p>
+        </div>
+      </div>
+
+      <!-- Q24 -->
+      <div class="q-block" id="q24">
+        <h3 class="question-title"><span class="q-num">24</span> What are `break`, `continue`, and `pass` statements?</h3>
+        <div class="answer">
+          <p>Loop controller expressions loop blocks run-time conditional modifications block logic trace handle setup instructions framework setup flow system coordinate system control map are standard statements.</p>
+          <p><strong>Matlab yeh hai ki:</strong></p>
+          <ul class="bullets">
+            <li><strong>break:</strong> Loop processing boundary completely interrupt structure breakout exit setup design.</li>
+            <li><strong>continue:</strong> Skips the rest of current cycle flow immediately updates step variable jump next cycle.</li>
+            <li><strong>pass:</strong> Empty logical placeholder structures. Does absolutely nothing. No compile execution fault exception control bypass.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Proper placement pattern complexity reduce logical blocks clear understanding maintain coordinates criteria simple loop blocks validation control.</p>
+        </div>
+      </div>
+
+      <!-- Q25 -->
+      <div class="q-block" id="q25">
+        <h3 class="question-title"><span class="q-num">25</span> What does `pass` do and when would you use it?</h3>
+        <div class="answer">
+          <p>`pass` syntax processing engine dynamic structural requirement complete design validation criteria logic bypass logic trace structure run runtime control parameters are setup framework coordinates.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab aap code framework structures outline draw framework logic implementation scope blank state exception crash handle setup trigger design pattern flow map sequence.</p>
+          <div class="code-block">def network_api_fetch():
+    pass # To be written later by integration team setup</div>
+          <p><strong>Yaad rakho:</strong> Stub methods design pattern definitions skeleton interfaces creation workflow check standard placeholder logic trigger mechanisms execution sequence setup controls system design patterns.</p>
+        </div>
+      </div>
+
+      <!-- Q26 -->
+      <div class="q-block" id="q26">
+        <h3 class="question-title"><span class="q-num">26</span> What is the `range()` function? Explain its parameters.</h3>
+        <div class="answer">
+          <p>Numerical range structure dynamic generation custom looping indexes sequencing automatic boundaries check execute elements calculation sequence initialization function block format standard coordinate.</p>
+          <p><strong>Parameters details:</strong> `range(start, stop, step)`</p>
+          <ul class="bullets">
+            <li><strong>start:</strong> Starting range block element inclusion standard. Default is 0.</li>
+            <li><strong>stop:</strong> Sequence generation terminal ceiling structure index element value exclusion range verification limits.</li>
+            <li><strong>step:</strong> Index element increment sequence offset difference level check standard.</li>
+          </ul>
+          <div class="code-block">for i in range(1, 10, 2):
+    print(i) # 1, 3, 5, 7, 9 output sequence extraction structure</div>
+          <p><strong>Yaad rakho:</strong> Return memory list processing optimization level generator sequence class implementation return coordinate logic structure memory optimization.</p>
+        </div>
+      </div>
+
+      <!-- Q27 -->
+      <div class="q-block" id="q27">
+        <h3 class="question-title"><span class="q-num">27</span> Can you use `else` with a `for` or `while` loop? What does it do?</h3>
+        <div class="answer">
+          <p>Python loop control statement standard execution complete scenario custom block follow-up evaluation criteria rules execution logic provide map is exceptional block integration.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `else` block execution tab completely resolve criteria sequence runtime tab check criteria jab loop naturally finish step bounds evaluate check breaks condition direct setup boundary limits interrupt logic bypass.</p>
+          <div class="code-block">for x in range(3):
+    print(x)
+else:
+    print("Fully completed loop sequence without dynamic break interrupts")</div>
+          <p><strong>Yaad rakho:</strong> Break execution dynamic triggers check pattern verify rules database sequential checks check custom triggers validations process setups evaluate.</p>
+        </div>
+      </div>
+
+      <!-- Q28 -->
+      <div class="q-block" id="q28">
+        <h3 class="question-title"><span class="q-num">28</span> How do you define a function in Python?</h3>
+        <div class="answer">
+          <p>Python dynamic block processing abstraction dynamic modularity integration custom helper wrapper blocks execution creation functionality handle code sequence logical trigger patterns standard parameters.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Function declarations standard prefix `def` name declaration argument parameters list colon dynamic scope coordinates custom logic blocks validation execute patterns map return.</p>
+          <div class="code-block">def greet_candidate(username):
+    return f"Welcome {username}, let's start!"</div>
+          <p><strong>Yaad rakho:</strong> Proper docstring naming structure and validation dynamic execution code clarity scale levels modular development models standard integration parameters configure scope check.</p>
+        </div>
+      </div>
+
+      <!-- Q29 -->
+      <div class="q-block" id="q29">
+        <h3 class="question-title"><span class="q-num">29</span> What is the difference between arguments and parameters?</h3>
+        <div class="answer">
+          <p>Method scope elements configuration logical names values reference boundaries logic variables interface declarations properties definitions data flow mappings coordinates process boundaries execute check.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Parameters functional definition skeleton variable placeholders are variables, arguments runtime calling statement flow passing actual values properties are objects.</p>
+          <div class="code-block">def process_sum(num1, num2): # num1, num2 parameters are declaration structures
+    return num1 + num2
+
+val = process_sum(10, 20) # 10, 20 parameters passing values arguments execute</div>
+          <p><strong>Yaad rakho:</strong> Correct mapping validation parameter type definitions standard clean interfaces structure code structure documentation consistency verify structures logic dynamic scale check.</p>
+        </div>
+      </div>
+
+      <!-- Q30 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q30">
+        <h3 class="question-title">
+          <span class="q-num">30</span> What are `*args` and `**kwargs`? When do you use them? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Flexible dynamic signature functional execution structures variable quantity inputs data handling limits dynamic map process logic are standard packing elements.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `*args` positional arguments dynamic lists tuples parameters format process level packing mechanism coordinate execute control standard tuple block mapping, jabki `**kwargs` named variable key-value collections parameters format structure map dictionary variables interface dynamically trace controls setup system.</p>
+          <div class="code-block">def flexible_func(*args, **kwargs):
+    print(args)   # packing tuple list positional arguments
+    print(kwargs) # packing dictionary details format key values
+
+flexible_func(1, 2, status="Active", category="Internal")</div>
+          <p><strong>Yaad rakho:</strong> Library APIs wrappers design decorators dynamic signature maintenance dynamic input requirements validation processing standard architectures logic setup elements control.</p>
+        </div>
+      </div>
+
+      <!-- Q31 -->
+      <div class="q-block" id="q31">
+        <h3 class="question-title"><span class="q-num">31</span> What is the difference between positional, keyword, and default arguments?</h3>
+        <div class="answer">
+          <p>Function signatures variables initialization parameters binding constraints design parameters data mappings interface coordination parameters check.</p>
+          <p><strong>Key Differences:</strong></p>
+          <ul class="bullets">
+            <li><strong>Positional:</strong> Sequence placement dynamic binding parameters. Index positions map variables structures direct.</li>
+            <li><strong>Keyword:</strong> Variables explicitly explicitly state dynamic bindings sequence parameter sequence changes safe coordinate.</li>
+            <li><strong>Default:</strong> Custom fallbacks. Value define properties initialization properties runtime if parameters miss logic uses standard default data limits.</li>
+          </ul>
+          <div class="code-block">def user_db(name, role="Fresher"): # Default argument role check design
+    print(f"{name} is {role}")</div>
+          <p><strong>Yaad rakho:</strong> Place default parameter structures standard positional declarations block after standard variables patterns coordinate structural error logic crash validations check properties.</p>
+        </div>
+      </div>
+
+      <!-- Q32 -->
+      <div class="q-block" id="q32">
+        <h3 class="question-title"><span class="q-num">32</span> What is a return statement? Can a function return multiple values?</h3>
+        <div class="answer">
+          <p>Function block processing outcome output stream return dynamic boundary variables context processing flow terminate mapping system logic trigger checks properties standard coordinates value mapping.</p>
+          <p><strong>Multiple Values:</strong> Python enables clean multi-value extraction. Comma separated values packing execution automatic tuple object framework creation unpack processing allows sequence extraction mapping standard code.</p>
+          <div class="code-block">def coordinates():
+    return 10.5, 20.3 # packed as single tuple format returned
+
+lat, lon = coordinates() # unpack sequence mapping direct target variable assignment</div>
+          <p><strong>Yaad rakho:</strong> Clean separation variables unpack dynamic logic processing structure patterns design simple data structure tracking elements fast control structures.</p>
+        </div>
+      </div>
+
+      <!-- Q33 -->
+      <div class="q-block" id="q33">
+        <h3 class="question-title"><span class="q-num">33</span> What is a recursive function? Give a simple example use case.</h3>
+        <div class="answer">
+          <p>Recursive function logical loops call tree self implementation method references mapping design patterns check control sequence systems logic mapping properties standard coordinate blocks process.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Method sub-problems divide standard termination baseline definitions verification boundaries recursive processing path logic chain coordinate structures execution loops standard pattern dynamic trace limit logic validation.</p>
+          <div class="code-block">def factorial(n):
+    if n <= 1: # base case terminal check boundary safety criteria
+        return 1
+    return n * factorial(n - 1) # self functional call tracking steps</div>
+          <p><strong>Yaad rakho:</strong> Strict termination baseline conditions dynamic evaluation memory stack memory limits tracking constraints stack overflow crash prevention configurations parameters monitor structure checks.</p>
+        </div>
+      </div>
+
+      <!-- Q34 -->
+      <div class="q-block" id="q34">
+        <h3 class="question-title"><span class="q-num">34</span> What are lambda / anonymous functions? When would you use them?</h3>
+        <div class="answer">
+          <p>Inline short expressions logic dynamic evaluation blocks standard design parameters code structural modularity wrapper inline properties definition layout standard mechanisms functions.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Variable name without structural overhead block inline operations single line computation return functions structure creation execute is dynamic single block setup.</p>
+          <div class="code-block">square = lambda x: x * x
+print(square(5)) # Output: 25 positional computation calculations inline</div>
+          <p><strong>Yaad rakho:</strong> Functional components inputs (like filter map sorting properties custom bindings arrays lists criteria sequence) wrapper patterns compact layouts fast implementation structures inline coordinate values.</p>
+        </div>
+      </div>
+
+      <!-- Q35 -->
+      <div class="q-block" id="q35">
+        <h3 class="question-title"><span class="q-num">35</span> What is the scope of a variable? Explain local, global, and nonlocal.</h3>
+        <div class="answer">
+          <p>Variable life properties declaration parameters range check limits coordinate systems boundaries check scope access rules structure standard parameters logic boundaries design mapping properties check.</p>
+          <p><strong>Scope Patterns:</strong></p>
+          <ul class="bullets">
+            <li><strong>Local:</strong> Variable functional scope inside limits blocks. External statements access denied crash limits.</li>
+            <li><strong>Global:</strong> Base script level accessibility. Multi-method common shared visibility logic.</li>
+            <li><strong>Nonlocal:</strong> Nested nested closures intermediate inner level scopes variable bindings overrides setup.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> LEGB rule (Local, Enclosing, Global, Built-in) sequence variable address resolution patterns lookup mapping trace rule mechanism pattern sequence evaluation standard validation sequence.</p>
+        </div>
+      </div>
+
+      <!-- Q36 -->
+      <div class="q-block" id="q36">
+        <h3 class="question-title"><span class="q-num">36</span> What is the `global` keyword? Why should you be careful with it?</h3>
+        <div class="answer">
+          <p>Local scopes inner modifications local blocks directly write execution point base script variables write permissions bind mechanism standard key override.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Method inner execution modify global parameters references write flow coordinates update execute target variables validation parameters trace rule structure pattern define logic execute.</p>
+          <div class="code-block">count = 0
+def update_counter():
+    global count
+    count += 1 # writes update directly on base script level global memory coordinate</div>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Over-use of global variable references breaks functional isolation state rules, concurrency patterns issues create multi-threaded code debug complexity scales high standards avoid using state variables directly.
+          </div>
+          <p><strong>Yaad rakho:</strong> Safe object state patterns configurations structure values parameter injection standard properties passing return output methods usage check control rules system parameters.</p>
+        </div>
+      </div>
+
+      <!-- Q37 -->
+      <div class="q-block" id="q37">
+        <h3 class="question-title"><span class="q-num">37</span> What are first-class functions in Python?</h3>
+        <div class="answer">
+          <p>Python treats functional programming units identical standard standard objects structures variable configurations data properties models bindings level data flow logic.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Functions can be stored in variables, passed as arguments to other functions, or returned from them, just like any other object (like integers or strings).</p>
+          <div class="code-block">def shout(text): return text.upper()
+yell = shout # storing function in a variable reference check
+print(yell("hello"))</div>
+          <p><strong>Yaad rakho:</strong> Functional power level dynamically dynamic abstractions design patterns clean strategies structure modular templates design support framework controls.</p>
+        </div>
+      </div>
+
+      <!-- Q38 -->
+      <div class="q-block" id="q38">
+        <h3 class="question-title"><span class="q-num">38</span> What is a higher-order function?</h3>
+        <div class="answer">
+          <p>A higher-order function is a function that either takes one or more functions as arguments, returns a function, or both.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Structural abstract processing models custom callback bindings logical injection mechanism logic apply. Functions acting on other functional behaviors standard definitions are systems.</p>
+          <div class="code-block">def run_operation(func, val):
+    return func(val) # functional execution pipeline dynamic parameters</div>
+          <p><strong>Yaad rakho:</strong> Built-in examples like `map`, `filter`, and custom decorators are the ultimate representations of higher-order functions.</p>
+        </div>
+      </div>
+
+      <!-- Q39 -->
+      <div class="q-block" id="q39">
+        <h3 class="question-title"><span class="q-num">39</span> What are `map()`, `filter()`, and `reduce()`?</h3>
+        <div class="answer">
+          <p>Functional array loop transformation interfaces structures sequences map filter modifications collection computations pipelines are dynamic systems elements.</p>
+          <p><strong>Matlab yeh hai ki:</strong></p>
+          <ul class="bullets">
+            <li><strong>map(func, iterable):</strong> Apply function transformation rule each component sequence element sequentially and return map dynamic object iterator.</li>
+            <li><strong>filter(func, iterable):</strong> Validate elements dynamic conditional functions keep elements satisfying True logic discard others.</li>
+            <li><strong>reduce(func, iterable):</strong> Cumulative pair-wise reduction calculation, folding sequence collections single scalar outputs standard calculation process module (from functools import reduce).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Quick processing structures data collections formatting steps transform systems data extraction processing pipeline architectures standard utility wrapper check operations.</p>
+        </div>
+      </div>
+
+      <!-- Q40 -->
+      <div class="q-block" id="q40">
+        <h3 class="question-title"><span class="q-num">40</span> What is the difference between `map()` and list comprehension?</h3>
+        <div class="answer">
+          <p>Dono sequence data structures process update logic elements mappings apply check criteria formatting structure parameters control parameters scale limits.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>map() Function</th>
+                <th>List Comprehension</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Readability</td>
+                <td>Requires lambda syntax, sometimes visually cluttered</td>
+                <td>Highly readable, closely matches native language feel</td>
+              </tr>
+              <tr>
+                <td>Output Type</td>
+                <td>Returns lazy map iterator object</td>
+                <td>Returns concrete materialized list structure</td>
+              </tr>
+              <tr>
+                <td>Filtering Integration</td>
+                <td>Needs custom chain of nested filter commands</td>
+                <td>Natively simple using inline "if" condition tags</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> List comprehensions are highly preferred in modern Python style, but map is slightly more memory-efficient with very large sequences because of lazy loading.</p>
+        </div>
+      </div>
+
+      <!-- Q41 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q41">
+        <h3 class="question-title">
+          <span class="q-num">41</span> What is list comprehension? Give an example. <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>List dynamic generation transformations compact declarative single syntax block inside brackets sequence design rules model integration standard setup mechanisms.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Loop block and modifications code mapping criteria logic single statement design system represent clean dynamic output generation layout standard properties coordinates.</p>
+          <div class="code-block"># Classical multi line loop
+squares_legacy = []
+for x in range(5):
+    squares_legacy.append(x*x)
+
+# High style list comprehension
+squares_modern = [x*x for x in range(5)] # Output: [0, 1, 4, 9, 16]</div>
+          <p><strong>Yaad rakho:</strong> Readability keep high. Nested list comprehension expressions write parameters complexity increase maintenance difficult avoid complexity limits.</p>
+        </div>
+      </div>
+
+      <!-- Q42 -->
+      <div class="q-block" id="q42">
+        <h3 class="question-title"><span class="q-num">42</span> What is dictionary comprehension?</h3>
+        <div class="answer">
+          <p>Dictionary collections key-value definitions compact expressions block sequence conversion patterns logic evaluation inline creation map is dynamic mapping configuration structures setup.</p>
+          <div class="code-block"># Generating squares map
+num_squares = {x: x*x for x in range(1, 4)} # Output: {1: 1, 2: 4, 3: 9}</div>
+          <p><strong>Yaad rakho:</strong> Clean inline mappings structures database entries processing sequences keys values swaps patterns easy conversions structures optimize processing loops performance constraints check.</p>
+        </div>
+      </div>
+
+      <!-- Q43 -->
+      <div class="q-block" id="q43">
+        <h3 class="question-title"><span class="q-num">43</span> How do you sort a list in Python? Difference between `sort()` and `sorted()`?</h3>
+        <div class="answer">
+          <p>Python dynamic lists structural sequences sorting algorithms operations data collections sorting controls organize structures parameters coordinate verification.</p>
+          <p><strong>Key Differences:</strong></p>
+          <ul class="bullets">
+            <li><strong>list.sort():</strong> Modifies the target list directly in place (returns `None`), zero extra memory allocation overhead.</li>
+            <li><strong>sorted(list):</strong> Generates a brand new sorted list copy from original array sequence leaving source block safely unchanged.</li>
+          </ul>
+          <div class="code-block">nums = [3, 1, 4]
+sorted_nums = sorted(nums) # original nums remains [3, 1, 4]
+nums.sort() # nums is updated directly to [1, 3, 4]</div>
+          <p><strong>Yaad rakho:</strong> Under the hood, Python uses the highly optimized <span class="hl">Timsort</span> algorithm (stable sorting hybrid model, merge/insertion sorting combination) standard mechanism.</p>
+        </div>
+      </div>
+
+      <!-- Q44 -->
+      <div class="q-block" id="q44">
+        <h3 class="question-title"><span class="q-num">44</span> How do you merge two dictionaries in Python?</h3>
+        <div class="answer">
+          <p>Dictionary collections consolidation combinations custom entries overlapping key-value dynamic update processing patterns control systems sequence configuration.</p>
+          <p><strong>Modern Python 3.9+ Merge:</strong> Use the direct union operator `|` or unpacking operator `**` in earlier setups.</p>
+          <div class="code-block">dict1 = {"A": 1, "B": 2}
+dict2 = {"B": 99, "C": 3}
+# Modern union merge
+merged = dict1 | dict2 # Output: {"A": 1, "B": 99, "C": 3} (duplicate "B" overridden by dict2)</div>
+          <p><strong>Yaad rakho:</strong> Union sequence overlapping keys conflict resolved. Right operand value dynamically overrides left operand key value safely. Ensure target key-value design checks.</p>
+        </div>
+      </div>
+
+      <!-- Q45 -->
+      <div class="q-block" id="q45">
+        <h3 class="question-title"><span class="q-num">45</span> What are nested lists/dictionaries? How do you access nested elements?</h3>
+        <div class="answer">
+          <p>Hierarchical complex structures data representation lists inside lists, dictionaries within dictionaries multidimensional data storage frameworks standard sequence coordinates mapping logic rules.</p>
+          <p><strong>Access Mechanism:</strong> Accessing nested levels requires continuous sequence indices or key chains mapping indices sequence.</p>
+          <div class="code-block">matrix = [[1, 2], [3, 4]]
+print(matrix[1][0]) # Output: 3 (gets sublist index 1, index 0 entry)</div>
+          <p><strong>Yaad rakho:</strong> Depth-level configurations monitoring and error checks prevent nested index bounds exceptions using intermediate fallback logic structures or safe gets pattern maps.</p>
+        </div>
+      </div>
+
+      <!-- Q46 -->
+      <div class="q-block" id="q46">
+        <h3 class="question-title"><span class="q-num">46</span> What is the difference between `append()`, `extend()`, and `insert()` for lists?</h3>
+        <div class="answer">
+          <p>List modifying processes add items indices positioning allocation rules dynamic storage mechanism array sequences check.</p>
+          <p><strong>Matlab yeh hai ki:</strong></p>
+          <ul class="bullets">
+            <li><strong>append(obj):</strong> Adds the passed object as a single entity to the very end of list.</li>
+            <li><strong>extend(iterable):</strong> Iterates through the passed collection adding each sub-element sequentially to list end.</li>
+            <li><strong>insert(index, obj):</strong> Explicitly injects dynamic element custom index coordinate shifts rest rightwards.</li>
+          </ul>
+          <div class="code-block">lst = [1, 2]
+lst.append([3, 4]) # Result: [1, 2, [3, 4]]
+lst.extend([5, 6]) # Result: [1, 2, [3, 4], 5, 6]</div>
+          <p><strong>Yaad rakho:</strong> Append single elements process is O(1) constant time, while insert requires index element shift operations taking linear time O(n).</p>
+        </div>
+      </div>
+
+      <!-- Q47 -->
+      <div class="q-block" id="q47">
+        <h3 class="question-title"><span class="q-num">47</span> How do you remove elements from a list? (`remove()`, `pop()`, `del`, slicing)</h3>
+        <div class="answer">
+          <p>Python elements deleting processing list structures dynamic boundaries tracking criteria rules check patterns.</p>
+          <p><strong>Removal Operations:</strong></p>
+          <ul class="bullets">
+            <li><strong>list.remove(value):</strong> Removes the first occurring instance matching the exact passed value (ValueError exception on missing).</li>
+            <li><strong>list.pop(index):</strong> Pops out the element pointing index position and returns it (default pulls out terminal end).</li>
+            <li><strong>del list[index]:</strong> Directly deletes index entry object from memory, doesn't return value.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Value mapping exceptions bypass setups use index based popping loops pattern checking structures safely coordinate.</p>
+        </div>
+      </div>
+
+      <!-- Q48 -->
+      <div class="q-block" id="q48">
+        <h3 class="question-title"><span class="q-num">48</span> What is tuple unpacking?</h3>
+        <div class="answer">
+          <p>Tuple components inline extraction assigning direct variables sequentially mapping structure standard configuration.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Sub elements unpack direct assignment. Unpacking values sequence elements exact variables count balance matching requirements checks logic.</p>
+          <div class="code-block">point = (10, 20, 30)
+x, y, z = point # values bound coordinates automatically matching indices</div>
+          <p><strong>Asterisk packing:</strong> Use `*` to collect leftover elements dynamically.</p>
+          <div class="code-block">first, *rest = (1, 2, 3, 4) # rest collects [2, 3, 4]</div>
+          <p><strong>Yaad rakho:</strong> Asterisk parameter packing helps in dynamic interface tracking structure configuration bypass counts validations control mismatch errors.</p>
+        </div>
+      </div>
+
+      <!-- Q49 -->
+      <div class="q-block" id="q49">
+        <h3 class="question-title"><span class="q-num">49</span> What are `zip()` and `enumerate()`? Give practical use cases.</h3>
+        <div class="answer">
+          <p>Loop sequencing helpers collections coordination index mapping track framework standard utility logic controls process execution.</p>
+          <p><strong>Matlab yeh hai ki:</strong></p>
+          <ul class="bullets">
+            <li><strong>enumerate(iterable):</strong> Iteration counter index tracker helper. Loop track integer variables auto increment tracker with each sequence loop.</li>
+            <li><strong>zip(iterA, iterB):</strong> Interlinks parallel sequences tuple-wise groupings mapping together side-by-side collections.</li>
+          </ul>
+          <div class="code-block"># Parallel loop combining zip
+names = ["A", "B"]
+scores = [90, 95]
+for name, score in zip(names, scores):
+    print(f"{name} got {score}")</div>
+          <p><strong>Yaad rakho:</strong> Dynamic monitoring and logging loops process indicators tracks using clean indexing mapping standard structures.</p>
+        </div>
+      </div>
+
+      <!-- Q50 -->
+      <div class="q-block" id="q50">
+        <h3 class="question-title"><span class="q-num">50</span> How do stacks and queues work in Python? Which data structures can you use?</h3>
+        <div class="answer">
+          <p>Data structural sequence scheduling logic (LIFO vs FIFO systems) collections integration standard implementation systems patterns check design.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Stack uses Last-In-First-Out access tracking, Queue works First-In-First-Out routing.</p>
+          
+          <div class="visual-wrapper">
+            <!-- Sketchy SVG Diagram for Stacks & Queues -->
+            <svg class="hand-drawn-svg" width="340" height="110" viewBox="0 0 340 110" style="background:#fff7ed; border:1.5px dashed var(--pencil-black); padding: 5px;">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Stack visual -->
+                <rect x="20" y="30" width="100" height="60" rx="3" />
+                <path d="M 30 80 L 110 80" />
+                <path d="M 30 60 L 110 60" />
+                <path d="M 30 40 L 110 40" />
+                <!-- Queue visual -->
+                <line x1="180" y1="40" x2="300" y2="40" />
+                <line x1="180" y1="80" x2="300" y2="80" />
+                <path d="M 210 40 L 210 80" />
+                <path d="M 240 40 L 240 80" />
+                <path d="M 270 40 L 270 80" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="35" y="20" fill="red">Stack LIFO</text>
+                <text x="210" y="20" fill="blue">Queue FIFO</text>
+                <text x="135" y="60">Pop/Push</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>In Python:</strong> Standard list operates append/pop as stack. For queues, use `collections.deque` structures because of double ended insertion speed O(1) over standard array modifications O(n).</p>
+          <p><strong>Yaad rakho:</strong> Avoid raw lists for high frequency queue implementations memory shifting is expensive performance bottleneck checks.</p>
+        </div>
+      </div>
+
+      <!-- Q51 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q51">
+        <h3 class="question-title">
+          <span class="q-num">51</span> What is OOP? What are the four pillars of OOP? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Object-Oriented Programming (OOP) class components objects behaviors models binding architectures setup patterns dynamic systems integration standard structures logic.</p>
+          <p><strong>Four Pillars:</strong></p>
+          <ul class="bullets">
+            <li><strong>Encapsulation:</strong> Data attributes public isolation data access controls wrapping variables state safely.</li>
+            <li><strong>Inheritance:</strong> Reusing code parent properties child child sub-elements attributes models share features template patterns.</li>
+            <li><strong>Polymorphism:</strong> Dynamic interfaces overload override executions same naming structures multi class implementations behaviors mapping setup.</li>
+            <li><strong>Abstraction:</strong> Hiding operational complexity implementation details show clean interface wrappers interface interaction maps.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Code reusability and scalability pattern structure designs maintain clean architecture modules.</p>
+        </div>
+      </div>
+
+      <!-- Q52 -->
+      <div class="q-block" id="q52">
+        <h3 class="question-title"><span class="q-num">52</span> What is a class and an object in Python?</h3>
+        <div class="answer">
+          <p>Class model blueprints coordinates structures definitions are models, objects instances actual physical realizations are structures memory maps.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Class design is a structural master blueprint. Object actual runtime components active in systems execution.</p>
+          <div class="code-block">class CarBlueprint: # Blueprints pattern
+    pass
+
+nano = CarBlueprint() # Realization Instance Object</div>
+          <p><strong>Yaad rakho:</strong> Class template definitions are memory configurations structures object initialization reserves physical workspace memory spaces runtime variables check.</p>
+        </div>
+      </div>
+
+      <!-- Q53 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q53">
+        <h3 class="question-title">
+          <span class="q-num">53</span> What is the `__init__()` method? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>`__init__` class instantiation automatic constructor constructor methods standard implementation setup parameter coordinates mapping.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Object instance creation initialization time default attributes mapping state setups execution auto bindings trigger are constructed logic.</p>
+          <div class="code-block">class Profile:
+    def __init__(self, username):
+        self.username = username # state constructor maps initialization parameter</div>
+          <p><strong>Yaad rakho:</strong> Return expression explicit statements are not allowed inside init block (cannot return custom types from constructors exceptions are thrown).</p>
+        </div>
+      </div>
+
+      <!-- Q54 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q54">
+        <h3 class="question-title">
+          <span class="q-num">54</span> What is `self` in Python? Why is it needed? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>`self` instance object memory block binding pointer address dynamically functional definitions inside attributes access checks handle parameters coordinate tracker.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Multi object instances mapping execution flow context method self memory reference identity checks parameters isolate standard parameters variables check.</p>
+          <div class="code-block">class User:
+    def show_identity(self):
+        print(f"Address points to: {self}") # identity object context tracker</div>
+          <p><strong>Yaad rakho:</strong> Self keyword name arbitrary name standard pattern (you can technically write `this` too but PEP 8 enforces self standard readability keep uniform patterns).</p>
+        </div>
+      </div>
+
+      <!-- Q55 -->
+      <div class="q-block" id="q55">
+        <h3 class="question-title"><span class="q-num">55</span> What is the difference between a class variable and an instance variable?</h3>
+        <div class="answer">
+          <p>Attribute declaration positioning access scope definitions decide variable global level scope changes patterns parameters.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Class variable common state definitions share objects configurations (defined base indentation class tier), instance variables are unique to specific object instances only (defined inside constructor using self).</p>
+          <div class="code-block">class Student:
+    school_name = "Global High" # Class variable (Shared by all student objects)
+    def __init__(self, name):
+        self.name = name # Instance variable (Unique to each student object)</div>
+          <p><strong>Yaad rakho:</strong> Modifying class variable shifts reference value mapping across all instances tracking structures configurations watch sequence updates.</p>
+        </div>
+      </div>
+
+      <!-- Q56 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q56">
+        <h3 class="question-title">
+          <span class="q-num">56</span> What is inheritance in Python? Give an example. <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Inheritance system allows code reuse, establishing parent-child class hierarchy structure models share logic templates configurations.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Child class acquires properties methods attributes parent class eliminating rewriting efforts redundant logic setup templates.</p>
+          <div class="code-block">class BaseDevice:
+    def power_on(self): print("Booting up device")
+
+class SmartCamera(BaseDevice): # Inherits BaseDevice methods
+    def record(self): print("Recording stream")</div>
+          <p><strong>Yaad rakho:</strong> Clean overrides using `super()` keeps class designs maintainable and interface standards unified.</p>
+        </div>
+      </div>
+
+      <!-- Q57 -->
+      <div class="q-block" id="q57">
+        <h3 class="question-title"><span class="q-num">57</span> What is multiple inheritance? Does Python support it?</h3>
+        <div class="answer">
+          <p>Multiple inheritance is a pattern where a single child class inherits characteristics from multiple parent classes.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Python explicitly supports multiple inheritance natively, bypassing diamond problems cleanly using unique resolution algorithms.</p>
+          <div class="code-block">class Battery: power_source = "Li-ion"
+class Screen: display = "OLED"
+class Smartphone(Battery, Screen): pass # Smartphone inherits attributes from both parent sources</div>
+          <p><strong>Yaad rakho:</strong> Maintain strict architecture boundaries to prevent spaghetti structures from complex multiple parents coupling.</p>
+        </div>
+      </div>
+
+      <!-- Q58 -->
+      <div class="q-block" id="q58">
+        <h3 class="question-title"><span class="q-num">58</span> What is the MRO (Method Resolution Order)?</h3>
+        <div class="answer">
+          <p>Method Resolution Order (MRO) hierarchy is Python's searching path for tracking properties resolution order dynamically.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Python uses the <span class="hl">C3 Linearization Algorithm</span> to search inherited functions step-by-step from child to base ancestors classes.</p>
+          <div class="code-block">print(Smartphone.__mro__) # Displays step resolution path details visually</div>
+          <p><strong>Yaad rakho:</strong> Query class `.__mro__` or use `help(Class)` directly in console to resolve complex inheritance conflicts easily.</p>
+        </div>
+      </div>
+
+      <!-- Q59 -->
+      <div class="q-block" id="q59">
+        <h3 class="question-title"><span class="q-num">59</span> What is method overriding?</h3>
+        <div class="answer">
+          <p>Method overriding allows a subclass to redefine inherited parental execution interfaces customized to their design context.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Subclass overrides base method definition with identical parameter footprints, substituting original behaviors dynamically.</p>
+          <div class="code-block">class Animal:
+    def speak(self): print("Noise")
+class Cat(Animal):
+    def speak(self): print("Meow") # redefined speak logic cleanly</div>
+          <p><strong>Yaad rakho:</strong> Polished overrides maintain parent interface structures while handling execution logic dynamically.</p>
+        </div>
+      </div>
+
+      <!-- Q60 -->
+      <div class="q-block" id="q60">
+        <h3 class="question-title"><span class="q-num">60</span> Does Python support method overloading? How do you achieve similar behavior?</h3>
+        <div class="answer">
+          <p>Natively, Python **does not** support traditional compiler-based method overloading (defining multiple same-name functions with different arguments signatures).</p>
+          <p><strong>Matlab yeh hai ki:</strong> If you write multiple same-name methods, Python simply overrides everything keeping the latest defined script entry alive.</p>
+          <p><strong>Workaround:</strong> We achieve overloading using default arguments (`args=None`), unpacking parameters or dispatch decorators (`functools.singledispatch`).</p>
+          <div class="code-block">def add(a, b, c=0):
+    return a + b + c # acts overload dynamically fallback values checks</div>
+          <p><strong>Yaad rakho:</strong> Python's native dynamic typing simplifies multi-type overloading requirements cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q61 -->
+      <div class="q-block" id="q61">
+        <h3 class="question-title"><span class="q-num">61</span> What is encapsulation? How do you make variables private in Python?</h3>
+        <div class="answer">
+          <p>Encapsulation hides sensitive object variables, grouping dynamic actions while restricting raw outside modifications.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Class attributes can be protected or hidden completely using double underscores (dunder prefixes).</p>
+          <ul class="bullets">
+            <li>`_protected`: Single underscore (Internal team convention to avoid modification).</li>
+            <li>`__private`: Double underscores (Activates <span class="hl">Name Mangling</span> dynamically, renaming attributes to `_ClassName__attribute` to prevent external access).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Safe access is provided externally using public getter/setter helper methods.</p>
+        </div>
+      </div>
+
+      <!-- Q62 -->
+      <div class="q-block" id="q62">
+        <h3 class="question-title"><span class="q-num">62</span> What is polymorphism in Python? Give an example.</h3>
+        <div class="answer">
+          <p>Polymorphism allows same function interfaces to adapt and display varying behaviors across different objects dynamically.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Different active classes are called through matching function signatures without complex switch checks.</p>
+          <div class="code-block">class Dog:
+    def sound(self): return "Woof"
+class Duck:
+    def sound(self): return "Quack"
+
+def play_sound(animal_obj):
+    print(animal_obj.sound()) # dynamically executes correct class logic</div>
+          <p><strong>Yaad rakho:</strong> This design relies heavily on "Duck Typing" ("If it walks and quacks like a duck, it's a duck").</p>
+        </div>
+      </div>
+
+      <!-- Q63 -->
+      <div class="q-block" id="63">
+        <h3 class="question-title"><span class="q-num">63</span> What is abstraction? What is an abstract class and abstract method?</h3>
+        <div class="answer">
+          <p>Abstraction hides internal engine complexities, displaying only user-interactive clean functional skeletons.</p>
+          <p><strong>Matlab yeh hai ki:</strong> You cannot instantiate an incomplete blueprint class directly. Force child structures to define the complete layout first.</p>
+          <p><strong>In Python:</strong> We implement abstraction using the `abc` (Abstract Base Class) module and `@abstractmethod` decorators.</p>
+          <div class="code-block">from abc import ABC, abstractmethod
+class DBConnection(ABC):
+    @abstractmethod
+    def connect(self): pass # forces subclasses to build actual database connection drivers</div>
+          <p><strong>Yaad rakho:</strong> Abstract frameworks secure API and structure consistency across complex applications scaling.</p>
+        </div>
+      </div>
+
+      <!-- Q64 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q64">
+        <h3 class="question-title">
+          <span class="q-num">64</span> What is the difference between `@staticmethod` and `@classmethod`? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Both are class decorators defining functions that don't depend directly on individual instance variables.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `@classmethod` receives class level context `cls` (useful for custom factory constructors), while `@staticmethod` acts as an isolated helper, receiving no class or instance contexts.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Decorator</th>
+                <th>Passed Implicit Argument</th>
+                <th>Typical Use Cases</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>@classmethod</td>
+                <td><code>cls</code> (Class reference context)</td>
+                <td>Custom initialization factories (parsing strings into objects)</td>
+              </tr>
+              <tr>
+                <td>@staticmethod</td>
+                <td>None (acts like plain helper function)</td>
+                <td>Isolated input checks, math utilities unrelated to object state</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Select classmethods to implement clean factory initialization flows across multiple subclasses.</p>
+        </div>
+      </div>
+
+      <!-- Q65 -->
+      <div class="q-block" id="q65">
+        <h3 class="question-title"><span class="q-num">65</span> What are magic/dunder methods? Name a few important ones.</h3>
+        <div class="answer">
+          <p>Magic methods (Double Under-score "dunder" signatures) are built-in hooks that intercept standard operator calls automatically.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Behind functions like `+`, `len()`, or class conversions, Python executes pre-defined magic structures quietly.</p>
+          <ul class="bullets">
+            <li>`__init__`: Constructor hook.</li>
+            <li>`__str__`: Overrides user-friendly output presentations.</li>
+            <li>`__len__`: Custom collection sizing calculator.</li>
+            <li>`__add__`: Customizes behavior when objects use `+` operator.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Custom dunder implementations allow user-defined classes to integrate naturally with Python syntax.</p>
+        </div>
+      </div>
+
+      <!-- Q66 -->
+      <div class="q-block" id="q66">
+        <h3 class="question-title"><span class="q-num">66</span> What is the `__str__()` vs `__repr__()` method?</h3>
+        <div class="answer">
+          <p>Both dunder methods represent class values as strings but target completely different audiences.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `__str__` returns clean readable outputs for end-users, whereas `__repr__` returns clear technical definitions ideal for developer diagnostics (debugging logs).</p>
+          <div class="code-block">class Book:
+    def __init__(self, title): self.title = title
+    def __str__(self): return f"Book Title: {self.title}"
+    def __repr__(self): return f"Book(title='{self.title}')"</div>
+          <p><strong>Yaad rakho:</strong> When `__str__` is omitted, Python falls back to `__repr__` by default.</p>
+        </div>
+      </div>
+
+      <!-- Q67 -->
+      <div class="q-block" id="q67">
+        <h3 class="question-title"><span class="q-num">67</span> What is the `super()` function? When do you use it?</h3>
+        <div class="answer">
+          <p>`super()` delegates function calls upwards to the parent class dynamically, avoiding hardcoded references.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Easily extend parent functionalities inside overridden child methods, maintaining reliable MRO resolution.</p>
+          <div class="code-block">class Parent:
+    def __init__(self, host): self.host = host
+
+class Child(Parent):
+    def __init__(self, host, port):
+        super().__init__(host) # loads parent initializer safely
+        self.port = port</div>
+          <p><strong>Yaad rakho:</strong> `super()` automatically handles multi-parent inheritance trees via the Method Resolution Order.</p>
+        </div>
+      </div>
+
+      <!-- Q68 -->
+      <div class="q-block" id="q68">
+        <h3 class="question-title"><span class="q-num">68</span> What is exception handling in Python?</h3>
+        <div class="answer">
+          <p>Exception handling is a safety pattern designed to catch and handle runtime errors gracefully, preventing complete application crashes.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Predictable failures (file-missing, db-down, network-drop) are handled cleanly, executing custom recovery paths safely.</p>
+          <div class="code-block">try:
+    val = 10 / 0
+except ZeroDivisionError:
+    print("Bhai, zero se divide mat kar!")</div>
+          <p><strong>Yaad rakho:</strong> Clear error intercepts build reliable, crash-resistant production applications.</p>
+        </div>
+      </div>
+
+      <!-- Q69 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q69">
+        <h3 class="question-title">
+          <span class="q-num">69</span> What is the difference between `try`, `except`, `else`, and `finally`? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>These four keywords represent the complete execution safety cycle for managing runtime exceptions.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Each handles a unique state of exception execution flow.</p>
+          <ul class="bullets">
+            <li><strong>try:</strong> Safe execution sandbox containing risky runtime codes.</li>
+            <li><strong>except:</strong> Block catching and resolving specific target exceptions.</li>
+            <li><strong>else:</strong> Executes cleanly only when the try block executes without throwing errors.</li>
+            <li><strong>finally:</strong> Guaranteed execution cleanup sandbox (db disconnects, file-closes) running regardless of errors.</li>
+          </ul>
+          <div class="callout remember">
+            <div class="callout-title">Remember This 🔖</div>
+            Even if a function returns values inside try/except, the finally block will execute right before output routing completes!
+          </div>
+          <p><strong>Yaad rakho:</strong> Always release active system resources (connection pools, open files) inside `finally` blocks.</p>
+        </div>
+      </div>
+
+      <!-- Q70 -->
+      <div class="q-block" id="q70">
+        <h3 class="question-title"><span class="q-num">70</span> What is the difference between a syntax error and an exception?</h3>
+        <div class="answer">
+          <p>Syntax errors are grammatical mistakes flagged during compile-time, while exceptions are operational failures that crash code during runtime.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>Syntax Error</th>
+                <th>Exception</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Failure Phase</td>
+                <td>Compilation (Parsing) Phase</td>
+                <td>Execution (Runtime) Phase</td>
+              </tr>
+              <tr>
+                <td>Can be caught?</td>
+                <td>No, block compilation is denied</td>
+                <td>Yes, using standard try-except wrappers</td>
+              </tr>
+              <tr>
+                <td>Examples</td>
+                <td>Missing colons, wrong indentation</td>
+                <td><code>ZeroDivisionError</code>, <code>FileNotFoundError</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Fix syntax errors in the editor first before debugging runtime exceptions during application testing.</p>
+        </div>
+      </div>
+
+      <!-- Q71 -->
+      <div class="q-block" id="q71">
+        <h3 class="question-title"><span class="q-num">71</span> How do you raise a custom exception?</h3>
+        <div class="answer">
+          <p>Raise custom exceptions to intercept logical violations unique to business constraints (e.g. invalid age, low balance) beyond basic errors.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Inherit the base `Exception` class and trigger it on demand using the `raise` keyword.</p>
+          <div class="code-block">class AgeValidationError(Exception): pass
+
+def verify_voter(age):
+    if age < 18:
+        raise AgeValidationError("Voter must be at least 18!")</div>
+          <p><strong>Yaad rakho:</strong> Custom exception naming should always end with the suffix 'Error' for clarity.</p>
+        </div>
+      </div>
+
+      <!-- Q72 -->
+      <div class="q-block" id="q72">
+        <h3 class="question-title"><span class="q-num">72</span> What are some common built-in exceptions? (`ValueError`, `TypeError`, `KeyError`, etc.)</h3>
+        <div class="answer">
+          <p>Python provides structured built-in exception classes to identify distinct failure causes immediately.</p>
+          <ul class="bullets">
+            <li><strong>ValueError:</strong> Input is correct type but contains an invalid value (e.g., `int("abc")`).</li>
+            <li><strong>TypeError:</strong> Operation applied to incompatible variable types (e.g., `"2" + 3`).</li>
+            <li><strong>KeyError:</strong> Querying dictionary keys that do not exist in the collection.</li>
+            <li><strong>IndexError:</strong> Attempting to access indexes beyond sequence boundaries.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Target specific exceptions first rather than using generic `except Exception` catch-alls.</p>
+        </div>
+      </div>
+
+      <!-- Q73 -->
+      <div class="q-block" id="q73">
+        <h3 class="question-title"><span class="q-num">73</span> What happens if you don't handle an exception?</h3>
+        <div class="answer">
+          <p>If uncaught, exceptions bubble up the call stack until they crash the interpreter, displaying a raw stack trace.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The execution thread terminates instantly, showing the user confusing system error details.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Letting raw tracebacks leak in production APIs is a major security risk, exposing internal code paths and infrastructure details.
+          </div>
+          <p><strong>Yaad rakho:</strong> Ensure global error handlers are configured on API gatekeepers to log errors securely and show clean alerts.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 3: Comparisons and Trade-offs
+         ============================================== -->
+    <div id="sec3">
+      <h2 class="section-title">📕 SECTION 3: Comparisons and Trade-offs</h2>
+
+      <!-- Q74 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q74">
+        <h3 class="question-title">
+          <span class="q-num">74</span> What is the difference between a list and a tuple? When should you choose one over the other? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Lists are highly dynamic and modifiable, while tuples provide fast, read-only constant data snapshots.</p>
+          <p><strong>Use Cases:</strong> Use lists for frequently modified dynamic collections (e.g., shopping carts). Use tuples for static configurations, DB credentials, and coordinates to prevent accidental updates.</p>
+          <div class="code-block">db_config = ("127.0.0.1", "root", "secret_pass") # secure, unchangeable configuration</div>
+          <p><strong>Yaad rakho:</strong> Tuples are slightly faster and require less memory overhead than lists since their memory allocation is static.</p>
+        </div>
+      </div>
+
+      <!-- Q75 -->
+      <div class="q-block" id="q75">
+        <h3 class="question-title"><span class="q-num">75</span> What is the difference between a list and a set?</h3>
+        <div class="answer">
+          <p>Lists represent indexed, ordered sequences that allow duplicate items, while sets are unindexed, unordered collections of unique elements.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>List</th>
+                <th>Set</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Duplicates</td>
+                <td>Allowed</td>
+                <td>Automatically removed</td>
+              </tr>
+              <tr>
+                <td>Order / Indexing</td>
+                <td>Preserves insertion order, indexable</td>
+                <td>Unordered, index access is unsupported</td>
+              </tr>
+              <tr>
+                <td>Search Speed</td>
+                <td>O(n) linear search complexity</td>
+                <td>O(1) constant time hashing search</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use sets for instant membership checks (`if item in collection`) when managing huge datasets.</p>
+        </div>
+      </div>
+
+      <!-- Q76 -->
+      <div class="q-block" id="q76">
+        <h3 class="question-title"><span class="q-num">76</span> What is the difference between a dictionary and a list?</h3>
+        <div class="answer">
+          <p>Lists are sequential structures indexed by integers, while dictionaries are hash-mapped collections queried via unique keys.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Use lists when order is important (e.g., task queues). Use dictionaries when you need to query items quickly by key identifiers (e.g., user profiles).</p>
+          <p><strong>Yaad rakho:</strong> Dictionaries require more memory than lists because they store both keys and values hash mappings internally.</p>
+        </div>
+      </div>
+
+      <!-- Q77 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q77">
+        <h3 class="question-title">
+          <span class="q-num">77</span> What is the difference between `deepcopy` and `shallow copy`? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Both create object copies, but their behavior when handling nested collections is completely different.</p>
+          <p><strong>Matlab yeh hai ki:</strong> A shallow copy duplicates the outer structure but points to the original memory locations for nested child references. A deepcopy recursively duplicates all elements, generating completely independent children.</p>
+          <div class="code-block">import copy
+original = [[1, 2], [3, 4]]
+shallow = copy.copy(original)
+deep = copy.deepcopy(original)
+
+original[0][0] = 99 # shallow[0][0] updates to 99, deep[0][0] remains unaffected!</div>
+          <p><strong>Yaad rakho:</strong> Use deepcopy for multi-nested configurations to avoid accidental side-effects during modifications.</p>
+        </div>
+      </div>
+
+      <!-- Q78 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q78">
+        <h3 class="question-title">
+          <span class="q-num">78</span> What is the difference between `is` and `==`? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>This is a classic interview question comparing memory locations against value contents.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `==` checks value equality (are the contents inside the same?). `is` checks memory identity (do both variables reference the exact same memory address?).</p>
+          <div class="code-block">x = [1, 2]
+y = [1, 2]
+print(x == y) # True (identical contents)
+print(x is y) # False (different physical memory addresses)</div>
+          <p><strong>Yaad rakho:</strong> Always use `==` for standard values comparisons, and reserve `is` specifically for checking identities (like `is None`).</p>
+        </div>
+      </div>
+
+      <!-- Q79 -->
+      <div class="q-block" id="q79">
+        <h3 class="question-title"><span class="q-num">79</span> What is the difference between `remove()`, `pop()`, and `del`?</h3>
+        <div class="answer">
+          <p>These three methods remove elements from a list, each using a different lookup approach.</p>
+          <ul class="bullets">
+            <li>`remove(val)`: Deletes the first occurrence of a specific value from the list (searches by value).</li>
+            <li>`pop(index)`: Deletes and returns the element at the specified index position (searches by index, defaults to end).</li>
+            <li>`del list[index]`: Directly deletes the element at the specified index without returning its value.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> `pop()` is highly useful when you need to use the deleted element immediately after removal.</p>
+        </div>
+      </div>
+
+      <!-- Q80 -->
+      <div class="q-block" id="q80">
+        <h3 class="question-title"><span class="q-num">80</span> What is the difference between a module, a package, and a library?</h3>
+        <div class="answer">
+          <p>These definitions reflect Python's code organization structure, from single files to larger application ecosystems.</p>
+          <ul class="bullets">
+            <li><strong>Module:</strong> Any single `.py` file containing functions and classes designed for import.</li>
+            <li><strong>Package:</strong> A folder containing multiple modules, identified by an `__init__.py` file.</li>
+            <li><strong>Library:</strong> A massive suite of packages combined together to solve complex problems (e.g., Standard Library, Pandas).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Grouping code cleanly into modules and packages keeps larger projects maintainable as they scale.</p>
+        </div>
+      </div>
+
+      <!-- Q81 -->
+      <div class="q-block" id="q81">
+        <h3 class="question-title"><span class="q-num">81</span> What is the difference between an iterable and an iterator?</h3>
+        <div class="answer">
+          <p>This is a foundational concept behind Python's looping engine.</p>
+          <p><strong>Matlab yeh hai ki:</strong> An **Iterable** is any collection (list, string) that can return an iterator using the `iter()` method. An **Iterator** is a stateful object that yields elements one-by-one when queried with `next()`, maintaining its current position.</p>
+          <div class="code-block">my_list = [1, 2] # Iterable
+my_iterator = iter(my_list) # Iterator
+print(next(my_iterator)) # 1</div>
+          <p><strong>Yaad rakho:</strong> Under the hood, a `for` loop converts lists to iterators and runs `next()` sequentially until a `StopIteration` error is raised.</p>
+        </div>
+      </div>
+
+      <!-- Q82 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q82">
+        <h3 class="question-title">
+          <span class="q-num">82</span> What is the difference between a generator and a list? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Both generate sequences, but they handle memory allocation in completely opposite ways.</p>
+          <p><strong>Matlab yeh hai ki:</strong> A list loads all elements into memory immediately (eager evaluation). A generator produces elements one-at-a-time on demand (lazy evaluation), keeping memory usage extremely low.</p>
+          <div class="code-block"># Generator Function
+def my_gen():
+    yield 1
+    yield 2</div>
+          <p><strong>Yaad rakho:</strong> Use generators to process huge log files or datasets without running out of RAM (Out of Memory crashes).</p>
+        </div>
+      </div>
+
+      <!-- Q83 -->
+      <div class="q-block" id="q83">
+        <h3 class="question-title"><span class="q-num">83</span> What is the difference between `@staticmethod` and `@classmethod`?</h3>
+        <div class="answer">
+          <p>We saw this decorator comparison in Question 64. Classmethods receive class context (`cls`) to initialize factory layouts, while staticmethods work as plain utility handlers with no contextual access.</p>
+          <p><strong>Yaad rakho:</strong> Choose staticmethods when your function's logic is completely isolated from class configurations or active objects.</p>
+        </div>
+      </div>
+
+      <!-- Q84 -->
+      <div class="q-block" id="q84">
+        <h3 class="question-title"><span class="q-num">84</span> What is the difference between `read()`, `readline()`, and `readlines()`?</h3>
+        <div class="answer">
+          <p>These methods read contents from a file, each returning data in a different layout.</p>
+          <ul class="bullets">
+            <li>`read()`: Reads the entire file into a single massive string variable.</li>
+            <li>`readline()`: Reads only the next single line from the current cursor position.</li>
+            <li>`readlines()`: Reads the entire file and splits it into a list of individual string lines.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Avoid using `read()` on massive 10GB files, as loading the entire content into RAM will crash your application instantly.</p>
+        </div>
+      </div>
+
+      <!-- Q85 -->
+      <div class="q-block" id="q85">
+        <h3 class="question-title"><span class="q-num">85</span> What is the difference between `append()` and `extend()`?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 46. `append` adds the target object as-is at the end, while `extend` unpacks elements of an iterable and adds them individually.</p>
+          <p><strong>Yaad rakho:</strong> Using `append` to merge lists results in nested lists, which requires extra unpacking steps later.</p>
+        </div>
+      </div>
+
+      <!-- Q86 -->
+      <div class="q-block" id="q86">
+        <h3 class="question-title"><span class="q-num">86</span> What is the difference between mutable and immutable types and how does it affect function arguments?</h3>
+        <div class="answer">
+          <p>This is a highly popular intermediate interview question about argument passing behaviors.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Python uses <span class="hl">Call-by-Object-Reference</span>. If you pass a mutable object (like a list) to a function, modifications inside the function directly affect the original object outside. If you pass an immutable object (like an integer or string), a new local copy is created, keeping the original value safe.</p>
+          <p><strong>Yaad rakho:</strong> Always avoid passing mutable objects to functions unless you intentionally want to modify their state in place.</p>
+        </div>
+      </div>
+
+      <!-- Q87 -->
+      <div class="q-block" id="q87">
+        <h3 class="question-title"><span class="q-num">87</span> `range()` vs `xrange()` — what was the difference (Python 2 context)?</h3>
+        <div class="answer">
+          <p>In legacy Python 2, `range()` generated a materialized list of numbers instantly, while `xrange()` acted as a lazy evaluator (similar to modern generators).</p>
+          <p><strong>Matlab yeh hai ki:</strong> Python 3 completely deprecated Python 2's `xrange()`, renaming `range()` to behave efficiently as a lazy evaluator by default.</p>
+          <p><strong>Yaad rakho:</strong> Modern Python 3 `range()` provides optimized memory usage automatically, rendering the `xrange` distinction obsolete.</p>
+        </div>
+      </div>
+
+      <!-- Q88 -->
+      <div class="q-block" id="q88">
+        <h3 class="question-title"><span class="q-num">88</span> What is the difference between multi-threading and multi-processing in Python?</h3>
+        <div class="answer">
+          <p>This comparison highlights how Python handles concurrency under the hood.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Multi-threading runs threads within the same memory space, making it perfect for I/O-bound tasks (network calls, file reads). Multi-processing runs completely independent OS processes with separate memory spaces, making it ideal for bypassing the GIL during CPU-heavy tasks (mathematical calculations).</p>
+          <p><strong>Yaad rakho:</strong> Due to Python's Global Interpreter Lock (GIL), multi-threading cannot run concurrent CPU operations on multiple cores simultaneously.</p>
+        </div>
+      </div>
+
+      <!-- Q89 -->
+      <div class="q-block" id="q89">
+        <h3 class="question-title"><span class="q-num">89</span> What is the difference between a function and a method?</h3>
+        <div class="answer">
+          <p>This structural distinction comes down to where a block of code is defined.</p>
+          <ul class="bullets">
+            <li><strong>Function:</strong> A standalone block of code defined at the module level (e.g., `def my_func()`).</li>
+            <li><strong>Method:</strong> A function defined inside a class scope that must be called on objects (e.g., `object.my_method()`).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Methods receive their active object's context implicitly through the `self` or `cls` parameters.</p>
+        </div>
+      </div>
+
+      <!-- Q90 -->
+      <div class="q-block" id="q90">
+        <h3 class="question-title"><span class="q-num">90</span> What is the difference between `__init__` and `__new__`?</h3>
+        <div class="answer">
+          <p>Both are involved in class creation, but their roles in building objects are different.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `__new__` is the actual physical constructor that allocates memory and creates the empty object instance (returning it). `__init__` is the initializer that populates this created instance with custom values.</p>
+          <div class="code-block"># __new__ allocates memory -> __init__ initializes values</div>
+          <p><strong>Yaad rakho:</strong> You rarely need to override `__new__` unless you are designing advanced metaclasses or singleton patterns.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 4: Practical and Scenario-Based
+         ============================================== -->
+    <div id="sec4">
+      <h2 class="section-title">📙 SECTION 4: Practical and Scenario-Based</h2>
+
+      <!-- Q91 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q91">
+        <h3 class="question-title">
+          <span class="q-num">91</span> How do you read and write files in Python? What does `with` statement do? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>File handling involves opening, reading/writing, and closing streams carefully to prevent data corruption.</p>
+          <p><strong>The "with" Statement:</strong> The `with` statement acts as a <span class="hl">Context Manager</span>. It automatically handles resource cleanup (closing the file), even if errors occur during execution.</p>
+          <div class="code-block">with open("notes.txt", "w") as file:
+    file.write("Topper notes on Python!") # File is auto-closed right after this block completes!</div>
+          <p><strong>Yaad rakho:</strong> Always use `with open(...)` to prevent unclosed file handles from locking system memory.</p>
+        </div>
+      </div>
+
+      <!-- Q92 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q92">
+        <h3 class="question-title">
+          <span class="q-num">92</span> What is a virtual environment? Why is it important? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>A virtual environment is a sandboxed, isolated workspace that manages dependencies for individual Python projects independently.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Project A might need Django v3, while Project B needs Django v5. Installing them globally will cause version conflicts. Virtual environments keep their libraries isolated.</p>
+          <div class="code-block"># Creating an environment
+python -m venv myenv
+# Activating it on Mac/Linux
+source myenv/bin/activate</div>
+          <p><strong>Yaad rakho:</strong> Always create and activate a virtual environment before starting any new Python project.</p>
+        </div>
+      </div>
+
+      <!-- Q93 -->
+      <div class="q-block" id="q93">
+        <h3 class="question-title"><span class="q-num">93</span> How do you install external packages in Python? What is `pip`?</h3>
+        <div class="answer">
+          <p>`pip` (Preferred Installer Program) is Python's official package manager, used to fetch external libraries from PyPI (Python Package Index).</p>
+          <p><strong>Matlab yeh hai ki:</strong> Installing open-source helper libraries like Pandas or Flask is done with a single terminal command.</p>
+          <div class="code-block">pip install requests # fetches and installs the requests library instantly</div>
+          <p><strong>Yaad rakho:</strong> Run installs inside activated virtual environments to keep global library configurations clean.</p>
+        </div>
+      </div>
+
+      <!-- Q94 -->
+      <div class="q-block" id="q94">
+        <h3 class="question-title"><span class="q-num">94</span> What is a `requirements.txt` file? How do you create and use it?</h3>
+        <div class="answer">
+          <p>A `requirements.txt` file acts as a manifest, listing all external packages and versions required to run a project.</p>
+          <div class="code-block"># Generating the manifest file
+pip freeze > requirements.txt
+
+# Installing dependencies from the manifest on a new system
+pip install -r requirements.txt</div>
+          <p><strong>Yaad rakho:</strong> Including this file in your repository allows other developers to set up and run your project instantly.</p>
+        </div>
+      </div>
+
+      <!-- Q95 -->
+      <div class="q-block" id="q95">
+        <h3 class="question-title"><span class="q-num">95</span> How would you handle a situation where a key might not exist in a dictionary?</h3>
+        <div class="answer">
+          <p>Querying missing dictionary keys directly (e.g., `dict["key"]`) throws a `KeyError` and crashes the application.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Use defensive techniques to handle missing keys gracefully.</p>
+          <ul class="bullets">
+            <li><strong>dict.get(key, fallback):</strong> Returns a default value instead of throwing an error if the key is missing.</li>
+            <li><strong>collections.defaultdict:</strong> Automatically initializes missing keys with default structures (like empty lists).</li>
+          </ul>
+          <div class="code-block">profile = {"name": "Sanya"}
+role = profile.get("role", "fresher") # Returns "fresher" safely without throwing errors</div>
+          <p><strong>Yaad rakho:</strong> Use `.get()` for standard key lookups to keep your code clean and crash-safe.</p>
+        </div>
+      </div>
+
+      <!-- Q96 -->
+      <div class="q-block" id="q96">
+        <h3 class="question-title"><span class="q-num">96</span> How would you remove duplicates from a list?</h3>
+        <div class="answer">
+          <p>This is a highly popular screening question for junior roles.</p>
+          <p><strong>The Quick Way:</strong> Convert the list to a set (which automatically filters duplicates), then convert it back to a list.</p>
+          <div class="code-block">original = [1, 2, 2, 3, 1]
+unique_list = list(set(original)) # Output: [1, 2, 3]</div>
+          <div class="callout tip">
+            <div class="callout-title">Interview Tip 💡</div>
+            If the interviewer asks you to remove duplicates while preserving the original list's order, use dictionary keys: `list(dict.fromkeys(original))`.
+          </div>
+          <p><strong>Yaad rakho:</strong> Plain sets do not preserve element order during conversions.</p>
+        </div>
+      </div>
+
+      <!-- Q97 -->
+      <div class="q-block" id="q97">
+        <h3 class="question-title"><span class="q-num">97</span> How would you reverse a string / list in Python?</h3>
+        <div class="answer">
+          <p>Reversing sequences in Python is highly optimized using built-in slicing syntax.</p>
+          <p><strong>The Pythonic Way:</strong> Use a slice step of `-1` to reverse the sequence in a single operation.</p>
+          <div class="code-block">text = "Python"
+reversed_text = text[::-1] # Output: "nohtyP"</div>
+          <p><strong>Yaad rakho:</strong> For lists, you can also use `list.reverse()` to reverse the elements in place without allocating new memory.</p>
+        </div>
+      </div>
+
+      <!-- Q98 -->
+      <div class="q-block" id="q98">
+        <h3 class="question-title"><span class="q-num">98</span> How would you check if a string is a palindrome?</h3>
+        <div class="answer">
+          <p>A palindrome is a string that reads the same backward as forward (e.g., "radar").</p>
+          <p><strong>Matlab yeh hai ki:</strong> Compare the original string directly with its reversed slice copy.</p>
+          <div class="code-block">def is_palindrome(word):
+    cleaned = word.lower().replace(" ", "")
+    return cleaned == cleaned[::-1] # returns True if matching</div>
+          <p><strong>Yaad rakho:</strong> Convert the string to lowercase first to ensure checks are case-insensitive.</p>
+        </div>
+      </div>
+
+      <!-- Q99 -->
+      <div class="q-block" id="q99">
+        <h3 class="question-title"><span class="q-num">99</span> How would you count the frequency of each character in a string?</h3>
+        <div class="answer">
+          <p>Counting character frequencies is simple using Python's standard library utilities.</p>
+          <p><strong>The Best Way:</strong> Use `collections.Counter` to generate a frequency map in a single line.</p>
+          <div class="code-block">from collections import Counter
+freq = Counter("banana") # Output: {'a': 3, 'n': 2, 'b': 1}</div>
+          <p><strong>Yaad rakho:</strong> Counter handles loop optimizations internally, making it highly efficient for larger texts.</p>
+        </div>
+      </div>
+
+      <!-- Q100 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q100">
+        <h3 class="question-title">
+          <span class="q-num">100</span> How would you swap two variables without a temporary variable? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Python provides an elegant syntax for swapping variables without needing helper variables or arithmetic hacks.</p>
+          <p><strong>The Pythonic Way:</strong> Use tuple packing and unpacking to swap values in a single line.</p>
+          <div class="code-block">a = 5
+b = 10
+a, b = b, a # Swapped! a is now 10, b is 5</div>
+          <p><strong>Yaad rakho:</strong> Python evaluates the right side first, packing values into an implicit tuple before unpacking them into the target variables on the left.</p>
+        </div>
+      </div>
+
+      <!-- Q101 -->
+      <div class="q-block" id="q101">
+        <h3 class="question-title"><span class="q-num">101</span> What happens when you pass a mutable object (like a list) to a function and modify it?</h3>
+        <div class="answer">
+          <p>We saw this behavior in Question 86. Since mutable objects are passed by reference, any modifications inside the function directly alter the original object outside.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Appending items to a passed list modifies the original list everywhere in the application.</p>
+          <p><strong>Yaad rakho:</strong> If you want to modify a list safely inside a function without affecting the original, create a copy of the list first (`copy_list = lst.copy()`).</p>
+        </div>
+      </div>
+
+      <!-- Q102 -->
+      <div class="q-block" id="q102">
+        <h3 class="question-title"><span class="q-num">102</span> How would you flatten a nested list?</h3>
+        <div class="answer">
+          <p>Flattening converts a multi-dimensional nested list into a single one-dimensional list.</p>
+          <p><strong>Using List Comprehension:</strong> Use a nested list comprehension to flatten 2D arrays quickly.</p>
+          <div class="code-block">matrix = [[1, 2], [3, 4]]
+flattened = [item for sublist in matrix for item in sublist] # Output: [1, 2, 3, 4]</div>
+          <p><strong>Yaad rakho:</strong> For deeply nested, variable-depth lists, write a recursive generator function to yield individual elements safely.</p>
+        </div>
+      </div>
+
+      <!-- Q103 -->
+      <div class="q-block" id="q103">
+        <h3 class="question-title"><span class="q-num">103</span> What is the output of `print(0.1 + 0.2 == 0.3)`? Why?</h3>
+        <div class="answer">
+          <p>This is a classic interview question about floating-point precision.</p>
+          <p><strong>The Output:</strong> `False`</p>
+          <p><strong>Why?</strong> Computers represent floating-point numbers in binary formats, which cannot represent certain fractions like `0.1` or `0.2` precisely. This results in tiny rounding errors, making `0.1 + 0.2` equal `0.30000000000000004` under the hood.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Never use raw floating-point calculations for financial applications (like ledger balances), as rounding errors will accumulate over time.
+          </div>
+          <p><strong>Yaad rakho:</strong> Use Python's built-in `decimal` module for financial calculations requiring exact precision.</p>
+        </div>
+      </div>
+
+      <!-- Q104 -->
+      <div class="q-block" id="q104">
+        <h3 class="question-title"><span class="q-num">104</span> How do you handle importing a module that may not be installed?</h3>
+        <div class="answer">
+          <p>Wrap imports in a `try-except` block catching `ImportError` to handle missing modules gracefully.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Provide a fallback module or a clean warning if a module is missing on the host system.</p>
+          <div class="code-block">try:
+    import simplejson as json
+except ImportError:
+    import json # fallback to built-in module</div>
+          <p><strong>Yaad rakho:</strong> Handling missing imports ensures your library remains robust and functional across different system setups.</p>
+        </div>
+      </div>
+
+      <!-- Q105 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q105">
+        <h3 class="question-title">
+          <span class="q-num">105</span> What is a common mistake when using mutable default arguments in functions? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Using a mutable object (like an empty list `[]`) as a default argument leads to unexpected state sharing across calls.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Python evaluates default arguments only once when the function is defined, sharing that exact same list reference across all subsequent calls.</p>
+          <div class="code-block"># The Problem
+def add_to_list(val, my_list=[]):
+    my_list.append(val)
+    return my_list
+
+print(add_to_list(1)) # Output: [1]
+print(add_to_list(2)) # Output: [1, 2] (Shares the same list!)</div>
+          <p><strong>The Solution:</strong> Use `None` as the default argument, initializing a new list inside the function if needed.</p>
+          <div class="code-block">def add_to_list_safe(val, my_list=None):
+    if my_list is None:
+        my_list = []
+    my_list.append(val)
+    return my_list</div>
+          <p><strong>Yaad rakho:</strong> Always use `None` as the default value for mutable arguments to prevent unexpected state mutations.</p>
+        </div>
+      </div>
+
+      <!-- Q106 -->
+      <div class="q-block" id="q106">
+        <h3 class="question-title"><span class="q-num">106</span> You have a CSV file — how would you read it in Python?</h3>
+        <div class="answer">
+          <p>You can read CSV files easily using Python's built-in `csv` module or external libraries like Pandas.</p>
+          <div class="code-block">import csv
+with open("users.csv", "r") as file:
+    reader = csv.reader(file)
+    for row in reader:
+        print(row) # prints each line as a list of strings</div>
+          <p><strong>Yaad rakho:</strong> For heavy data analysis, use `pandas.read_csv()` to load data directly into highly optimized DataFrames.</p>
+        </div>
+      </div>
+
+      <!-- Q107 -->
+      <div class="q-block" id="q107">
+        <h3 class="question-title"><span class="q-num">107</span> How would you find the second largest number in a list without using `sort()`?</h3>
+        <div class="answer">
+          <p>Finding the second largest number in a single pass is highly efficient, avoiding the `O(n log n)` overhead of sorting.</p>
+          <p><strong>The Strategy:</strong> Maintain two pointers tracking the largest and second largest numbers as you iterate through the list.</p>
+          <div class="code-block">def second_largest(nums):
+    unique_nums = list(set(nums)) # remove duplicate entries
+    largest = second = float('-inf')
+    for x in unique_nums:
+        if x > largest:
+            second = largest
+            largest = x
+        elif x > second:
+            second = x
+    return second</div>
+          <p><strong>Yaad rakho:</strong> Removing duplicates first ensures your function behaves correctly when the largest number appears multiple times.</p>
+        </div>
+      </div>
+
+      <!-- Q108 -->
+      <div class="q-block" id="q108">
+        <h3 class="question-title"><span class="q-num">108</span> What will `[x for x in range(10) if x % 2 == 0]` output?</h3>
+        <div class="answer">
+          <p>This is a quick reading comprehension question testing list comprehension filters.</p>
+          <p><strong>The Output:</strong> `[0, 2, 4, 6, 8]`</p>
+          <p><strong>Why?</strong> The list comprehension iterates through numbers 0 to 9, keeping only elements where `x % 2 == 0` evaluates to True.</p>
+          <p><strong>Yaad rakho:</strong> Comprehensions are a highly readable way to filter lists without using verbose looping syntax.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 5: Advanced-Touching (Still Fresher-Appropriate)
+         ============================================== -->
+    <div id="sec5">
+      <h2 class="section-title">📒 SECTION 5: Advanced-Touching</h2>
+
+      <!-- Q109 -->
+      <div class="q-block" id="q109">
+        <h3 class="question-title"><span class="q-num">109</span> What is a generator in Python? How is it different from a normal function?</h3>
+        <div class="answer">
+          <p>A generator is a special stateful function that returns an iterator, yielding values one-at-a-time on demand.</p>
+          <p><strong>Matlab yeh hai ki:</strong> While normal functions run completely and return a single final value, generators pause execution, returning values incrementally using the `yield` keyword.</p>
+          <p><strong>Yaad rakho:</strong> Generators maintain their local variables and execution state between yields, resuming exactly where they left off.</p>
+        </div>
+      </div>
+
+      <!-- Q110 -->
+      <div class="q-block" id="q110">
+        <h3 class="question-title"><span class="q-num">110</span> What does the `yield` keyword do?</h3>
+        <div class="answer">
+          <p>The `yield` keyword pauses generator function execution, sending a value back to the caller while saving the function's current state.</p>
+          <div class="code-block">def counter():
+    yield 1 # pauses here and returns 1
+    yield 2 # resumes and pauses here, returning 2</div>
+          <p><strong>Yaad rakho:</strong> Use `yield` to stream massive datasets without loading the entire collection into RAM at once.</p>
+        </div>
+      </div>
+
+      <!-- Q111 -->
+      <div class="q-block" id="q111">
+        <h3 class="question-title"><span class="q-num">111</span> What is a generator expression? How is it different from list comprehension?</h3>
+        <div class="answer">
+          <p>A generator expression is a compact syntax for creating lazy generators, written using parentheses instead of square brackets.</p>
+          <div class="code-block"># List Comprehension (materializes immediately)
+lst = [x*x for x in range(100000)] # uses kbs of memory
+
+# Generator Expression (evaluated lazily)
+gen = (x*x for x in range(100000)) # uses bytes of memory</div>
+          <p><strong>Yaad rakho:</strong> Use generator expressions for calculations that are iterated over only once to optimize memory footprint.</p>
+        </div>
+      </div>
+
+      <!-- Q112 -->
+      <div class="q-block" id="q112">
+        <h3 class="question-title"><span class="q-num">112</span> What are iterators? How do `__iter__()` and `__next__()` work?</h3>
+        <div class="answer">
+          <p>Iterators are objects implementing the **Iterator Protocol** to yield values sequentially.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Any custom class can act as an iterator by defining two key dunder methods.</p>
+          <ul class="bullets">
+            <li>`__iter__()`: Returns the iterator object itself (usually `self`).</li>
+            <li>`__next__()`: Returns the next value in the sequence, throwing a `StopIteration` exception when finished.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Implementing this protocol allows your custom classes to support native looping syntax (`for item in my_class`).</p>
+        </div>
+      </div>
+
+      <!-- Q113 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q113">
+        <h3 class="question-title">
+          <span class="q-num">113</span> What is a decorator in Python? Why are they useful? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Decorators are wrappers that modify the behavior of a function dynamically without changing its source code directly.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Use decorators to inject shared helper logic (like logging, authentication, performance timing) around functions cleanly.</p>
+          
+          <div class="visual-wrapper">
+            <!-- Sketchy SVG Diagram for Decorators -->
+            <svg class="hand-drawn-svg" width="340" height="110" viewBox="0 0 340 110" style="background:#fff7ed; border:1.5px dashed var(--pencil-black); padding: 5px;">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Wrapper Box -->
+                <rect x="20" y="20" width="300" height="70" rx="10" stroke="red" stroke-dasharray="5,5" />
+                <!-- Core Function Box -->
+                <rect x="90" y="35" width="160" height="40" rx="5" fill="#e0f2fe" />
+              </g>
+              <g font-family="Caveat" font-size="15" fill="currentColor">
+                <text x="35" y="40" fill="red">Decorator Wrapper (Log/Auth)</text>
+                <text x="110" y="60">Core target function</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="callout tip">
+            <div class="callout-title">Interview Tip 💡</div>
+            Decorators are built on Python's support for first-class functions, allowing them to accept and return functions dynamically.
+          </div>
+          <p><strong>Yaad rakho:</strong> Decorators keep your code DRY by sharing common utility logic across different functions.</p>
+        </div>
+      </div>
+
+      <!-- Q114 -->
+      <div class="q-block" id="q114">
+        <h3 class="question-title"><span class="q-num">114</span> What is a closure in Python?</h3>
+        <div class="answer">
+          <p>A closure is an inner function that retains access to variables from its parent scope even after the parent function has finished executing.</p>
+          <div class="code-block">def outer(msg):
+    def inner():
+        print(msg) # remembers 'msg' from parent scope
+    return inner
+
+my_func = outer("hello")
+my_func() # prints "hello" safely</div>
+          <p><strong>Yaad rakho:</strong> Use closures to create lightweight private state variables without needing complete class structures.</p>
+        </div>
+      </div>
+
+      <!-- Q115 -->
+      <div class="q-block" id="q115">
+        <h3 class="question-title"><span class="q-num">115</span> How would you write a simple custom decorator?</h3>
+        <div class="answer">
+          <p>Writing decorators involves defining an outer function that accepts a target function and returns a wrapper function executing custom logic.</p>
+          <div class="code-block">def log_decorator(func):
+    def wrapper(*args, **kwargs):
+        print("Function calling started!")
+        result = func(*args, **kwargs)
+        print("Function execution complete!")
+        return result
+    return wrapper</div>
+          <p><strong>Yaad rakho:</strong> Use `*args` and `**kwargs` in your wrappers to ensure they can decorate functions with any argument signatures.</p>
+        </div>
+      </div>
+
+      <!-- Q116 -->
+      <div class="q-block" id="q116">
+        <h3 class="question-title"><span class="q-num">116</span> What is the GIL (Global Interpreter Lock)? Why does it matter?</h3>
+        <div class="answer">
+          <p>The Global Interpreter Lock (GIL) is a thread-safety mechanism in CPython that prevents multiple native threads from executing Python bytecodes simultaneously.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Even on multi-core processors, CPython allows only one active thread to execute code at a time, making standard multi-threading ineffective for CPU-bound tasks.</p>
+          <p><strong>The Solution:</strong> Bypassing the GIL for heavy calculations is done using multi-processing or writing performance-critical modules in C/C++.</p>
+          <p><strong>Yaad rakho:</strong> The GIL keeps CPython's reference-counting memory management safe and simple, though it limits multi-threaded performance.</p>
+        </div>
+      </div>
+
+      <!-- Q117 -->
+      <div class="q-block" id="q117">
+        <h3 class="question-title"><span class="q-num">117</span> What is `PEP 8`? Why is it important?</h3>
+        <div class="answer">
+          <p>PEP 8 (Python Enhancement Proposal 8) is the official style guide for writing clean, readable, and consistent Python code.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Following standardized styling (4-spaces for indentation, line lengths under 79 characters, consistent naming conventions) makes code reviews and collaboration easy.</p>
+          <p><strong>Yaad rakho:</strong> Adhering to PEP 8 standards shows professionalism and keeps code maintainable for larger teams.</p>
+        </div>
+      </div>
+
+      <!-- Q118 -->
+      <div class="q-block" id="q118">
+        <h3 class="question-title"><span class="q-num">118</span> What is list interning / string interning in Python?</h3>
+        <div class="answer">
+          <p>Interning is an internal optimization where Python reuses identical, immutable objects (like short strings and small integers) to conserve memory.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Python automatically caches integers in the range `-5` to `256` and certain string formats globally, pointing identical values to the same memory locations.</p>
+          <div class="code-block">x = 100
+y = 100
+print(x is y) # True (points to the same global cached integer!)</div>
+          <p><strong>Yaad rakho:</strong> Interning reduces memory overhead and speeds up string and integer comparisons across applications.</p>
+        </div>
+      </div>
+
+      <!-- Q119 -->
+      <div class="q-block" id="q119">
+        <h3 class="question-title"><span class="q-num">119</span> What is monkey patching?</h3>
+        <div class="answer">
+          <p>Monkey patching is a dynamic technique where class or module behaviors are updated or overridden at runtime, typically during testing.</p>
+          <div class="code-block">import math
+math.sin = lambda x: 1 # Monkey patched sin function behavior directly!</div>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Using monkey patches in production code makes debugging extremely difficult, as actual library execution logic is modified silently on the fly.
+          </div>
+          <p><strong>Yaad rakho:</strong> Reserve monkey patching strictly for mock testing environments where you need to isolate external services.</p>
+        </div>
+      </div>
+
+      <!-- Q120 -->
+      <div class="q-block" id="q120">
+        <h3 class="question-title"><span class="q-num">120</span> What is pickling and unpickling?</h3>
+        <div class="answer">
+          <p>Pickling is Python's built-in serialization process, used to convert complex objects into byte streams for storage or network transport.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Save active objects directly to files and reload them later using the `pickle` module.</p>
+          <div class="code-block">import pickle
+data = {"rank": 1}
+# Pickling
+bytes_data = pickle.dumps(data)
+# Unpickling
+restored = pickle.loads(bytes_data)</div>
+          <p><strong>Yaad rakho:</strong> Never unpickle untrusted data payloads, as executing malicious byte streams can run harmful commands on the host system.</p>
+        </div>
+      </div>
+
+      <!-- Q121 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q121">
+        <h3 class="question-title">
+          <span class="q-num">121</span> What are `__name__` and `__main__`? What does `if __name__ == '__main__':` do? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>This syntax controls code execution, determining whether a file is being run directly or imported as a module.</p>
+          <p><strong>Matlab yeh hai ki:</strong> When you run a script directly, Python assigns its special variable `__name__` the value `__main__`. If imported elsewhere, `__name__` receives the actual filename.</p>
+          <div class="code-block">if __name__ == "__main__":
+    print("Running script directly!") # executes only when launched directly, not when imported</div>
+          <p><strong>Yaad rakho:</strong> Use this block to include test runs, local executions, or entry points safely within modules.</p>
+        </div>
+      </div>
+
+      <!-- Q122 -->
+      <div class="q-block" id="q122">
+        <h3 class="question-title"><span class="q-num">122</span> What is a context manager? How does the `with` statement work internally?</h3>
+        <div class="answer">
+          <p>We saw context managers in Question 91. Under the hood, they manage resource setups and cleanups cleanly using standard class protocols.</p>
+          <p><strong>Internal Protocol:</strong> Any class implementing the dunder methods `__enter__()` and `__exit__()` can act as a context manager.</p>
+          <ul class="bullets">
+            <li>`__enter__()`: Prepares resources and returns target variable.</li>
+            <li>`__exit__()`: Guaranteed cleanup hook running automatically when the block finishes.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Implementing these protocols keeps resource allocation (like managing lock pools or open ports) reliable and safe.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 6: Design and Architecture Basics
+         ============================================== -->
+    <div id="sec6">
+      <h2 class="section-title">📐 SECTION 6: Design and Architecture Basics</h2>
+
+      <!-- Q123 -->
+      <div class="q-block" id="q123">
+        <h3 class="question-title"><span class="q-num">123</span> What is DRY principle? How do you apply it in Python?</h3>
+        <div class="answer">
+          <p>**DRY** stands for **Don't Repeat Yourself**, a core principle focused on reducing code redundancy.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Instead of copy-pasting identical logic across your application, extract it into reusable functions, helper classes, or shared decorators.</p>
+          <p><strong>Yaad rakho:</strong> DRY code is much easier to maintain, as updates only need to be applied in a single centralized location.</p>
+        </div>
+      </div>
+
+      <!-- Q124 -->
+      <div class="q-block" id="q124">
+        <h3 class="question-title"><span class="q-num">124</span> What is modular programming? How do you organize code into modules?</h3>
+        <div class="answer">
+          <p>Modular programming is a design pattern that splits massive codebases into small, isolated, and highly focused module files.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Instead of writing thousands of lines in a single file, group related functions (like database utilities, payment logic, email helpers) into separate `.py` files.</p>
+          <p><strong>Yaad rakho:</strong> Modular structures improve readability and allow team members to collaborate on different components without merge conflicts.</p>
+        </div>
+      </div>
+
+      <!-- Q125 -->
+      <div class="q-block" id="q125">
+        <h3 class="question-title"><span class="q-num">125</span> What is the Single Responsibility Principle? Can you give a simple Python example?</h3>
+        <div class="answer">
+          <p>The **Single Responsibility Principle (SRP)** states that a class or module should have only one reason to change, focusing on a single core responsibility.</p>
+          <p><strong>The Wrong Way:</strong> A `User` class that handles both user state changes AND emailing notifications to users directly (violates SRP).</p>
+          <p><strong>The Correct Way:</strong> Split this into two classes: a `User` class managing states, and an `EmailService` class managing notifications.</p>
+          <div class="code-block">class User:
+    def __init__(self, email): self.email = email
+
+class EmailService:
+    def send_welcome(self, user): print(f"Sent email to {user.email}")</div>
+          <p><strong>Yaad rakho:</strong> Keeping classes focused makes testing, updating, and extending code much simpler.</p>
+        </div>
+      </div>
+
+      <!-- Q126 -->
+      <div class="q-block" id="q126">
+        <h3 class="question-title"><span class="q-num">126</span> When would you choose a class-based approach vs a function-based approach?</h3>
+        <div class="answer">
+          <p>Choosing between OOP and functional programming depends on your application's data and state requirements.</p>
+          <p><strong>Class-based (OOP):</strong> Best when you need to maintain complex state, encapsulate private variables, or model real-world behaviors (e.g., game engines, bank accounts).</p>
+          <p><strong>Function-based:</strong> Best for pure calculations, transformation pipelines, data analysis, or scripting where input values are mapped directly to outputs without state updates.</p>
+          <p><strong>Yaad rakho:</strong> Python's multi-paradigm support allows you to mix and match both approaches within the same application effectively.</p>
+        </div>
+      </div>
+
+      <!-- Q127 -->
+      <div class="q-block" id="q127">
+        <h3 class="question-title"><span class="q-num">127</span> How do you structure a basic Python project? (folders, `__init__.py`, etc.)</h3>
+        <div class="answer">
+          <p>Structuring your project cleanly keeps dependencies and modules organized as the codebase grows.</p>
+          <p><strong>Standard Architecture:</strong></p>
+          <div class="code-block">my_project/
+│
+├── my_app/               # core source code folder
+│   ├── __init__.py       # identifies folder as importable package
+│   ├── main.py           # entry point
+│   └── database.py       # database module
+│
+├── requirements.txt      # external package manifest
+├── .gitignore            # files ignored by git
+└── README.md             # documentation setup</div>
+          <p><strong>Yaad rakho:</strong> Following standard structures makes it easy for new developers to understand and contribute to your project.</p>
+        </div>
+      </div>
+
+      <!-- Q128 -->
+      <div class="q-block" id="q128">
+        <h3 class="question-title"><span class="q-num">128</span> What is the purpose of `__init__.py` in a Python package?</h3>
+        <div class="answer">
+          <p>The presence of `__init__.py` tells the Python interpreter that a directory should be treated as an importable package.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Even if left empty, this file allows modules inside the folder to be imported cleanly elsewhere.</p>
+          <div class="code-block"># Enables clean imports like:
+from my_app.database import connect_db</div>
+          <p><strong>Yaad rakho:</strong> In modern Python 3.3+, namespace packages can be resolved without an explicit `__init__.py`, though keeping it remains a best practice for clarity.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 7: Rapid Fire (Short One-Liners)
+         ============================================== -->
+    <div id="sec7">
+      <h2 class="section-title">⚡ SECTION 7: Rapid Fire (Short One-Liners)</h2>
+
+      <!-- Q129 -->
+      <div class="q-block" id="q129">
+        <h3 class="question-title"><span class="q-num">129</span> Is Python case-sensitive?</h3>
+        <div class="answer">
+          <p>Yes. `variable` and `Variable` are treated as completely different entities in memory.</p>
+        </div>
+      </div>
+
+      <!-- Q130 -->
+      <div class="q-block" id="q130">
+        <h3 class="question-title"><span class="q-num">130</span> Is Python object-oriented?</h3>
+        <div class="answer">
+          <p>Yes. In Python, absolutely everything (strings, numbers, functions) behaves as an object.</p>
+        </div>
+      </div>
+
+      <!-- Q131 -->
+      <div class="q-block" id="q131">
+        <h3 class="question-title"><span class="q-num">131</span> Can a list contain different data types?</h3>
+        <div class="answer">
+          <p>Yes. Lists are heterogeneous, meaning you can mix integers, strings, and objects within the same collection safely.</p>
+        </div>
+      </div>
+
+      <!-- Q132 -->
+      <div class="q-block" id="q132">
+        <h3 class="question-title"><span class="q-num">132</span> What does `len()` do?</h3>
+        <div class="answer">
+          <p>It returns the total number of elements in a collection, executing the target's underlying `__len__` magic method under the hood.</p>
+        </div>
+      </div>
+
+      <!-- Q133 -->
+      <div class="q-block" id="q133">
+        <h3 class="question-title"><span class="q-num">133</span> What does `type()` do?</h3>
+        <div class="answer">
+          <p>It displays the exact class type or blueprint of any variable passed to it.</p>
+        </div>
+      </div>
+
+      <!-- Q134 -->
+      <div class="q-block" id="q134">
+        <h3 class="question-title"><span class="q-num">134</span> What does `id()` do?</h3>
+        <div class="answer">
+          <p>It returns the unique integer memory address associated with an active object in RAM.</p>
+        </div>
+      </div>
+
+      <!-- Q135 -->
+      <div class="q-block" id="q135">
+        <h3 class="question-title"><span class="q-num">135</span> What does `dir()` do?</h3>
+        <div class="answer">
+          <p>It returns a list of all available methods, properties, and built-in hooks defined within a class or object.</p>
+        </div>
+      </div>
+
+      <!-- Q136 -->
+      <div class="q-block" id="q136">
+        <h3 class="question-title"><span class="q-num">136</span> Is a string mutable or immutable?</h3>
+        <div class="answer">
+          <p>Immutable. Once created, a string's content cannot be modified in place.</p>
+        </div>
+      </div>
+
+      <!-- Q137 -->
+      <div class="q-block" id="q137">
+        <h3 class="question-title"><span class="q-num">137</span> Is a dictionary ordered in Python 3.7+?</h3>
+        <div class="answer">
+          <p>Yes, modern Python dictionaries preserve the order in which keys are inserted.</p>
+        </div>
+      </div>
+
+      <!-- Q138 -->
+      <div class="q-block" id="q138">
+        <h3 class="question-title"><span class="q-num">138</span> Can a dictionary have duplicate keys?</h3>
+        <div class="answer">
+          <p>No. Keys must be unique; adding a duplicate key simply overrides the existing value associated with that key.</p>
+        </div>
+      </div>
+
+      <!-- Q139 -->
+      <div class="q-block" id="q139">
+        <h3 class="question-title"><span class="q-num">139</span> Can a set contain duplicate elements?</h3>
+        <div class="answer">
+          <p>No. Sets automatically filter out duplicate items during creation or insertion.</p>
+        </div>
+      </div>
+
+      <!-- Q140 -->
+      <div class="q-block" id="q140">
+        <h3 class="question-title"><span class="q-num">140</span> What data types can be dictionary keys? Why?</h3>
+        <div class="answer">
+          <p>Only immutable types (like strings, numbers, or tuples) can be dictionary keys because keys must be **hashable** to ensure O(1) lookups.</p>
+        </div>
+      </div>
+
+      <!-- Q141 -->
+      <div class="q-block" id="q141">
+        <h3 class="question-title"><span class="q-num">141</span> Can a tuple be a dictionary key? Can a list?</h3>
+        <div class="answer">
+          <p>A tuple can be a key because it is immutable and hashable. A list cannot be a key because lists are mutable, which throws a `TypeError: unhashable type`.</p>
+        </div>
+      </div>
+
+      <!-- Q142 -->
+      <div class="q-block" id="q142">
+        <h3 class="question-title"><span class="q-num">142</span> What does `isinstance()` do?</h3>
+        <div class="answer">
+          <p>It checks if an object belongs to a specific class or any of its inherited parents, supporting dynamic type validation.</p>
+        </div>
+      </div>
+
+      <!-- Q143 -->
+      <div class="q-block" id="q143">
+        <h3 class="question-title"><span class="q-num">143</span> What is the default return value of a function that doesn't have a `return` statement?</h3>
+        <div class="answer">
+          <p>`None` is returned automatically by default.</p>
+        </div>
+      </div>
+
+      <!-- Q144 -->
+      <div class="q-block" id="q144">
+        <h3 class="question-title"><span class="q-num">144</span> What is `__pycache__`?</h3>
+        <div class="answer">
+          <p>It's an automatically generated directory containing compiled Bytecode (`.pyc` files) to speed up subsequent module imports and run times.</p>
+        </div>
+      </div>
+
+      <!-- Q145 -->
+      <div class="q-block" id="q145">
+        <h3 class="question-title"><span class="q-num">145</span> What does `pip freeze` do?</h3>
+        <div class="answer">
+          <p>It lists all installed libraries and their precise versions within the current environment, typically used to generate a `requirements.txt` file.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Final Decorative Stamp footer -->
+    <div style="text-align: center; margin-top: 4rem;">
+      <div style="display: inline-block; border: 3px dashed var(--marker-red); padding: 10px 20px; border-radius: 8px; transform: rotate(-3deg); font-family: 'Permanent Marker', cursive; color: var(--marker-red); font-size: 1.4rem;">
+        CHAA JAAO! ALL THE BEST FOR PLACEMENTS! 🚀🏆
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Quick Interactive Filter logic for Top 20 or All
+    function filterQuestions(mode) {
+      const allBlocks = document.querySelectorAll('.q-block');
+      allBlocks.forEach(block => {
+        if (mode === 'top20') {
+          if (block.getAttribute('data-top20') === 'true') {
+            block.style.display = 'block';
+          } else {
+            block.style.display = 'none';
+          }
+        } else {
+          block.style.display = 'block';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+134. Gas Station
+
+There are n gas stations along a circular route, where the amount of gas at the ith station is gas[i].
+
+You have a car with an unlimited gas tank and it costs cost[i] of gas to travel from the ith station to its next (i + 1)th station. You begin the journey with an empty tank at one of the gas stations.
+
+Given two integer arrays gas and cost, return the starting gas station's index if you can travel around the circuit once in the clockwise direction, otherwise return -1. If there exists a solution, it is guaranteed to be unique.
+
+------ Intuition -----
+
+No worries, I have the full skill in context from this conversation. Let me mentor you through it properly.
+
+LAYER 0 — What Is This Problem Actually Asking?
+
+Forget the gas station story. Strip it down:
+
+> You have a circular array. At each index `i`, you gain `gas[i]` and spend `cost[i]`, so your net at index `i` is `gas[i] - cost[i]`. You need to find a starting index from which you can travel the entire circle without your running total ever going negative.
+
+The problem is secretly asking: "Is there a starting point where a running prefix sum never dips below zero — even when wrapping around?"
+
+Hidden constraints worth noticing:
+- There's guaranteed at most one valid answer (or -1 if none)
+- The array is circular — you wrap around
+- You can't "restart" mid-journey; once you pick a start, you commit
+
+---
+
+LAYER 1 — Brute Force First
+
+The naive thing anyone would try:
+
+```
+for each index i (try as starting point):
+    tank = 0
+    for each step j from 0 to n-1:
+        tank += gas[(i+j) % n] - cost[(i+j) % n]
+        if tank < 0:
+            this start fails, break
+    if we completed full circle:
+        return i
+return -1
+```
+
+Why it's correct: We literally simulate every possible start. If we complete the full loop without going negative, we found it.
+
+Why it's slow: For each of `n` starting points, we do `n` steps. That's **O(n²)** — for n = 100,000 this is 10 billion operations. Way too slow.
+
+Feel the pain: Imagine starting at index 0, failing at step 80,000. Then starting at index 1, failing at step 80,001. We're redoing almost identical work each time.
+
+---
+
+ LAYER 2 — The Bottleneck Analysis
+
+The expensive part is: **we keep re-simulating overlapping journeys.
+
+Ask yourself:
+- "What information are we recomputing that we already know?"
+  → If starting at index 0 fails at index 5, we already know the cumulative sums from 0→5. Starting at index 1 and recomputing from scratch ignores that knowledge.
+
+- "What property of the input are we ignoring?"
+  → The **total sum of all nets**. If `sum(gas) < sum(cost)`, it's **impossible** to complete the circuit no matter what. This is free information we never used.
+
+- "Can we decide in ONE pass instead of n passes?"
+  → This is the key question. Let's explore it.
+
+---
+
+ LAYER 3 — The Intuition (The Aha Moment)
+
+Here's the insight. Read this carefully:
+
+> If your tank goes negative at index `k` when starting from index `s`, then NO index between `s` and `k` can be a valid starting point either.
+
+Why? Because if you couldn't make it to `k` starting from `s`, starting from any point *after* `s` but *before* `k` only makes things worse — you'd be missing the gas you collected at `s`, `s+1`, etc.
+
+So when your running total goes negative at index `k`:
+- Throw away everything from `s` to `k`
+- Set your new candidate start to `k+1`
+- Reset your tank to 0
+
+This means you can sweep through the array once, greedily updating your candidate start whenever you go negative.
+
+The second insight:
+> If the total net gas across the whole array is ≥ 0, a solution is guaranteed to exist.** The greedy candidate start at the end of your single pass IS the answer.
+
+Human intuition: Imagine you're driving and your fuel gauge hits zero. You don't go back to the very beginning — you note "I need to start after this dead zone" and look forward.
+
+---
+
+ LAYER 4 — How Did We Get Here?
+
+The discovery path a smart person would follow:
+
+1. Try brute force → O(n²), too slow
+2. Notice: "When I fail at index k starting from s, I'm wasting time retrying s+1, s+2..."
+3. Ask: "Can I skip ahead? If I fail at k, which starts are provably useless?"
+4. Realize: Any start between s and k is worse than s (we had more gas when starting at s), so skip them all
+5. Ask: "But what about the wrap-around? How do I know my final candidate is valid for the full circle?"
+6. Realize: If `total_net >= 0`, math guarantees it works. The total surplus somewhere must compensate for all the deficits — and our greedy pick is the only candidate that can do it.
+
+The dead end someone might try: *"Can I use binary search?"* — No, because there's no monotonic property to search on in the unsorted gas/cost arrays.
+
+---
+
+ LAYER 5 — Structure Justification
+
+Why no extra data structure?** We only need two numbers at any point — the running tank and the total sum. No array, no hashmap needed.
+
+Why update `start = i + 1` instead of something smarter?** Because we proved everything before `i+1` is invalid. We're not guessing — we're eliminating.
+
+What does `total` track?** It's the global sum of all nets. It answers: "Is a solution even possible?" It never resets.
+
+What does `tank` track?** The running fuel from the current candidate start. It resets when it goes negative.
+
+Invariant at every step:** `start` is always the earliest index that hasn't been *proven* impossible yet.
+
+---
+
+ LAYER 6 — The Code (Now We Write It)
+
+```python
+def canCompleteCircuit(gas, cost):
+    total = 0   # Is a solution possible at all?
+    tank = 0    # Running fuel from current candidate start
+    start = 0   # Current best candidate
+
+    for i in range(len(gas)):
+        net = gas[i] - cost[i]
+        total += net   # Always accumulate — checks global feasibility
+        tank += net    # Running total from current start
+
+        if tank < 0:           # Current start is proven invalid
+            start = i + 1      # Everyone from old start to i is dead
+            tank = 0           # Reset tank for new candidate
+
+    return start if total >= 0 else -1
+     If total < 0: impossible. Otherwise, greedy start is guaranteed correct.
+```
+
+The line doing **all the real work:** `if tank < 0: start = i + 1` — this is the entire insight encoded in two lines.
+
+---
+
+ LAYER 7 — Complexity
+
+Time: O(n)** — one pass through the array, no inner loops, no restarts.
+
+Space: O(1)** — just three integers regardless of input size. We don't store anything.
+
+Why is this actually O(n) and not more?* Even though `start` jumps around, we never go *backwards*. Every index `i` is visited exactly once. The loop never restarts.
+
+---
+
+ LAYER 8 — Generalization
+
+Pattern name: Greedy with running total / Kadane's-style elimination**
+
+The reusable mental model:
+> "When a running total goes negative, everything up to that point is poisoned — start fresh from the next index. Trust the global sum to tell you if any answer exists."
+
+The same insight appears in:
+- Kadane's Algorithm (Maximum Subarray) — reset when running sum goes negative
+- Jump Game II — greedily track the farthest reachable point
+- Minimum Number of Refueling Stops — greedy with a heap variant
+
+Pattern recognition signal for future problems:
+If you see "circular array + start point + running feasibility" → think greedy candidate reset.
+If you see "find start of something + if impossible return -1" → check global sum first, then greedy scan.
+
+What if the constraint changed?
+- "What if multiple valid starts exist?" → The greedy still finds one; you'd need to collect all of them differently.
+- "What if the array isn't circular?" → Simpler — just find the first index where prefix sum never goes negative (classic prefix sum problem).
+
+---
+
+ LAYER 9 — Self-Test
+
+Before you look at the code again, can you answer these?
+
+1. Explain the intuition in one sentence — why does resetting `start = i+1` work?
+2. What does `total` tell us, and why do we need it separately from `tank`?
+3. Write the pseudocode from scratch — no peeking
+4. What breaks if we remove the `total >= 0` check at the end?
+
+---
+
+The secret of this problem: When your tank hits zero, you've proven everyone behind you is a bad start too — so leap forward. And if the whole trip has net positive gas, your last leap lands exactly where you need to be. 🏁

@@ -1,0 +1,88 @@
+🎯 Complete HR Round Script — Wasim Akhtar | Sopra Steria
+
+1. 👋 "Tell Me About Yourself"
+
+"Good morning/afternoon! My name is Wasim Akhtar, and I'm from Gopalganj, Bihar. I've recently completed my B.Tech in Computer Science with a specialization in Artificial Intelligence and Data Science from GNIOT, Greater Noida.
+Technically, my core strength lies in backend development using Python and FastAPI, and I also have good working knowledge of databases, React.js, and Tailwind CSS — which gives me a decent full-stack perspective.
+During college, I worked on multiple projects, the most significant being an AI-based Job Recommendation System — which combines my interest in both backend development and AI. I'm also currently expanding into DevOps basics like Docker and Postman, because I believe understanding deployment and API testing makes a developer more complete.
+I'm at a stage where I want to transition from theoretical knowledge to real-world application, and I'm genuinely excited about the opportunity to do that at Sopra Steria, where I can contribute, learn from experienced professionals, and grow steadily.
+Outside of tech, I enjoy playing chess — it keeps my problem-solving and strategic thinking sharp.
+That's a brief about me, thank you!"
+
+
+2. 🏢 "What Do You Know About Sopra Steria?"
+
+"Sopra Steria is a leading European IT services and consulting company, originally founded in France. It was formed by the merger of Sopra and Steria in 2014 and today has over 50,000 employees across around 30 countries, with a revenue of €5.8 billion in 2024.
+The company provides end-to-end digital services — including consulting, system integration, cybersecurity, cloud, and AI solutions — primarily serving sectors like public services, defense, financial services, and aerospace.
+In India, Sopra Steria has delivery centers in Noida, Bangalore, Chennai, and Pune, and works with some of the group's top global clients. What attracted me specifically is that even as a fresher, I'd get exposure to international-standard projects and a strong learning environment from day one."
+
+
+3. 💼 "Why Do You Want to Join Sopra Steria?"
+
+"A few reasons genuinely stand out. First, Sopra Steria is a European MNC with a strong global client base — that means the work here has real scale and impact. Second, the India centers directly serve top global clients, so I won't just be doing isolated tasks — I'll be part of meaningful delivery. Third, for someone like me who has a backend and AI background, Sopra Steria's focus on digital transformation and AI-driven services aligns perfectly with where I want to grow. And finally, from what I've read, the company invests in fresher development through structured onboarding and training, which is exactly what I need at this stage."
+
+
+4. 🤖 "Tell Me About Your Main Project"
+
+"My main project is an AI-based Job Recommendation System. The core idea was to solve a real problem — most job portals show you hundreds of irrelevant listings. Our system personalizes recommendations based on a user's skills, experience, and preferences.
+On the technical side, I built the backend using Python and FastAPI, which handled all the API logic and recommendation engine integration. For the recommendation logic, we used content-based filtering — matching user profiles against job descriptions using similarity algorithms. The data was stored and managed using a relational database, and I also worked on parts of the frontend using React.js to display the recommendations cleanly.
+My role specifically was backend development and integrating the AI recommendation module with the API layer. The biggest challenge was making the recommendations accurate and fast at the same time — we solved this by optimizing our matching logic and structuring the database queries efficiently.
+Overall it was a great learning experience because it touched both AI and real-world backend engineering."
+
+
+5. 💪 "What Are Your Strengths?"
+
+"My biggest strengths are problem-solving and adaptability. I'm someone who enjoys breaking down complex problems into smaller pieces — chess has honestly helped sharpen that thinking. Technically, I've built a strong foundation in Python and backend development, and I pick up new technologies fairly quickly. For example, I taught myself React.js and Tailwind CSS alongside my core curriculum because I wanted to understand the full picture of how applications are built. I also communicate well in a team, which I think matters just as much as technical skill in a service company."
+
+
+6. ⚠️ "What Are Your Weaknesses?"
+
+"Honestly, I sometimes spend too much time perfecting one part of a project before moving to the next. It's come from wanting the code or logic to be clean before I proceed. But I've been actively working on this — I now set time boundaries for each task and focus on getting a working version first, then refining. It's made me more productive without sacrificing quality."
+
+
+7. 🌍 "How Do You Adapt to New Environments?"
+
+"I think my background has naturally trained me for this. I moved from Gopalganj, Bihar to Greater Noida for my B.Tech — that itself was a big transition. I had to adapt to a new city, new people, and a very different academic environment. I did it by staying open, observing how things work, asking questions without hesitation, and building relationships gradually. I carry that same approach into professional settings — listen first, understand the environment, then contribute."
+
+
+8. ⏰ "How Do You Manage Time and Multiple Tasks?"
+
+"I prioritize by deadline and impact. During college, especially in final year, I had to balance my major project, exams, smaller assignments, and personal learning all at once. I used simple tools — even a plain to-do list — to track what needed to be done each day. I break big tasks into smaller steps so progress is always visible. That habit has made me consistent, and I rarely leave things to the last minute."
+
+
+9. 😰 "Describe a Situation Where You Worked Under Pressure"
+
+"During our final year project, two days before the submission deadline, we discovered that the recommendation engine wasn't returning accurate results for certain user profiles. It was a stressful moment. I stayed calm, sat down with my teammate, and we traced the issue to how we were preprocessing the input data. I divided the debugging and fixing work between us, set a clear target for what needed to work by end of day, and we resolved it in time. We submitted on time and received good feedback. That experience taught me that pressure becomes manageable when you stop panicking and start breaking the problem down."
+
+
+10. 🤝 "Are You a Team Player or Do You Prefer Working Alone?"
+
+"I'm genuinely comfortable with both, but I prefer working in a team. Collaboration brings in perspectives I wouldn't think of alone — some of my best project decisions came out of a quick discussion with a teammate. That said, deep coding work needs focus, and I can work independently when the task demands it. I think the best developers know when to collaborate and when to put their heads down."
+
+
+11. 📉 "How Do You Handle Failure or Mistakes?"
+
+"I've had my share — failed test cases, bugs I introduced, a semester result that didn't meet my own expectation. Each time, my approach has been the same: understand what went wrong without making excuses, fix it, and move on. I don't dwell on mistakes because that affects the next thing you need to do. What matters more to me is that I don't repeat the same mistake twice."
+
+
+12. 💬 "How Do You Handle Feedback or Criticism?"
+
+"I genuinely welcome it. In college, whenever a professor or peer gave me critical feedback on a project, I'd note it down specifically and act on it. I've never taken feedback personally — I see it as the fastest shortcut to improving. In a professional environment, especially as a fresher, I expect and want feedback regularly because that's how I'll grow the fastest."
+
+
+13. 🎯 "Where Do You See Yourself in 5 Years?"
+
+"In 5 years, I see myself as a confident backend developer with strong expertise in Python, APIs, and cloud-based systems — someone who can independently own modules and mentor newer team members. I also want to deepen my understanding of AI integration in backend systems, which aligns with my academic background. I'd love for that growth to happen within Sopra Steria, contributing to bigger and more complex projects as I develop."
+
+
+14. 🧩 "Why Should We Hire You?"
+
+"Because I bring a combination that's genuinely useful — a backend development skillset, an AI/DS academic foundation, and the attitude of someone who is hungry to learn and prove themselves. I'm not coming in expecting everything handed to me. I want to earn my place, contribute from day one even in small ways, and grow steadily. I'm reliable, I communicate clearly, and I take ownership of my work. I believe that attitude, combined with my technical foundation, makes me a good long-term investment for Sopra Steria."
+
+
+15. ❓ "Do You Have Any Questions for Us?"
+
+
+"What does the onboarding and initial training look like for freshers joining as software engineers?"
+"What technologies does the team I'd potentially be working with primarily use?"
+"What does a typical growth path look like for a fresher in the first two years here?"

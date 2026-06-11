@@ -1,0 +1,2871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Computer Networks - Topper's Digitized Study Notes</title>
+  
+  <!-- Google Fonts for Handwritten and Sketchy Style -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@400;700&family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --paper-bg: #faf6eb;
+      --rule-color: rgba(181, 210, 255, 0.6);
+      --margin-color: rgba(255, 110, 100, 0.85);
+      --marker-red: #d9383a;
+      --gel-blue: #1e4d7c;
+      --pencil-black: #343a40;
+      --highlighter-yellow: rgba(255, 235, 59, 0.45);
+      --highlighter-pink: rgba(244, 143, 177, 0.4);
+      --highlighter-blue: rgba(129, 212, 250, 0.4);
+      --shadow-color: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #cbd5e1;
+      background-image: radial-gradient(#94a3b8 1px, transparent 0), radial-gradient(#94a3b8 1px, #cbd5e1 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      font-family: 'Patrick Hand', cursive;
+      color: var(--gel-blue);
+      font-size: 21px;
+      line-height: 1.5;
+      padding: 20px 10px;
+    }
+
+    /* Top Floating Panel */
+    .dashboard {
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      background: white;
+      padding: 15px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px var(--shadow-color);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .dashboard h1 {
+      font-size: 1.3rem;
+      color: var(--pencil-black);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      padding: 8px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    .btn-red { background: #ef4444; }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-green { background: #10b981; }
+    .btn-green:hover { background: #047857; }
+
+    /* Quick jump index */
+    .quick-nav {
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      background: white;
+      border-radius: 12px;
+      padding: 15px 20px;
+      box-shadow: 0 4px 10px var(--shadow-color);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .quick-nav h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: var(--pencil-black);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: var(--marker-red);
+      color: white;
+    }
+
+    /* Notebook Structure */
+    .notebook {
+      max-width: 950px;
+      margin: 0 auto;
+      background-color: var(--paper-bg);
+      background-image: linear-gradient(var(--rule-color) 1px, transparent 1px);
+      background-size: 100% 2.2rem;
+      position: relative;
+      box-shadow: 2px 8px 30px rgba(0,0,0,0.15), -2px 0 10px rgba(0,0,0,0.05);
+      border-radius: 4px;
+      padding: 3rem 1.5rem 3rem 4.5rem;
+      overflow: hidden;
+    }
+
+    /* Left Red Margin Line */
+    .notebook::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3.5rem;
+      width: 2px;
+      background-color: var(--margin-color);
+      z-index: 2;
+    }
+
+    /* Paper texture overlay */
+    .texture {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.04;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      z-index: 10;
+    }
+
+    /* Metal spiral ring holes on left margin */
+    .holes-container {
+      position: absolute;
+      top: 0;
+      left: 0.8rem;
+      width: 1.5rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 2rem 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .hole {
+      width: 18px;
+      height: 18px;
+      background: #1e293b;
+      border-radius: 50%;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.8), 2px 2px 2px rgba(255,255,255,0.4);
+    }
+
+    /* Handwriting styles */
+    h2.section-title {
+      font-family: 'Permanent Marker', cursive;
+      color: var(--marker-red);
+      font-size: 2.1rem;
+      margin-top: 2.5rem;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 3px dashed var(--marker-red);
+      padding-bottom: 5px;
+      transform: rotate(-0.5deg);
+      display: inline-block;
+    }
+
+    h3.question-title {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      color: var(--marker-red);
+      font-size: 1.75rem;
+      margin-top: 1.8rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.25;
+    }
+
+    .q-num {
+      background-color: var(--marker-red);
+      color: var(--paper-bg);
+      border-radius: 50% 40% 45% 50% / 40% 45% 50% 55%;
+      width: 32px;
+      height: 32px;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transform: rotate(-3deg);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .answer {
+      margin-bottom: 2.2rem;
+      padding-left: 0.5rem;
+      border-bottom: 1px dotted rgba(30, 77, 124, 0.15);
+      padding-bottom: 1.5rem;
+    }
+
+    .answer p {
+      margin-bottom: 0.6rem;
+    }
+
+    .hl {
+      background-color: var(--highlighter-yellow);
+      padding: 1px 6px;
+      border-radius: 15% 30% 12% 25% / 20% 12% 18% 15%;
+      display: inline;
+    }
+
+    .hl-pink {
+      background-color: var(--highlighter-pink);
+      padding: 1px 6px;
+      border-radius: 12% 25% 15% 20% / 15% 18% 12% 22%;
+      display: inline;
+    }
+
+    .hl-blue {
+      background-color: var(--highlighter-blue);
+      padding: 1px 6px;
+      border-radius: 20% 15% 25% 10% / 12% 20% 15% 18%;
+      display: inline;
+    }
+
+    /* Underline element */
+    .wavy-underline {
+      border-bottom: 2px dashed #e11d48;
+      padding-bottom: 1px;
+    }
+
+    /* Lists */
+    .bullets {
+      list-style: none;
+      margin-left: 1.3rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .bullets li {
+      position: relative;
+      margin-bottom: 0.4rem;
+    }
+
+    .bullets li::before {
+      content: '⚡';
+      position: absolute;
+      left: -1.3rem;
+      top: 1px;
+      font-size: 0.85rem;
+    }
+
+    /* Simple Table styles */
+    .sketch-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2rem 0;
+      font-family: 'Patrick Hand', cursive;
+      background: rgba(255,255,255,0.4);
+      transform: rotate(-0.2deg);
+    }
+
+    .sketch-table th, .sketch-table td {
+      border: 2px solid var(--gel-blue);
+      padding: 6px 10px;
+      text-align: left;
+    }
+
+    .sketch-table th {
+      background-color: rgba(30, 77, 124, 0.1);
+      color: var(--marker-red);
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+    }
+
+    /* Notebook code styling */
+    .code {
+      background: rgba(30, 77, 124, 0.05);
+      border: 1.5px dashed var(--gel-blue);
+      border-radius: 6px;
+      padding: 10px 15px;
+      margin: 1rem 0;
+      font-family: 'Architects Daughter', monospace;
+      font-size: 0.9rem;
+      color: #0f172a;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Callout & Sticky Notes */
+    .callout {
+      margin: 1.5rem 0;
+      padding: 15px 18px;
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.06);
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      line-height: 1.3;
+    }
+
+    .callout-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tip {
+      background-color: #fef08a;
+      border-left: 5px solid #ca8a04;
+      transform: rotate(-1deg);
+    }
+
+    .mistake {
+      background-color: #fecaca;
+      border-left: 5px solid #dc2626;
+      transform: rotate(0.8deg);
+    }
+
+    .remember {
+      background-color: #bfdbfe;
+      border-left: 5px solid #2563eb;
+      transform: rotate(-0.5deg);
+    }
+
+    .asked {
+      background-color: #bbf7d0;
+      border-left: 5px solid #16a34a;
+      transform: rotate(1deg);
+    }
+
+    /* Diagrams Layout */
+    .diagram-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 1.5rem 0;
+    }
+
+    .sketch-svg {
+      max-width: 100%;
+      height: auto;
+      background: #fafaf6;
+      border: 1.5px dashed var(--pencil-black);
+      border-radius: 4px;
+      padding: 8px;
+    }
+
+    /* Doodles */
+    .doodle {
+      position: absolute;
+      opacity: 0.35;
+      font-family: 'Caveat', cursive;
+      font-size: 2rem;
+      pointer-events: none;
+      color: var(--pencil-black);
+    }
+
+    .divider {
+      text-align: center;
+      margin: 2.5rem 0;
+      opacity: 0.45;
+      font-size: 1.3rem;
+    }
+
+    .priority-badge {
+      display: inline-block;
+      background: var(--marker-red);
+      color: white;
+      font-family: 'Architects Daughter', sans-serif;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+      transform: rotate(-1.5deg);
+    }
+
+    /* Print styling updates */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .dashboard, .quick-nav {
+        display: none !important;
+      }
+      .notebook {
+        box-shadow: none;
+        border: none;
+        padding: 1.5rem 1rem 1.5rem 3rem;
+        background-color: white;
+      }
+      .notebook::before {
+        left: 2.2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .notebook {
+        padding: 2.5rem 1rem 2.5rem 2.5rem;
+      }
+      .notebook::before {
+        left: 2rem;
+      }
+      .holes-container {
+        display: none;
+      }
+      body {
+        font-size: 18px;
+      }
+      h2.section-title {
+        font-size: 1.7rem;
+      }
+      h3.question-title {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Settings & Print Controls -->
+  <div class="dashboard">
+    <h1>📝 Computer Networks (CN) Topper's Scanned Interview Notebook</h1>
+    <div class="controls">
+      <input type="text" class="search-box" id="keywordSearch" oninput="liveSearch()" placeholder="Type key terms (like OSI, TCP, IP) to search notes instantly...">
+      <button class="btn btn-red" onclick="window.print()">🖨️ Export PDF / Print</button>
+      <button class="btn btn-green" onclick="filterList('top20')">Show ⭐ Top 20 Must-Knows</button>
+      <button class="btn" style="background:#4b5563;" onclick="filterList('all')">Show All 165 Notes</button>
+    </div>
+  </div>
+
+  <!-- Interactive Navigation Links -->
+  <div class="quick-nav">
+    <h3>📂 Quick Section Jump Links:</h3>
+    <div class="nav-links">
+      <a href="#top20-section">⭐ TOP 20 INDEX</a>
+      <a href="#sec1">📘 SECTION 1: Fundamentals</a>
+      <a href="#sec2-osi">📗 SECTION 2: OSI Layer Model</a>
+      <a href="#sec2-tcpip">📗 SECTION 2: TCP/IP Model</a>
+      <a href="#sec2-ip">📗 SECTION 2: IP Addressing</a>
+      <a href="#sec2-mac">📗 SECTION 2: MAC Addresses</a>
+      <a href="#sec2-protocols">📗 SECTION 2: Protocols</a>
+      <a href="#sec2-ports">📗 SECTION 2: Ports</a>
+      <a href="#sec2-handshake">📗 SECTION 2: TCP Handshake</a>
+      <a href="#sec3">📙 SECTION 3: Comparisons</a>
+      <a href="#sec4">📕 SECTION 4: Troubleshooting</a>
+      <a href="#sec5">📒 SECTION 5: Architecture</a>
+      <a href="#sec6">⚡ SECTION 6: Rapid Fire</a>
+    </div>
+  </div>
+
+  <!-- Main Realistic Notebook Container -->
+  <div class="notebook">
+    <div class="texture"></div>
+    <div class="holes-container">
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+    </div>
+
+    <!-- Random Hand-Drawn Margin Doodles -->
+    <div class="doodle" style="top: 2%; right: 5%; transform: rotate(15deg);">💡</div>
+    <div class="doodle" style="top: 14%; right: 7%; transform: rotate(-10deg);">💻</div>
+    <div class="doodle" style="top: 28%; right: 4%; transform: rotate(8deg);">🌐</div>
+    <div class="doodle" style="top: 48%; right: 6%; transform: rotate(-15deg);">🚀</div>
+    <div class="doodle" style="top: 68%; right: 3%; transform: rotate(12deg);">📶</div>
+    <div class="doodle" style="top: 86%; right: 8%; transform: rotate(-8deg);">📚</div>
+
+    <!-- Header Block -->
+    <div style="text-align: center; margin-bottom: 3.5rem;">
+      <h1 style="font-family: 'Permanent Marker', cursive; font-size: 2.8rem; color: var(--marker-red); text-transform: uppercase; transform: rotate(-1.5deg);">
+        Computer Networks
+      </h1>
+      <p style="font-family: 'Caveat', cursive; font-size: 1.7rem; color: var(--gel-blue); font-weight: bold; margin-top: 5px;">
+        "Placement revision notes written in pure, casual Hinglish style! 🔥 Crack any tech round!"
+      </p>
+      <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+    </div>
+
+    <!-- TOP 20 TARGET SECTION -->
+    <div id="top20-section">
+      <h2 class="section-title">⭐ TOP 20 MUST-KNOWS INDEX</h2>
+      <p style="margin-bottom: 1rem;">Agar interview kal hai aur bilkul time nahi hai, toh pehle ye 20 questions achhe se chat lo!</p>
+      <table class="sketch-table">
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Question Name</th>
+            <th>Direct Jump</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>What is the OSI Model? (Q21)</td><td><a href="#q21" style="color:var(--marker-red);">Q21</a></td></tr>
+          <tr><td>2</td><td>Name all seven layers of OSI in order (Q22)</td><td><a href="#q22" style="color:var(--marker-red);">Q22</a></td></tr>
+          <tr><td>3</td><td>OSI vs TCP/IP model differences (Q38)</td><td><a href="#q38" style="color:var(--marker-red);">Q38</a></td></tr>
+          <tr><td>4</td><td>TCP vs UDP core differences (Q63)</td><td><a href="#q63" style="color:var(--marker-red);">Q63</a></td></tr>
+          <tr><td>5</td><td>Difference between hub, switch, and router (Q97)</td><td><a href="#q97" style="color:var(--marker-red);">Q97</a></td></tr>
+          <tr><td>6</td><td>TCP Three-Way Handshake explained (Q88-89)</td><td><a href="#q88" style="color:var(--marker-red);">Q88</a></td></tr>
+          <tr><td>7</td><td>What is an IP address? (Q41)</td><td><a href="#q41" style="color:var(--marker-red);">Q41</a></td></tr>
+          <tr><td>8</td><td>IPv4 vs IPv6 differences (Q42)</td><td><a href="#q42" style="color:var(--marker-red);">Q42</a></td></tr>
+          <tr><td>9</td><td>What is DNS and how does it work? (Q68-69)</td><td><a href="#q68" style="color:var(--marker-red);">Q68</a></td></tr>
+          <tr><td>10</td><td>MAC vs IP address differences (Q58)</td><td><a href="#q58" style="color:var(--marker-red);">Q58</a></td></tr>
+          <tr><td>11</td><td>What happens when you type a URL in browser? (Q113)</td><td><a href="#q113" style="color:var(--marker-red);">Q113</a></td></tr>
+          <tr><td>12</td><td>What is DHCP and its usage? (Q54)</td><td><a href="#q54" style="color:var(--marker-red);">Q54</a></td></tr>
+          <tr><td>13</td><td>Public IP vs Private IP address (Q50)</td><td><a href="#q50" style="color:var(--marker-red);">Q50</a></td></tr>
+          <tr><td>14</td><td>What is a subnet mask? (Q44)</td><td><a href="#q44" style="color:var(--marker-red);">Q44</a></td></tr>
+          <tr><td>15</td><td>HTTP vs HTTPS differences (Q65)</td><td><a href="#q65" style="color:var(--marker-red);">Q65</a></td></tr>
+          <tr><td>16</td><td>What is a firewall? (Q127)</td><td><a href="#q127" style="color:var(--marker-red);">Q127</a></td></tr>
+          <tr><td>17</td><td>What is a VPN and its usage? (Q132)</td><td><a href="#q132" style="color:var(--marker-red);">Q132</a></td></tr>
+          <tr><td>18</td><td>What is NAT (Network Address Translation)? (Q52)</td><td><a href="#q52" style="color:var(--marker-red);">Q52</a></td></tr>
+          <tr><td>19</td><td>What is client-server model? (Q12)</td><td><a href="#q12" style="color:var(--marker-red);">Q12</a></td></tr>
+          <tr><td>20</td><td>What is TCP/IP model? (Q36-37)</td><td><a href="#q36" style="color:var(--marker-red);">Q36</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 1: Basics / Fundamentals
+         ============================================== -->
+    <div id="sec1">
+      <h2 class="section-title">📘 SECTION 1: Basics / Fundamentals</h2>
+
+      <!-- Q1 -->
+      <div class="q-block" data-top20="false" id="q1">
+        <h3 class="question-title"><span class="q-num">1</span> What is a computer network?</h3>
+        <div class="answer">
+          <p>Computer network basically dher saare <span class="hl">connected computers aur devices ka ek group</span> hai jo aapas mein data aur resources share kar sakte hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Socho agar tumhara PC aur tumhare dost ka laptop connected nahi hain, toh file exchange ke liye pen drive lgani padegi. But agar network hai, toh instant sharing ho jayegi.</p>
+          <p><strong>Example:</strong> Hamare ghar ka Wi-Fi jisse laptop, mobile aur smart TV sab connected hain aur aapas mein internet data share kar rahe hain.</p>
+          <ul class="bullets">
+            <li>Physical cables ya wireless links se connected hote hain.</li>
+            <li>Information aur hardware (jaise printer) share karte hain.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Computer network ka main aim resource sharing aur communication ko easy banana hai.</p>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-block" data-top20="false" id="q2">
+        <h3 class="question-title"><span class="q-num">2</span> What are the advantages of computer networks?</h3>
+        <div class="answer">
+          <p>Computer networks humari digital life ko organize aur efficient banate hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Iska fayda yeh hai ki humein har machine ke liye alag resources nahi khareedne padte aur kaam fatfat ho jata hai.</p>
+          <ul class="bullets">
+            <li><strong>Resource Sharing:</strong> Ek single printer ko poore office ke computers use kar sakte hain.</li>
+            <li><strong>File Sharing:</strong> Email ya cloud storage se files easily share ho jati hain.</li>
+            <li><strong>High Reliability:</strong> Agar ek server down bhi ho jaye, toh backup system se data mil jata hai.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Cost cutting aur high productivity computer networks ke sabse bade benefits hain.</p>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-block" data-top20="false" id="q3">
+        <h3 class="question-title"><span class="q-num">3</span> What is the difference between the Internet and an intranet?</h3>
+        <div class="answer">
+          <p>Internet global hai jabki intranet ek internal private boundaries wala system hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Internet ko duniya ka koi bhi insaan access kar sakta hai, par intranet sirf ek specific organization ke employees hi open kar sakte hain.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Internet</th>
+                <th>Intranet</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Accessibility</td>
+                <td>Public (Anyone can access)</td>
+                <td>Private (Only authorized users)</td>
+              </tr>
+              <tr>
+                <td>Security</td>
+                <td>Low security wrapper, open threats</td>
+                <td>High safety walls, internal firewalls</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Internet is massive and public, intranet is local and secure.</p>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-block" data-top20="false" id="q4">
+        <h3 class="question-title"><span class="q-num">4</span> What is a protocol in networking?</h3>
+        <div class="answer">
+          <p>Protocol basically <span class="hl-pink">rules aur regulations ka ek set</span> hai jo data communication ko govern karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Agar do log alag languages bolenge toh baat nahi kar payenge. Waise hi networking devices ko aapas mein baat karne ke liye ek common set of rules follow karna padta hai jise protocol kehte hain.</p>
+          <p><strong>Example:</strong> HTTP, TCP, IP aur FTP networking ke standard protocols hain.</p>
+          <p><strong>Yaad rakho:</strong> Bina protocol ke devices physical connect toh ho jayenge, but aapas mein data share nahi kar payenge.</p>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q-block" data-top20="false" id="q5">
+        <h3 class="question-title"><span class="q-num">5</span> What are the different types of networks (LAN, WAN, MAN)?</h3>
+        <div class="answer">
+          <p>Geographical area ya size ke basis par networks ko categorize kiya jata hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Chhota area hai toh alag network technology lagegi, aur global level par alag architecture chahiye.</p>
+          <ul class="bullets">
+            <li><strong>LAN (Local Area Network):</strong> Ek room ya building tak limited hota hai (eg. Office Wi-Fi, Ethernet). Speeds are very fast.</li>
+            <li><strong>MAN (Metropolitan Area Network):</strong> Poore city ko cover karta hai (eg. Cable TV network in a town).</li>
+            <li><strong>WAN (Wide Area Network):</strong> Global cover leta hai (eg. The Internet itself). It connects multiple LANs.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> LAN is small & fast, MAN is medium-sized, WAN is massive & global.</p>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="q-block" data-top20="false" id="q6">
+        <h3 class="question-title"><span class="q-num">6</span> What is bandwidth?</h3>
+        <div class="answer">
+          <p>Bandwidth matlab ek network channel ki <span class="hl-blue">maximum data carrying capacity</span>.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Socho ek paani ka pipe hai. Jitna chauda pipe hoga, ek baar mein utna zyada paani flow karega. Bandwidth bhi wahi pipe ka size hai.</p>
+          <p><strong>Metrics:</strong> Ise bits per second (bps, Mbps, Gbps) mein measure karte hain.</p>
+          <p><strong>Yaad rakho:</strong> Bandwidth max capacity hai, par actual output performance dynamic networks par badal sakti hai.</p>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q-block" data-top20="false" id="q7">
+        <h3 class="question-title"><span class="q-num">7</span> What is latency in networking?</h3>
+        <div class="answer">
+          <p>Latency ka matlab hai <span class="hl-pink">delay</span> — data packet ko source se destination tak jaane mein kitna time lag raha hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab tum multiplayer game khelte ho aur fire button dabate ho, toh fire hone mein jo fraction of second lagta hai, wahi latency (ya ping) hai.</p>
+          <p><strong>Causes:</strong> Medium ki physical distance, switches/routers ka processing overhead, aur propagation delay.</p>
+          <p><strong>Yaad rakho:</strong> Latency jitni low hogi, dynamic network interactions utne hi smooth aur fast feel honge.</p>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="q-block" data-top20="false" id="q8">
+        <h3 class="question-title"><span class="q-num">8</span> What is throughput?</h3>
+        <div class="answer">
+          <p>Throughput ka matlab hai <span class="hl">actual dynamic data transfer rate</span> jo ek device ko practically mil raha hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Socho tumhari road ki design capacity 100 cars/min hai par traffic ki wajah se sirf 40 cars/min hi ja paa rahi hain. Wahi 40 cars/min throughput hai.</p>
+          <p><strong>Yaad rakho:</strong> Real output checking ke liye throughput humesha latency aur packet losses ke impacts ko integrate karke measure kiya jata hai.</p>
+        </div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="q-block" data-top20="false" id="q9">
+        <h3 class="question-title"><span class="q-num">9</span> What is the difference between bandwidth and throughput?</h3>
+        <div class="answer">
+          <p>Dono data rates se deal karte hain par dono mein fundamental farak hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Bandwidth maximum theoretical capacity hai, jabki throughput actual operational performance hai jo real-time mein milti hai.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Bandwidth</th>
+                <th>Throughput</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Definition</td>
+                <td>Maximum design capacity</td>
+                <td>Actual delivered output rate</td>
+              </tr>
+              <tr>
+                <td>Nature</td>
+                <td>Static (constant specification)</td>
+                <td>Dynamic (fluctuates with traffic)</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Throughput is always less than or equal to bandwidth.</p>
+        </div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="q-block" data-top20="false" id="q10">
+        <h3 class="question-title"><span class="q-num">10</span> What is a node in a network?</h3>
+        <div class="answer">
+          <p>Node network ka koi bhi aisa endpoint ya intersection point hai jo data generate, receive ya route kar sake.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jo bhi device network chain ka hissa hai aur jiske paas ek physical identifier (IP/MAC) hai, use hum node bolte hain.</p>
+          <p><strong>Examples:</strong> Computers, switches, routers, IP cameras, network printers.</p>
+          <p><strong>Yaad rakho:</strong> Har connected hardware device networks terminology mein ek simple 'node' hi hai.</p>
+        </div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="q-block" data-top20="false" id="q11">
+        <h3 class="question-title"><span class="q-num">11</span> What is a host in networking?</h3>
+        <div class="answer">
+          <p>Host ek aisa specific node hai jo actively services ya user applications run karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Har host ek node hota hai, par har node host nahi hota. Routers ya switches hosts nahi hain kyunki wo bas traffic pass karte hain, par tumhara server ya mobile host hai kyunki uspar apps chal rahe hain.</p>
+          <p><strong>Yaad rakho:</strong> Client/Server computers jo endpoints acts karte hain, host classes mein fall karte hain.</p>
+        </div>
+      </div>
+
+      <!-- Q12 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q12">
+        <h3 class="question-title">
+          <span class="q-num">12</span> What is a client-server model? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Client-server architecture ek split execution model hai jahan ek device request bhejta hai aur dusra response return karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Socho tumne Chrome open karke Google search kiya. Tumhara browser 'Client' hai jisne request bheji, aur Google ka data warehouse 'Server' hai jisne instantly answer wapas bheja.</p>
+          
+          <div class="diagram-wrapper">
+            <svg class="sketch-svg" width="340" height="120" viewBox="0 0 340 120">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Client Box -->
+                <rect x="20" y="30" width="80" height="50" rx="5" />
+                <!-- Server Box -->
+                <rect x="240" y="30" width="80" height="50" rx="5" />
+                <!-- Request Arrow -->
+                <path d="M 110 45 L 230 45" stroke="red" stroke-width="2" />
+                <!-- Response Arrow -->
+                <path d="M 230 65 L 110 65" stroke="blue" stroke-width="2" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="35" y="60">Client</text>
+                <text x="260" y="60">Server</text>
+                <text x="135" y="35" fill="red">Request ➡️</text>
+                <text x="135" y="85" fill="blue">⬅️ Response</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Yaad rakho:</strong> Client requests resources, Server processes and delivers them.</p>
+        </div>
+      </div>
+
+      <!-- Q13 -->
+      <div class="q-block" data-top20="false" id="q13">
+        <h3 class="question-title"><span class="q-num">13</span> What is peer-to-peer networking?</h3>
+        <div class="answer">
+          <p>Peer-to-Peer (P2P) network mein koi centralized master-server nahi hota.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Sabhi computers aapas mein barabar ke rights rakhte hain (Peers). Har system client aur server dono ki tarah behave karta hai.</p>
+          <p><strong>Example:</strong> BitTorrent file sharing ya blockchain nodes network.</p>
+          <p><strong>Yaad rakho:</strong> Central systems down hone par bhi P2P networks crash nahi hote kyunki unki dependency pure mesh par distributed hoti hai.</p>
+        </div>
+      </div>
+
+      <!-- Q14 -->
+      <div class="q-block" data-top20="false" id="q14">
+        <h3 class="question-title"><span class="q-num">14</span> What is a network topology?</h3>
+        <div class="answer">
+          <p>Network topology devices aur nodes ke <span class="hl">physical and logical structural layout</span> ko kehte hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Ye batata hai ki humare network ke computers ek-dusre se physically kis shape mein linked hain (Ring, Star, Mesh etc.).</p>
+          <p><strong>Yaad rakho:</strong> Sahi topology select karne par network cost aur maintenance complexity decide hoti hai.</p>
+        </div>
+      </div>
+
+      <!-- Q15 -->
+      <div class="q-block" data-top20="false" id="q15">
+        <h3 class="question-title"><span class="q-num">15</span> Name different types of network topologies and their uses.</h3>
+        <div class="answer">
+          <p>Different topologies define different communication routing systems.</p>
+          <ul class="bullets">
+            <li><strong>Star Topology (Most Common):</strong> Sabhi nodes ek central 'Switch' ya 'Hub' se connected hoti hain. Agar ek link toot jaye, baaki sab normal chalte hain. Highly used in home/office LANs.</li>
+            <li><strong>Bus Topology (Legacy):</strong> Ek common single physical backbone cable par saare systems connected hote hain. Terminator points terminal edges cover karte hain. Cheap but risky (backbone break = complete down).</li>
+            <li><strong>Mesh Topology:</strong> Har single node baaki sabhi nodes se direct links ke throw connected hoti hai. Highly redundant, expensive, but highly reliable (used in WANs/WAN routers).</li>
+            <li><strong>Ring Topology:</strong> Circle flow coordinates. Circular loops form systems data passing tokens format checks.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Modern office architectures majorly Star Topology par hi design kiye jaate hain.</p>
+        </div>
+      </div>
+
+      <!-- Q16 -->
+      <div class="q-block" data-top20="false" id="q16">
+        <h3 class="question-title"><span class="q-num">16</span> What is a packet in networking?</h3>
+        <div class="answer">
+          <p>Packet basically data transfer ka <span class="hl-pink">standard packaging unit</span> hai jo network par flow karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab tum ek badi file bhejte ho, toh poori file ek sath nahi jati. Use chhote-chhote parts mein divide kiya jata hai, jinhe packets kehte hain. Har packet ke paas destination aur source IP information hoti hai.</p>
+          <p><strong>Header details:</strong> Preamble fields, source-dest check sequences, pay-load sizes.</p>
+          <p><strong>Yaad rakho:</strong> Data split optimization packets flow structures safe data transfer ensure karta hai.</p>
+        </div>
+      </div>
+
+      <!-- Q17 -->
+      <div class="q-block" data-top20="false" id="q17">
+        <h3 class="question-title"><span class="q-num">17</span> What is meant by data transmission?</h3>
+        <div class="answer">
+          <p>Data transmission matlab information ya bits ko dynamic channel media (wired ya wireless) par physically flow karna.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Digital signals ko electricity pulses, optical light waves, ya electromagnetic radio signals mein convert karke transfer karna.</p>
+          <p><strong>Yaad rakho:</strong> Signal conversions physical transceiver units ke through execute hote hain.</p>
+        </div>
+      </div>
+
+      <!-- Q18 -->
+      <div class="q-block" data-top20="false" id="q18">
+        <h3 class="question-title"><span class="q-num">18</span> What is simplex, half-duplex, and full-duplex communication?</h3>
+        <div class="answer">
+          <p>Ye physical connection par transmission directions ke styles hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong></p>
+          <ul class="bullets">
+            <li><strong>Simplex:</strong> Unidirectional. Ek hi side se data ja sakta hai, reverse entry zero hai (eg. Keyboard to computer, TV Remote).</li>
+            <li><strong>Half-Duplex:</strong> Both directions but not simultaneously. Ek time par ek hi sender bol sakta hai (eg. Walkie-Talkie - over & out!).</li>
+            <li><strong>Full-Duplex:</strong> Simultaneous bidirectional communication (eg. Phone calls, internet sockets).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Modern networks standard connections maximum full-duplex support karte hain.</p>
+        </div>
+      </div>
+
+      <!-- Q19 -->
+      <div class="q-block" data-top20="false" id="q19">
+        <h3 class="question-title"><span class="q-num">19</span> What is a modem?</h3>
+        <div class="answer">
+          <p>Modem stands for <span class="hl-blue">MOdulator-DEModulator</span>.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Tumhare computer se nikalne wala data digital (0 aur 1) hota hai, par phone lines ya fiber optical lines analog waveforms use karti hain. Modem digital signals ko analog waves mein (Modulate) aur receive hone par wapas digital mein (Demodulate) karta hai.</p>
+          <p><strong>Yaad rakho:</strong> Modem physical connections aur internet provider networks ke beech interface bridge hai.</p>
+        </div>
+      </div>
+
+      <!-- Q20 -->
+      <div class="q-block" data-top20="false" id="q20">
+        <h3 class="question-title"><span class="q-num">20</span> What is a network interface card (NIC)?</h3>
+        <div class="answer">
+          <p>NIC ek computer hardware component hai jiske bina computer network se physically connect nahi ho sakta.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Tumhare laptop mein jahan LAN cable lagti hai ya jo Wi-Fi chip hai, wahi NIC hai. Isme system ka permanent MAC address hardcoded rehta hai.</p>
+          <p><strong>Yaad rakho:</strong> NIC physical motherboard aur network signals cables ke beech physical medium parser hota hai.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (OSI Model)
+         ============================================== -->
+    <div id="sec2-osi">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — OSI Model</h2>
+
+      <!-- Q21 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q21">
+        <h3 class="question-title">
+          <span class="q-num">21</span> What is the OSI model? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>OSI (Open Systems Interconnection) model ek conceptual framework hai jo networking communications ko <span class="hl">7 clean layers</span> mein divide karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Duniya ke sabhi software aur hardware developers isi baseline reference architecture ko follow karte hain taki unke systems globally aapas mein bina compatibility errors ke connect aur interact kar sakein.</p>
+          
+          <div class="diagram-wrapper">
+            <svg class="sketch-svg" width="340" height="200" viewBox="0 0 340 200">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Stack structure for OSI -->
+                <rect x="50" y="10" width="240" height="22" rx="2" />
+                <rect x="50" y="35" width="240" height="22" rx="2" />
+                <rect x="50" y="60" width="240" height="22" rx="2" />
+                <rect x="50" y="85" width="240" height="22" rx="2" />
+                <rect x="50" y="110" width="240" height="22" rx="2" />
+                <rect x="50" y="135" width="240" height="22" rx="2" />
+                <rect x="50" y="160" width="240" height="22" rx="2" />
+              </g>
+              <g font-family="Caveat" font-size="13" fill="currentColor">
+                <text x="130" y="26">7. Application Layer</text>
+                <text x="130" y="51">6. Presentation Layer</text>
+                <text x="130" y="76">5. Session Layer</text>
+                <text x="130" y="101" fill="red">4. Transport Layer</text>
+                <text x="130" y="126" fill="blue">3. Network Layer</text>
+                <text x="130" y="151">2. Data Link Layer</text>
+                <text x="130" y="176">1. Physical Layer</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="callout asked">
+            <div class="callout-title">Asked in Interviews ⭐</div>
+            Interviewer pucch sakta hai ki 'OSI layer physical real existence rakhti hai?'. Answer is - NO. Ye conceptual hai, actual execution models (jaise TCP/IP) iska implementation hote hain.
+          </div>
+          <p><strong>Yaad rakho:</strong> ISO organization ne 1984 mein standardized model design launch kiya tha.</p>
+        </div>
+      </div>
+
+      <!-- Q22 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q22">
+        <h3 class="question-title">
+          <span class="q-num">22</span> Name all seven layers of the OSI model in order. <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Seven layers bottom to top represent strict systematic processing levels.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Reverse order sequence correct hone ke liye ek popular mnemonic use hota hai:</p>
+          <p><span class="hl">"Please Do Not Throw Sausage Pizza Away"</span> (Physical, Data Link, Network, Transport, Session, Presentation, Application).</p>
+          <p><strong>Yaad rakho:</strong> Data flow sender site par top-to-bottom aur receiver side par bottom-to-top layers chain process karta hai.</p>
+        </div>
+      </div>
+
+      <!-- Q23 -->
+      <div class="q-block" data-top20="false" id="q23">
+        <h3 class="question-title"><span class="q-num">23</span> What is the function of the Physical Layer?</h3>
+        <div class="answer">
+          <p>Physical layer physical media wiring hardware aur electrical signal impulses conversions handle karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Is layer ka main kaam bits (0s & 1s) ko signals wave forms mein convert karke transmission cables, fiber optic link ya air medium par transmit karna hai.</p>
+          <ul class="bullets">
+            <li>Voltages setups aur transmission rates parameters configuration.</li>
+            <li>Connectors pin setups aur cabling designs.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Hubs, cables, jacks, modem circuits physical layers standard hardware targets hain.</p>
+        </div>
+      </div>
+
+      <!-- Q24 -->
+      <div class="q-block" data-top20="false" id="q24">
+        <h3 class="question-title"><span class="q-num">24</span> What is the function of the Data Link Layer?</h3>
+        <div class="answer">
+          <p>Data Link Layer packets ko <span class="hl-pink">Frames</span> mein organize karke physical MAC nodes hops errors detect aur verify karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Local network par connected do devices ke beech directly crash-free frame communication run control manage karta hai.</p>
+          <ul class="bullets">
+            <li><strong>Framing:</strong> Flow coordinates headers boundaries sets.</li>
+            <li><strong>Physical Addressing:</strong> Sets MAC addresses mapping values.</li>
+            <li><strong>Error Control:</strong> Runs CRC (Cyclic Redundancy Check) validations.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Switches aur NIC boards majorly isi Data Link Layer bounds par work operate karte hain.</p>
+        </div>
+      </div>
+
+      <!-- Q25 -->
+      <div class="q-block" data-top20="false" id="q25">
+        <h3 class="question-title"><span class="q-num">25</span> What is the function of the Network Layer?</h3>
+        <div class="answer">
+          <p>Network layer logical IP routing, packets creation aur <span class="hl">logical path finding</span> handle karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Agar destination computer kisi dusre world wide country network block par hai, toh packet sabse best physical path route select karke router bridges jump karta hai.</p>
+          <p><strong>Protocols:</strong> IP (IPv4, IPv6), ICMP operations are located here.</p>
+          <p><strong>Yaad rakho:</strong> Network Layer coordinates absolute global logical routing paths.</p>
+        </div>
+      </div>
+
+      <!-- Q26 -->
+      <div class="q-block" data-top20="false" id="q26">
+        <h3 class="question-title"><span class="q-num">26</span> What is the function of the Transport Layer?</h3>
+        <div class="answer">
+          <p>Transport layer <span class="hl-blue">End-to-End connection safety</span>, reliability, flow control aur port-to-port delivery handle karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Iska kaam check rakhna hai ki sender PC se bheja gaya packet destination PC par poora aur bina kisi corruption ke safe pahuch gaya ho.</p>
+          <p><strong>Protocols:</strong> TCP (safety oriented) and UDP (speed speed speed!) operate here.</p>
+          <p><strong>Yaad rakho:</strong> Segments data management aur port numbers coordination transport bounds par compile hote hain.</p>
+        </div>
+      </div>
+
+      <!-- Q27 -->
+      <div class="q-block" data-top20="false" id="q27">
+        <h3 class="question-title"><span class="q-num">27</span> What is the function of the Session Layer?</h3>
+        <div class="answer">
+          <p>Session layer connections establishment, continuous sync checkpointing aur termination controls direct karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab tum net banking app open karke transitions run karte ho, toh 5 minute auto-logout security check isi session boundaries validation rule system ke bypass targets run karta hai.</p>
+          <p><strong>Yaad rakho:</strong> Interactive communication session control maintain rakhna session layer ka domain function hai.</p>
+        </div>
+      </div>
+
+      <!-- Q28 -->
+      <div class="q-block" data-top20="false" id="q28">
+        <h3 class="question-title"><span class="q-num">28</span> What is the function of the Presentation Layer?</h3>
+        <div class="answer">
+          <p>Presentation Layer syntax parsing, standard encryption algorithms formats, compressions aur representations map karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Is layer ka kaam data ko standard clean format mein convert karna hai taaki application layer use samajh sake (jaise JPEG, MP4 files standards translations) ya secure channels par SSL/TLS encryption blocks insert karna.</p>
+          <p><strong>Yaad rakho:</strong> Translation, Encryption, aur Compression Presentation Layer ka functional target hai.</p>
+        </div>
+      </div>
+
+      <!-- Q29 -->
+      <div class="q-block" data-top20="false" id="q29">
+        <h3 class="question-title"><span class="q-num">29</span> What is the function of the Application Layer?</h3>
+        <div class="answer">
+          <p>Application layer <span class="hl-pink">user interface gateway</span> control karta hai jahan real browsers, applications, aur mail modules operating standard protocols access triggers open karte hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Browser pe chalne wala HTTP, ya mail clients par running SMTP user application actions direct translate endpoints trigger karta hai.</p>
+          <p><strong>Yaad rakho:</strong> Application layer real user screen services aur data processing frameworks engine coordinates run direct interfaces manage krti hai.</p>
+        </div>
+      </div>
+
+      <!-- Q30 -->
+      <div class="q-block" data-top20="false" id="q30">
+        <h3 class="question-title"><span class="q-num">30</span> Which layer is responsible for routing?</h3>
+        <div class="answer">
+          <p>Logical routing is strictly handled by the **Network Layer (Layer 3)** of the OSI model.</p>
+          <p><strong>Matlab yeh hai ki:</strong> IP routing table lookups run karna, dynamic hop checks perform karna, aur source boundaries limits calculate logic execute network layers boundary bounds run targets optimize path selections checks karta hai.</p>
+          <p><strong>Yaad rakho:</strong> Router devices dynamic routing protocols coordinates network levels par handle execute control sets monitor map karta hai.</p>
+        </div>
+      </div>
+
+      <!-- Q31 -->
+      <div class="q-block" data-top20="false" id="q31">
+        <h3 class="question-title"><span class="q-num">31</span> Which layer handles error detection and correction?</h3>
+        <div class="answer">
+          <p>Logical local error processing and corrections are managed by the **Data Link Layer (Layer 2)**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Frames elements integrity check calculations using CRC (Cyclic Redundancy Check) and checksum evaluations data patterns validates inside headers trailers properties block levels.</p>
+          <p><strong>Yaad rakho:</strong> Data Link frames tracking handles immediate links levels error, whereas Transport layer handles logical end to end safe stream correction limits.</p>
+        </div>
+      </div>
+
+      <!-- Q32 -->
+      <div class="q-block" data-top20="false" id="q32">
+        <h3 class="question-title"><span class="q-num">32</span> At which layer does a switch operate?</h3>
+        <div class="answer">
+          <p>Standard network switches operate on the **Data Link Layer (Layer 2)**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Switch device inside headers inputs fields logic check, MAC physical address frames lookup dynamically tables memory maps update mappings switch frame paths directly route controls dynamic routing processes frame mapping execute structure limits standard properties.</p>
+          <p><strong>Yaad rakho:</strong> Some high-end switches act as 'Layer 3' switch which performs IP processing also, but general switch standard is Layer 2 only.</p>
+        </div>
+      </div>
+
+      <!-- Q33 -->
+      <div class="q-block" data-top20="false" id="q33">
+        <h3 class="question-title"><span class="q-num">33</span> At which layer does a router operate?</h3>
+        <div class="answer">
+          <p>Router device acts strictly on the **Network Layer (Layer 3)**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Router coordinates logical IP addresses networks packets headers parsing dynamic routes lookup path evaluations execute rules system design checks structures control parameters.</p>
+          <p><strong>Yaad rakho:</strong> Router physical IP bounds mapping logical interface segments split control maps operate.</p>
+        </div>
+      </div>
+
+      <!-- Q34 -->
+      <div class="q-block" data-top20="false" id="q34">
+        <h3 class="question-title"><span class="q-num">34</span> At which layer does HTTP work?</h3>
+        <div class="answer">
+          <p>HTTP (Hypertext Transfer Protocol) works directly at the topmost **Application Layer (Layer 7)**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Browser rendering processes parsing logic directly communication strings interface parsing HTTP endpoints API triggers coordinates are mapped strictly at Application bounds.</p>
+          <p><strong>Yaad rakho:</strong> High application layers standards data interfaces processing layout web applications core support trigger.</p>
+        </div>
+      </div>
+
+      <!-- Q35 -->
+      <div class="q-block" data-top20="false" id="q35">
+        <h3 class="question-title"><span class="q-num">35</span> What is encapsulation in the OSI model?</h3>
+        <div class="answer">
+          <p>Encapsulation layers data transmission process model jahan dynamic headers aur validation trailers step by step down layers append hote hain data wraps ke format mein.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab user application layer par write data initiate karta hai, toh har downward transition level par, layer details metrics custom wrapping codes wrap sequence insert trigger sequences mapping execute structures verify data packet encapsulation targets form levels.</p>
+          <p><strong>Yaad rakho:</strong> Decapsulation occurs at receiver levels: stripping headers trailers sequentially upwards step by step.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (TCP/IP Model)
+         ============================================== -->
+    <div id="sec2-tcpip">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — TCP/IP Model</h2>
+
+      <!-- Q36 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q36">
+        <h3 class="question-title">
+          <span class="q-num">36</span> What is the TCP/IP model? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>TCP/IP model modern internet architecture foundation model standard protocols integration suite framework layout structure suite rules coordinate systems.</p>
+          <p><strong>Matlab yeh hai ki:</strong> OSI model theoretical representation blueprint benchmark set rules setup, par actual practically physical running implementation logic core engine model designs standard coordinates TCP/IP networks suite format designs trigger system.</p>
+          <p><strong>Yaad rakho:</strong> TCP/IP is the practical standard that runs the actual Internet globally.</p>
+        </div>
+      </div>
+
+      <!-- Q37 -->
+      <div class="q-block" data-top20="false" id="q37">
+        <h3 class="question-title"><span class="q-num">37</span> How many layers are in the TCP/IP model? Name them.</h3>
+        <div class="answer">
+          <p>TCP/IP model updates and design structure contain **4 layers** (in classical definitions, modern maps use 5 layers structural mapping).</p>
+          <p><strong>Four Layers (Top-to-Bottom):</strong></p>
+          <ul class="bullets">
+            <li><strong>Application Layer:</strong> Combines Application, Presentation, Session layers functions into single interface framework block.</li>
+            <li><strong>Transport Layer:</strong> Controls end to end host delivery channels (TCP, UDP parameters).</li>
+            <li><strong>Internet Layer:</strong> Routing controls coordinates maps logically (equivalent to Network layer).</li>
+            <li><strong>Network Access Layer:</strong> Physical link and hardware frames maps combined definitions.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Highly compact design coordinates layers stack maps simplifies protocol stack optimizations.</p>
+        </div>
+      </div>
+
+      <!-- Q38 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q38">
+        <h3 class="question-title">
+          <span class="q-num">38</span> What is the difference between OSI and TCP/IP model? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Dono model structures distinct standards design and actual implementations setups divide process mappings target run control.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Conceptual OSI Model</th>
+                <th>Implementation TCP/IP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Total Layers</td>
+                <td>7 Layers structure standard</td>
+                <td>4 or 5 Layers architecture framework</td>
+              </tr>
+              <tr>
+                <td>Approach</td>
+                <td>Highly generic, non dependent guidelines specifications</td>
+                <td>Direct protocols driven standard actual suite logic</td>
+              </tr>
+              <tr>
+                <td>Security TLS/SSL</td>
+                <td>Handled explicitly at Presentation Layer</td>
+                <td>Built dynamically integrated in Application bounds</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> OSI design reference structure guide, TCP/IP real internet communication implement code base.</p>
+        </div>
+      </div>
+
+      <!-- Q39 -->
+      <div class="q-block" data-top20="false" id="q39">
+        <h3 class="question-title"><span class="q-num">39</span> Why is TCP/IP more practical than OSI?</h3>
+        <div class="answer">
+          <p>TCP/IP model strictly core operational protocols standards code development ke sath grow layout form dynamic integrations check systems parameters.</p>
+          <p><strong>Matlab yeh hai ki:</strong> In early design architectures, TCP/IP directly developed working working codes modules testing frameworks integrations fast check standard libraries mappings, where OSI was slowly researched academic standards specs that delayed integration parameters validations.</p>
+          <p><strong>Yaad rakho:</strong> Operational standard success depends on working code implementations speed, making TCP/IP absolute winner.</p>
+        </div>
+      </div>
+
+      <!-- Q40 -->
+      <div class="q-block" data-top20="false" id="q40">
+        <h3 class="question-title"><span class="q-num">40</span> What layer in TCP/IP combines OSI's Session, Presentation, and Application layers?</h3>
+        <div class="answer">
+          <p>The **Application Layer** in the TCP/IP model combines these three upper layers of the OSI model.</p>
+          <p><strong>Matlab yeh hai ki:</strong> User sessions, data syntax, encryption, and application rules are handled directly within the application itself (like browser HTTPS handling session and parsing together).</p>
+          <p><strong>Yaad rakho:</strong> Consolidating these top layers reduces protocol stack overhead, making processing faster.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (IP Addressing)
+         ============================================== -->
+    <div id="sec2-ip">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — IP Addressing</h2>
+
+      <!-- Q41 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q41">
+        <h3 class="question-title">
+          <span class="q-num">41</span> What is an IP address? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>IP Address (Internet Protocol Address) ek <span class="hl">unique logical identifier</span> hai jo network par har node ko design mapping target define karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jaise har ghar ka ek postal address hota hai, waise hi network par packets routing maps coordinate points define karne ke liye IP address identification checks logic triggers use karta hai.</p>
+          <p><strong>Formats:</strong> Classically IPv4 is 32-bit (dotted decimal eg. `192.168.1.1`), and IPv6 is 128-bit hexadecimal format system.</p>
+          <p><strong>Yaad rakho:</strong> IP Address is logical and can change dynamically when you connect to a different network.</p>
+        </div>
+      </div>
+
+      <!-- Q42 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q42">
+        <h3 class="question-title">
+          <span class="q-num">42</span> What is the difference between IPv4 and IPv6? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Modern internet scaling dynamic endpoints expansions are accommodated using upgraded address classes specifications configurations.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>IPv4 Address System</th>
+                <th>IPv6 Address System</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Address Length</td>
+                <td>32 Bits address structure size</td>
+                <td>128 Bits wide range address size</td>
+              </tr>
+              <tr>
+                <td>Representation</td>
+                <td>Dotted decimal (eg. <code>172.16.254.1</code>)</td>
+                <td>Hexadecimal colon segments (eg. <code>2001:db8::1</code>)</td>
+              </tr>
+              <tr>
+                <td>Total addresses</td>
+                <td>$2^{32} \approx 4.3 \text{ billion}$ system limits</td>
+                <td>$2^{128} \approx 3.4 \times 10^{38}$ virtually infinite range</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> IPv6 solves address depletion issues and natively integrates modern IP security frameworks.</p>
+        </div>
+      </div>
+
+      <!-- Q43 -->
+      <div class="q-block" data-top20="false" id="q43">
+        <h3 class="question-title"><span class="q-num">43</span> What are the different classes of IPv4 addresses?</h3>
+        <div class="answer">
+          <p>IPv4 ranges splits define distinct subnets structures sizes class parameters validations.</p>
+          <p><strong>IPv4 Class Ranges:</strong></p>
+          <ul class="bullets">
+            <li><strong>Class A:</strong> Range `0` to `127`. (Subnet mask `255.0.0.0`). Highly optimized for super large networks (huge host counts).</li>
+            <li><strong>Class B:</strong> Range `128` to `191`. (Subnet mask `255.255.0.0`). Perfect for mid-scale corporate networks.</li>
+            <li><strong>Class C:</strong> Range `192` to `223`. (Subnet mask `255.255.255.0`). Standard small scale local LANs.</li>
+            <li><strong>Class D:</strong> Range `224` to `239`. Reserved for Multicast stream packages routes.</li>
+            <li><strong>Class E:</strong> Range `240` to `255`. Reserved for research, experiments, and future testing coordinates.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Loopback address range `127.x.x.x` falls under Class A but is reserved strictly for self-testing.</p>
+        </div>
+      </div>
+
+      <!-- Q44 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q44">
+        <h3 class="question-title">
+          <span class="q-num">44</span> What is a subnet mask? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Subnet Mask ek 32-bit address framework checker hai jo IP address ke <span class="hl">Network Part aur Host Part ko separate</span> karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Isse router ko pata chalta hai ki targeted destination computer same internal neighborhood local LAN network ka hissa hai ya external global web par forward karna padega.</p>
+          <div class="code">IP Address:   192.168.1.50
+Subnet Mask:  255.255.255.0 (First 3 octets are Network, last is Host)</div>
+          <p><strong>Yaad rakho:</strong> Mask bits are always contiguous 1s from left to right (e.g., `255.255.255.0` is twenty-four 1s, written as `/24`).</p>
+        </div>
+      </div>
+
+      <!-- Q45 -->
+      <div class="q-block" data-top20="false" id="q45">
+        <h3 class="question-title"><span class="q-num">45</span> What is subnetting and why is it used?</h3>
+        <div class="answer">
+          <p>Subnetting ek bada, unified single network block ko logically <span class="hl-blue">chhote, manageable sub-networks (subnets)</span> mein divide karne ki technique hai.</p>
+          <p><strong>Why is it used?</strong> Isse network performance boost hoti hai (broadcast domains limit ho jate hain), IP address waste bachta hai, aur security segmentations dynamic control parameters apply rules rules levels safe secure design coordinates levels target rules checks systems.</p>
+          <p><strong>Yaad rakho:</strong> Subnetting reduces broad network noise and optimizes IP addresses utilization.</p>
+        </div>
+      </div>
+
+      <!-- Q46 -->
+      <div class="q-block" data-top20="false" id="q46">
+        <h3 class="question-title"><span class="q-num">46</span> What is CIDR notation?</h3>
+        <div class="answer">
+          <p>CIDR (Classless Inter-Domain Routing) IP address allocation standard formatting technique mapping setup checks dynamic systems.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Old static classes (Class A, B, C) are highly inefficient. CIDR allows defining custom network bit lengths using slash formatting syntax like `/18` or `/26` directly.</p>
+          <div class="code">Example: 10.0.0.0/24 -- meaning 24 network bits, equivalent to Subnet 255.255.255.0</div>
+          <p><strong>Yaad rakho:</strong> CIDR prevents massive IP address spaces wastage globally.</p>
+        </div>
+      </div>
+
+      <!-- Q47 -->
+      <div class="q-block" data-top20="false" id="q47">
+        <h3 class="question-title"><span class="q-num">47</span> What is a default gateway?</h3>
+        <div class="answer">
+          <p>Default gateway local network node segment ka <span class="hl">exit door pointer router device interface</span> hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab aapka network device local boundaries ke bahar public internet coordinates targets (e.g., google.com) par packet transport initiate karta hai, toh default gateway dynamic routes router interfaces targets route flow controls parameters setups coordinate trigger rules pass maps.</p>
+          <p><strong>Yaad rakho:</strong> In most home setups, the IP address of your Wi-Fi router (e.g., `192.168.1.1`) acts as the Default Gateway.</p>
+        </div>
+      </div>
+
+      <!-- Q48 -->
+      <div class="q-block" data-top20="false" id="q48">
+        <h3 class="question-title"><span class="q-num">48</span> What is a loopback address?</h3>
+        <div class="answer">
+          <p>Loopback Address local operating systems physical networks layers mock checking tools setups targets routing self loop coordinates are endpoints.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Connection logic targets process check. Data packet without leaving actual physical card system parameters internal software layers process checking system loops run verify systems checks coordinates.</p>
+          <p><strong>Yaad rakho:</strong> Network socket testing applications run checks dynamically before remote deployment is validated using loopback connections.</p>
+        </div>
+      </div>
+
+      <!-- Q49 -->
+      <div class="q-block" data-top20="false" id="q49">
+        <h3 class="question-title"><span class="q-num">49</span> What is the loopback IP address in IPv4?</h3>
+        <div class="answer">
+          <p>In IPv4 standard address classes, **`127.0.0.1`** is the globally reserved Loopback IP Address, commonly mapped as **`localhost`**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Entire Class A range starting `127.0.0.0` to `127.255.255.255` is structurally locked inside local loop configurations limits checks.</p>
+          <p><strong>Yaad rakho:</strong> Any local server app listening `127.0.0.1` is reachable only inside your own physical laptop operating system contexts.</p>
+        </div>
+      </div>
+
+      <!-- Q50 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q50">
+        <h3 class="question-title">
+          <span class="q-num">50</span> What is a public IP address vs a private IP address? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Dono IP addresses networks routing accessibility bounds divide dynamic formats configurations metrics.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Private IPs are used for internal communications in local LAN networks (which cannot be routed directly on public web). Public IPs are registered global addresses that identify devices on the wide open global internet.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Private IP System</th>
+                <th>Public IP System</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cost</td>
+                <td>Free to use inside local subnets</td>
+                <td>Leased from ISPs (requires payment)</td>
+              </tr>
+              <tr>
+                <td>Routing</td>
+                <td>Blocked on internet routers (local LAN only)</td>
+                <td>Globally routable on the Internet</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Local private systems communicate with the public internet via NAT processing on gateways.</p>
+        </div>
+      </div>
+
+      <!-- Q51 -->
+      <div class="q-block" data-top20="false" id="q51">
+        <h3 class="question-title"><span class="q-num">51</span> What are the private IP address ranges?</h3>
+        <div class="answer">
+          <p>IANA organization ne security mapping targets coordinate standard private ranges pre-reserve and lock kar diye hain:</p>
+          <ul class="bullets">
+            <li><strong>Class A Private Range:</strong> `10.0.0.0` to `10.255.255.255`.</li>
+            <li><strong>Class B Private Range:</strong> `172.16.0.0` to `172.31.255.255`.</li>
+            <li><strong>Class C Private Range:</strong> `192.168.0.0` to `192.168.255.255` (standard home networks default).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Local Wi-Fi router interfaces assign clients unique IPs within these safe ranges.</p>
+        </div>
+      </div>
+
+      <!-- Q52 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q52">
+        <h3 class="question-title">
+          <span class="q-num">52</span> What is NAT (Network Address Translation)? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>NAT (Network Address Translation) ek security and routing mechanism hai jo <span class="hl">private IP addresses ko ek public IP address mein translate</span> karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Hamare ghar mein 5 devices hain jinhe private IP (e.g. `192.168.1.x`) mile hain. Par internet subscription ka ek hi public IP hai. Jab packets local router se bahar internet par jate hain, toh NAT har device ke internal packet source IP ko public IP address se swap kar deta hai.</p>
+          <div class="callout remember">
+            <div class="callout-title">Remember This 🔖</div>
+            NAT ka sabse bada fayda yeh hai ki yeh IPv4 addresses ko jaldi khatam hone se bachata hai aur security layer provide karta hai kyuki bahar ke devices directly private devices ko ping nahi kar sakte.
+          </div>
+          <p><strong>Yaad rakho:</strong> NAT performs IP translation on routers or boundary gateways.</p>
+        </div>
+      </div>
+
+      <!-- Q53 -->
+      <div class="q-block" data-top20="false" id="q53">
+        <h3 class="question-title"><span class="q-num">53</span> Why is NAT used?</h3>
+        <div class="answer">
+          <p>Core usage metrics parameters resolve dynamic setups rules standards are:</p>
+          <ul class="bullets">
+            <li><strong>IPv4 Preservation:</strong> Hundreds of local devices share single public registration, saving billions of IPs.</li>
+            <li><strong>Inbound Protection:</strong> External nodes cannot target internal local segments directly, blocking scanning attempts.</li>
+            <li><strong>Internal Flexibility:</strong> Changing internal subnet IPs is easy without updating external public configurations.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> NAT keeps local networks private and secure while saving global public IP resources.</p>
+        </div>
+      </div>
+
+      <!-- Q54 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q54">
+        <h3 class="question-title">
+          <span class="q-num">54</span> What is DHCP? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>DHCP (Dynamic Host Configuration Protocol) ek network management protocol hai jo devices ko <span class="hl">IP address automatically assign</span> karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Agar tum kisi mall ya restaurant ke Wi-Fi se connect hote ho, toh tumhe manually IP configuration settings type nahi karni padti. DHCP server background mein tumhare system ko ek fresh, unused IP allot kar deta hai.</p>
+          <p><strong>Yaad rakho:</strong> DHCP reduces manual overhead and prevents IP conflict errors on networks.</p>
+        </div>
+      </div>
+
+      <!-- Q55 -->
+      <div class="q-block" data-top20="false" id="q55">
+        <h3 class="question-title"><span class="q-num">55</span> How does DHCP assign IP addresses?</h3>
+        <div class="answer">
+          <p>DHCP allocation relies on the famous 4-step **DORA Process** sequence:</p>
+          <ul class="bullets">
+            <li><strong>D - Discover:</strong> Client broadcasts a discover request on the network ("Mujhe network join karna hai, IP chahiye!").</li>
+            <li><strong>O - Offer:</strong> DHCP Server sends an IP lease offer to the client.</li>
+            <li><strong>R - Request:</strong> Client requests the offered IP address.</li>
+            <li><strong>A - Acknowledge:</strong> Server confirms the allocation and saves the lease database.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> DORA messages run via UDP on ports 67 (server) and 68 (client).</p>
+        </div>
+      </div>
+
+      <!-- Q56 -->
+      <div class="q-block" data-top20="false" id="q56">
+        <h3 class="question-title"><span class="q-num">56</span> What is a static IP vs dynamic IP?</h3>
+        <div class="answer">
+          <p>Dono allocation behaviors define dynamic or fixed structural configurations targets.</p>
+          <ul class="bullets">
+            <li><strong>Static IP:</strong> Manually typed and permanent. Once assigned, it never changes. Perfect for public web servers, dns systems, or corporate routers.</li>
+            <li><strong>Dynamic IP:</strong> Temporary, leased IP allocated dynamically via DHCP. It can change every time a device connects to the network. Perfect for end-user laptops and smartphones.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Static IP addresses provide reliable persistence, while dynamic IPs offer flexibility and resource recycling.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (MAC Address)
+         ============================================== -->
+    <div id="sec2-mac">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — MAC Address</h2>
+
+      <!-- Q57 -->
+      <div class="q-block" data-top20="false" id="q57">
+        <h3 class="question-title"><span class="q-num">57</span> What is a MAC address?</h3>
+        <div class="answer">
+          <p>MAC (Media Access Control) Address ek <span class="hl">unique 48-bit physical identifier</span> hai jo manufacture time par hardware NIC card par permanent burn kiya jata hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Isse network card ka permanent fingerprint or hardware registration bol sakte hain jo pure universe mein bilkul unique hota hai.</p>
+          <div class="code">Example format: 00:0a:95:9d:68:16 (12 hexadecimal digits)</div>
+          <p><strong>Yaad rakho:</strong> First 24 bits point to organization/manufacturer (OUI) code, and last 24 bits are device specific index codes.</p>
+        </div>
+      </div>
+
+      <!-- Q58 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q58">
+        <h3 class="question-title">
+          <span class="q-num">58</span> What is the difference between MAC address and IP address? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Dono identification codes alag scope of routing and hardware spaces resolve karte hain.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Physical MAC Address</th>
+                <th>Logical IP Address</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Nature</td>
+                <td>Permanent hardware address, unchangeable</td>
+                <td>Temporary logical address assigned dynamically</td>
+              </tr>
+              <tr>
+                <td>OSI Layer</td>
+                <td>Operates at Data Link Layer (Layer 2)</td>
+                <td>Operates at Network Layer (Layer 3)</td>
+              </tr>
+              <tr>
+                <td>Size</td>
+                <td>48 Bits (usually hex format)</td>
+                <td>32 Bits (IPv4 decimal) or 128 Bits (IPv6)</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> MAC identifies *who* the physical machine is, IP identifies *where* the machine is logically located.</p>
+        </div>
+      </div>
+
+      <!-- Q59 -->
+      <div class="q-block" data-top20="false" id="q59">
+        <h3 class="question-title"><span class="q-num">59</span> Can a MAC address be changed?</h3>
+        <div class="answer">
+          <p>Natively, MAC address ROM levels par hardware hardcoded hota hai jise delete nahi kiya ja sakta.</p>
+          <p><strong>But:</strong> Operating system levels memory configurations changes bypass (MAC Spoofing utilities) support karte hain jo outgoing packet frames headers mein temp alternative MAC values spoof or mask kar dega software level par.</p>
+          <p><strong>Yaad rakho:</strong> Physical chip address persistent rehta hai, but driver software parameters update mask apply kar sakte hain.</p>
+        </div>
+      </div>
+
+      <!-- Q60 -->
+      <div class="q-block" data-top20="false" id="q60">
+        <h3 class="question-title"><span class="q-num">60</span> At which OSI layer does MAC address operate?</h3>
+        <div class="answer">
+          <p>MAC addressing strictly operates at **Data Link Layer (Layer 2)**, specifically in MAC sublayer region boundaries.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Switches local frames forwarding logic execute karne ke liye data packet MAC address tables use karte hain to map active hardware ports.</p>
+          <p><strong>Yaad rakho:</strong> Single hop-to-hop frame transfers boundaries checks physical MAC layouts utilize karti hain.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (Protocols)
+         ============================================== -->
+    <div id="sec2-protocols">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — Protocols</h2>
+
+      <!-- Q61 -->
+      <div class="q-block" data-top20="false" id="q61">
+        <h3 class="question-title"><span class="q-num">61</span> What is TCP?</h3>
+        <div class="answer">
+          <p>TCP (Transmission Control Protocol) ek <span class="hl">connection-oriented, reliable transport protocol</span> hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Ye data transfer start karne se pehle dono side connection verify karta hai, path open hone par segments coordinate flow control manage karta hai aur guarantee leta hai ki data lossless destination tak deliver ho.</p>
+          <p><strong>Yaad rakho:</strong> HTTP, SMTP, File downloads all depend strictly on TCP safety guarantees.</p>
+        </div>
+      </div>
+
+      <!-- Q62 -->
+      <div class="q-block" data-top20="false" id="q62">
+        <h3 class="question-title"><span class="q-num">62</span> What is UDP?</h3>
+        <div class="answer">
+          <p>UDP (User Datagram Protocol) ek <span class="hl-pink">connectionless, lightweight, super-fast protocol</span> hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Isse data delivery ki guarantee, handshake steps aur error confirmations se koi lena-dena nahi hai. Ye sidha fast packet push trigger karta hai destination par.</p>
+          <p><strong>Yaad rakho:</strong> Live video streaming, DNS queries, online gaming, and voice calls use UDP for speed optimization.</p>
+        </div>
+      </div>
+
+      <!-- Q63 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q63">
+        <h3 class="question-title">
+          <span class="q-num">63</span> What is the difference between TCP and UDP? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Dono transport protocols networks data stream pipeline structures options choose karne ke liye tradeoffs are:</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>TCP Protocol (Safe)</th>
+                <th>UDP Protocol (Fast)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Type</td>
+                <td>Connection-oriented (handshake first)</td>
+                <td>Connectionless (no prep steps)</td>
+              </tr>
+              <tr>
+                <td>Reliability</td>
+                <td>High (guaranteed deliveries via ACKs)</td>
+                <td>No delivery guarantee (best-effort)</td>
+              </tr>
+              <tr>
+                <td>Performance</td>
+                <td>Slower because of tracking overhead</td>
+                <td>Super lightweight and extremely fast</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Choose TCP when accuracy is critical (e.g., file downloads), choose UDP when real-time speed matters (e.g., multiplayer gaming).</p>
+        </div>
+      </div>
+
+      <!-- Q64 -->
+      <div class="q-block" data-top20="false" id="q64">
+        <h3 class="question-title"><span class="q-num">64</span> What is HTTP?</h3>
+        <div class="answer">
+          <p>HTTP (Hypertext Transfer Protocol) client server systems model par HTML files aur media request coordinates fetch karne ke liye application baseline standard protocols run checks system hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Data is completely plain-text format structures inside headers. Security wrapper zero hota hai, meaning any middle sniffer system can tap and read passwords or tokens easily.</p>
+          <p><strong>Yaad rakho:</strong> HTTP default port runs on standard port 80 connections.</p>
+        </div>
+      </div>
+
+      <!-- Q65 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q65">
+        <h3 class="question-title">
+          <span class="q-num">65</span> What is the difference between HTTP and HTTPS? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>HTTPS secures standard text communication channels by wrapping them in cryptographic encryption protocols.</p>
+          <p><strong>Matlab yeh hai ki:</strong> HTTPS stands for Hypertext Transfer Protocol **Secure**. It integrates <span class="hl">SSL/TLS encryption layer</span> on top of plain-text HTTP streams.</p>
+          <div class="callout remember">
+            <div class="callout-title">Remember This 🔖</div>
+            HTTPS uses port 443. This prevents man-in-the-middle attacks because all transit packets are encrypted and can only be decrypted by the valid destination server with the matching private key.
+          </div>
+          <p><strong>Yaad rakho:</strong> Always search for the padlock sign in your browser address bar to verify secure HTTPS sites.</p>
+        </div>
+      </div>
+
+      <!-- Q66 -->
+      <div class="q-block" data-top20="false" id="q66">
+        <h3 class="question-title"><span class="q-num">66</span> What is FTP?</h3>
+        <div class="answer">
+          <p>FTP (File Transfer Protocol) network servers par massive files upload aur download karne ka dedicated TCP protocol hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Isme separate connection lines maintain hoti hain (Dual Ports system: Port 21 for control commands, Port 20 for actual data transfer pipelines).</p>
+          <p><strong>Yaad rakho:</strong> FTP is great for heavy uploads but plain FTP has no encryption; secure variants like SFTP/FTPS are preferred.</p>
+        </div>
+      </div>
+
+      <!-- Q67 -->
+      <div class="q-block" data-top20="false" id="q67">
+        <h3 class="question-title"><span class="q-num">67</span> What is SMTP?</h3>
+        <div class="answer">
+          <p>SMTP (Simple Mail Transfer Protocol) emails outgoing transport process structures push logic handle standard servers mapping layout configuration coordinate system hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab aap mail compose 'Send' dabate ho, SMTP mail client se target mail server par delivery push systems coordinate rules triggers initiate karta hai.</p>
+          <p><strong>Yaad rakho:</strong> SMTP mail send karne ke liye hai; mail pull ya fetch karne ke liye IMAP/POP3 protocols use hote hain.</p>
+        </div>
+      </div>
+
+      <!-- Q68 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q68">
+        <h3 class="question-title">
+          <span class="q-num">68</span> What is DNS? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>DNS (Domain Name System) internet ka <span class="hl">phonebook directory register</span> hai jo human readable domain names ko IP addresses mein translate karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Insaan `google.com` yaad rakh sakta hai, par routers sirf logical numeric numbers `142.250.190.46` samajhte hain. DNS database server domain query parameters translate karke target IP deliver karta hai browser ko.</p>
+          <p><strong>Yaad rakho:</strong> Without DNS, you would have to memorize exact numeric IPs for every single website you visit.</p>
+        </div>
+      </div>
+
+      <!-- Q69 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q69">
+        <h3 class="question-title">
+          <span class="q-num">69</span> How does DNS work? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>DNS resolution is a step-by-step recursive lookup chain across hierarchically structured servers.</p>
+          <p><strong>Lookups Sequence:</strong></p>
+          <ul class="bullets">
+            <li><strong>Local Cache:</strong> Browser and OS check if they already remember the matching IP.</li>
+            <li><strong>Resolver:</strong> ISP DNS resolver starts recursive calls.</li>
+            <li><strong>Root Server:</strong> Directs query pointers to Top Level Domain (TLD) servers (.com, .in).</li>
+            <li><strong>TLD Server:</strong> Directs query pointers to the target domain's Authoritative Name Server.</li>
+            <li><strong>Authoritative Server:</strong> Delivers the final IP address back to the browser.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Results are cached locally with a TTL (Time-to-Live) value to speed up future requests.</p>
+        </div>
+      </div>
+
+      <!-- Q70 -->
+      <div class="q-block" data-top20="false" id="q70">
+        <h3 class="question-title"><span class="q-num">70</span> What is ARP (Address Resolution Protocol)?</h3>
+        <div class="answer">
+          <p>ARP (Address Resolution Protocol) <span class="hl-blue">logical IP address ko physical MAC address mein</span> convert karne ka mapping utility protocol hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Router ko pata chal gaya ki packet target IP `192.168.1.15` par bhejna hai, but physically local cable switches par identify karne ke liye us machine ka MAC address chahiye. ARP local network par broadcast query run karke matching MAC table update karta hai.</p>
+          <p><strong>Yaad rakho:</strong> ARP outputs are cached locally in the host's ARP Table to optimize future frame transfers.</p>
+        </div>
+      </div>
+
+      <!-- Q71 -->
+      <div class="q-block" data-top20="false" id="q71">
+        <h3 class="question-title"><span class="q-num">71</span> What is RARP?</h3>
+        <div class="answer">
+          <p>RARP (Reverse Address Resolution Protocol) ARP ka mirror inverse reverse operation mapping standard systems utility targets check logic tool check system code represent karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab diskless hardware client startup times system boot check logic triggers sequence MAC physical card read registers checks, use server configurations call run queries parameters matching IP fetch checks coordinate systems design triggers dynamic setup system design patterns setup lines format mappings.</p>
+          <p><strong>Yaad rakho:</strong> Modern dynamic networks use DHCP or BOOTP instead of RARP.</p>
+        </div>
+      </div>
+
+      <!-- Q72 -->
+      <div class="q-block" data-top20="false" id="q72">
+        <h3 class="question-title"><span class="q-num">72</span> What is ICMP?</h3>
+        <div class="answer">
+          <p>ICMP (Internet Control Message Protocol) diagnostics messages tracking, error reporting, aur gateway control notifications coordinate checks protocol engine system parameters design validations execute checks.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Packet route fails parameters values unreachable networks, loopback trace latency checks status signals generate are mapped using ICMP.</p>
+          <p><strong>Yaad rakho:</strong> Standard ping packets internally execute calculations via ICMP checks.</p>
+        </div>
+      </div>
+
+      <!-- Q73 -->
+      <div class="q-block" data-top20="false" id="q73">
+        <h3 class="question-title"><span class="q-num">73</span> What is the purpose of the ping command?</h3>
+        <div class="answer">
+          <p>`ping` command a target destination network node key <span class="hl">reachability status and round-trip delay time</span> measurements checking process execution commands trigger tool check.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Type `ping 8.8.8.8` on terminal. It sends tiny diagnostic echoes packet checks, response latency, and returns connection performance output logs.</p>
+          <p><strong>Yaad rakho:</strong> This is the first diagnostic tool used to test local connection health.</p>
+        </div>
+      </div>
+
+      <!-- Q74 -->
+      <div class="q-block" data-top20="false" id="q74">
+        <h3 class="question-title"><span class="q-num">74</span> What protocol does ping use?</h3>
+        <div class="answer">
+          <p>Ping utility command internally runs strictly on **ICMP (Internet Control Message Protocol)** logic layers definitions, using Type 8 (Echo Request) and Type 0 (Echo Reply) codes messages streams validations check.</p>
+          <p><strong>Yaad rakho:</strong> ICMP packets do not use standard TCP or UDP port signatures.</p>
+        </div>
+      </div>
+
+      <!-- Q75 -->
+      <div class="q-block" data-top20="false" id="q75">
+        <h3 class="question-title"><span class="q-num">75</span> What is Telnet?</h3>
+        <div class="answer">
+          <p>Telnet ek legacy terminal protocol jisse system developers remote computers terminal access terminal command lines prompts controls trigger systems perform checks structures use karte hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> High risk protocol. Security wrapper zero. All data streams, passwords input lines are processed plain unencrypted string layouts over networks.</p>
+          <p><strong>Yaad rakho:</strong> Modern networks have completely deprecated Telnet in favor of SSH.</p>
+        </div>
+      </div>
+
+      <!-- Q76 -->
+      <div class="q-block" data-top20="false" id="q76">
+        <h3 class="question-title"><span class="q-num">76</span> What is SSH and why is it preferred over Telnet?</h3>
+        <div class="answer">
+          <p>SSH (Secure Shell) provides a highly encrypted terminal interface for secure remote server administration.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Unlike Telnet which passes data in plain text, SSH encrypts all communications (including credentials), preventing sniffing and hijacking attacks.</p>
+          <p><strong>Yaad rakho:</strong> SSH runs on port 22 and is the industry standard for remote terminal access.</p>
+        </div>
+      </div>
+
+      <!-- Q77 -->
+      <div class="q-block" data-top20="false" id="q77">
+        <h3 class="question-title"><span class="q-num">77</span> What is SNMP?</h3>
+        <div class="answer">
+          <p>SNMP (Simple Network Management Protocol) is used to monitor, configure, and manage diverse devices across large corporate networks.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It allows network administrators to collect performance metrics (like bandwidth usage, CPU temps, port states) from routers, switches, and servers via a single dashboard.</p>
+          <p><strong>Yaad rakho:</strong> SNMP simplifies large-scale infrastructure monitoring and diagnostic logs collection.</p>
+        </div>
+      </div>
+
+      <!-- Q78 -->
+      <div class="q-block" data-top20="false" id="q78">
+        <h3 class="question-title"><span class="q-num">78</span> What is the purpose of the traceroute command?</h3>
+        <div class="answer">
+          <p>`traceroute` maps the exact hop-by-hop physical path a packet takes from source to destination across different routers.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It helps identify where exactly a packet is being dropped or delayed in transit by measuring the transit times for each hop along the route.</p>
+          <p><strong>Yaad rakho:</strong> It works by progressively incrementing the TTL (Time-To-Live) field of diagnostic packets, capturing "ICMP Time Exceeded" replies along the way.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (Ports)
+         ============================================== -->
+    <div id="sec2-ports">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — Ports</h2>
+
+      <!-- Q79 -->
+      <div class="q-block" data-top20="false" id="q79">
+        <h3 class="question-title"><span class="q-num">79</span> What is a port number in networking?</h3>
+        <div class="answer">
+          <p>A Port Number is a 16-bit logical identifier that routes network traffic to a specific application or service on a computer.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Your IP address gets the data to your computer. The Port Number determines which application (like Chrome, Zoom, or your email client) should process that data.</p>
+          <p><strong>Range:</strong> 0 to 65535, categorizing standard system ports and custom application ports.</p>
+          <p><strong>Yaad rakho:</strong> Port numbers ensure different applications can share your network card without interface conflicts.</p>
+        </div>
+      </div>
+
+      <!-- Q80 -->
+      <div class="q-block" data-top20="false" id="q80">
+        <h3 class="question-title"><span class="q-num">80</span> What is the difference between a port and a socket?</h3>
+        <div class="answer">
+          <p>Both are involved in network addressing but represent different logical concepts.</p>
+          <ul class="bullets">
+            <li><strong>Port:</strong> A logical number representing a specific service or application slot on a device (e.g., Port 80 for web servers).</li>
+            <li><strong>Socket:</strong> The actual active, end-to-end communication channel formed by combining an IP address with a Port Number (e.g., `192.168.1.15:80`).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> A port is a static address component, while a socket represents an active, two-way communication session.</p>
+        </div>
+      </div>
+
+      <!-- Q81 -->
+      <div class="q-block" data-top20="false" id="q81">
+        <h3 class="question-title"><span class="q-num">81</span> What is a well-known port? Give examples.</h3>
+        <div class="answer">
+          <p>Well-Known Ports are standardized ports in the range `0` to `1023` reserved for foundational system services.</p>
+          <ul class="bullets">
+            <li>Port 22: Secure Shell (SSH) remote terminal logins.</li>
+            <li>Port 53: Domain Name System (DNS) query resolutions.</li>
+            <li>Port 80: HTTP plain web page requests.</li>
+            <li>Port 443: HTTPS secure web page requests.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> These assignments are globally standardized to ensure uniform access across different operating systems.</p>
+        </div>
+      </div>
+
+      <!-- Q82 -->
+      <div class="q-block" data-top20="false" id="q82">
+        <h3 class="question-title"><span class="q-num">82</span> What port does HTTP use?</h3>
+        <div class="answer">
+          <p>Plain text HTTP traffic is routed through **Port 80** by default.</p>
+          <p><strong>Matlab yeh hai ki:</strong> When you connect to a legacy website starting with `http://`, your browser automatically points its outgoing connection to port 80 of the host server.</p>
+          <p><strong>Yaad rakho:</strong> Because port 80 traffic is unencrypted, avoid entering sensitive information on these websites.</p>
+        </div>
+      </div>
+
+      <!-- Q83 -->
+      <div class="q-block" data-top20="false" id="q83">
+        <h3 class="question-title"><span class="q-num">83</span> What port does HTTPS use?</h3>
+        <div class="answer">
+          <p>Secure, encrypted HTTPS traffic is routed through **Port 443** by default.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Active web pages requiring secure, private data transactions (like bank checkouts or sign-in prompts) route encrypted traffic over port 443.</p>
+          <p><strong>Yaad rakho:</strong> Port 443 uses SSL/TLS wrappers to ensure communication remains private and secure.</p>
+        </div>
+      </div>
+
+      <!-- Q84 -->
+      <div class="q-block" data-top20="false" id="q84">
+        <h3 class="question-title"><span class="q-num">84</span> What port does FTP use?</h3>
+        <div class="answer">
+          <p>FTP uses a dual-port architecture: **Port 21** for sending command inputs, and **Port 20** for handling actual file transfers.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The command port (21) listens for user commands (like login and upload instructions), while the data port (20) opens when a file is actively being transferred.</p>
+          <p><strong>Yaad rakho:</strong> Standardize on secure SFTP (which runs over SSH port 22) to avoid exposing credentials in plain text.</p>
+        </div>
+      </div>
+
+      <!-- Q85 -->
+      <div class="q-block" data-top20="false" id="q85">
+        <h3 class="question-title"><span class="q-num">85</span> What port does DNS use?</h3>
+        <div class="answer">
+          <p>DNS queries are routed through **Port 53** by default, typically using the fast UDP protocol.</p>
+          <p><strong>Matlab yeh hai ki:</strong> When resolving a domain name (like google.com), your browser queries your configured DNS server over UDP port 53 for a fast response.</p>
+          <p><strong>Yaad rakho:</strong> If a DNS response exceeds 512 bytes, the query automatically falls back to TCP port 53 to ensure reliable delivery.</p>
+        </div>
+      </div>
+
+      <!-- Q86 -->
+      <div class="q-block" data-top20="false" id="q86">
+        <h3 class="question-title"><span class="q-num">86</span> What port does SSH use?</h3>
+        <div class="answer">
+          <p>Encrypted SSH logins are routed through **Port 22** by default.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Developers and administrators connect to remote servers securely over port 22, encrypting all terminal inputs and outputs.</p>
+          <p><strong>Yaad rakho:</strong> Many administrators change their default SSH port (e.g., to 2222) to protect their servers from automated scanning bots.</p>
+        </div>
+      </div>
+
+      <!-- Q87 -->
+      <div class="q-block" data-top20="false" id="q87">
+        <h3 class="question-title"><span class="q-num">87</span> What port does SMTP use?</h3>
+        <div class="answer">
+          <p>Outgoing emails are sent over **Port 25** by default, while secure SMTP typically uses **Port 587** or **Port 465**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Port 25 is used primarily for server-to-server mail routing, while secure ports are used to authenticate clients sending mail safely.</p>
+          <p><strong>Yaad rakho:</strong> Most ISPs block port 25 on home networks to prevent spam bots from sending mass mailings.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (TCP Handshake)
+         ============================================== -->
+    <div id="sec2-handshake">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — TCP Handshake</h2>
+
+      <!-- Q88 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q88">
+        <h3 class="question-title">
+          <span class="q-num">88</span> What is a three-way handshake in TCP? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>A Three-Way Handshake is the connection initialization process TCP uses to synchronize sequence numbers and establish a reliable connection before transmitting data.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Before sending actual data, both client and server exchange synchronization packets to confirm they are ready to communicate, avoiding data loss.</p>
+          
+          <div class="diagram-wrapper">
+            <svg class="sketch-svg" width="340" height="150" viewBox="0 0 340 150">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Senders Verticals -->
+                <line x1="50" y1="20" x2="50" y2="130" stroke-dasharray="3,3" />
+                <line x1="290" y1="20" x2="290" y2="130" stroke-dasharray="3,3" />
+                <!-- Steps arrows -->
+                <path d="M 50 35 L 290 60" stroke="red" marker-end="arrow" />
+                <path d="M 290 70 L 50 95" stroke="blue" marker-end="arrow" />
+                <path d="M 50 105 L 290 130" stroke="green" marker-end="arrow" />
+              </g>
+              <g font-family="Caveat" font-size="13" fill="currentColor">
+                <text x="35" y="15">Host A</text>
+                <text x="275" y="15">Host B</text>
+                <text x="140" y="35" fill="red">1. SYN ➡️</text>
+                <text x="120" y="72" fill="blue">⬅️ 2. SYN-ACK</text>
+                <text x="140" y="110" fill="green">3. ACK ➡️</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Yaad rakho:</strong> The handshake ensures both devices are active and ready to handle incoming data streams.</p>
+        </div>
+      </div>
+
+      <!-- Q89 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q89">
+        <h3 class="question-title">
+          <span class="q-num">89</span> Explain the steps of the TCP three-way handshake. <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>The handshake sequence consists of three distinct transmission steps:</p>
+          <ul class="bullets">
+            <li><strong>Step 1 (SYN):</strong> The client sends a synchronization packet containing an initial sequence number (e.g., `Seq = X`) to the server to request a connection.</li>
+            <li><strong>Step 2 (SYN-ACK):</strong> The server responds with a packet synchronizing its own sequence number (`Seq = Y`) and acknowledging the client's request (`Ack = X + 1`).</li>
+            <li><strong>Step 3 (ACK):</strong> The client sends a final acknowledgement (`Ack = Y + 1`), completing the setup and establishing a secure connection.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Once these steps complete successfully, the TCP connection enters the established state, ready to transmit data safely.</p>
+        </div>
+      </div>
+
+      <!-- Q90 -->
+      <div class="q-block" data-top20="false" id="q90">
+        <h3 class="question-title"><span class="q-num">90</span> What is the purpose of SYN, SYN-ACK, and ACK?</h3>
+        <div class="answer">
+          <p>These tags (flags) control connection states within the TCP header during setup:</p>
+          <ul class="bullets">
+            <li><strong>SYN (Synchronize):</strong> Requests connection initialization, syncing initial sequence numbers.</li>
+            <li><strong>ACK (Acknowledge):</strong> Confirms receipt of previously transmitted packets.</li>
+            <li><strong>SYN-ACK:</strong> The server's combined response to acknowledge the client's request while syncing its own sequence numbers.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> These flags manage the synchronization process, ensuring both devices remain in sync.</p>
+        </div>
+      </div>
+
+      <!-- Q91 -->
+      <div class="q-block" data-top20="false" id="q91">
+        <h3 class="question-title"><span class="q-num">91</span> How does TCP ensure reliable data delivery?</h3>
+        <div class="answer">
+          <p>TCP uses several mechanisms to guarantee all transmitted data is received correctly:</p>
+          <ul class="bullets">
+            <li><strong>Acknowledgements:</strong> The receiver must confirm receipt of every segment sent.</li>
+            <li><strong>Retransmission Timers:</strong> If an acknowledgement isn't received within a set window, the sender automatically retransmits the missing segment.</li>
+            <li><strong>Sequence Numbers:</strong> Ensures packets are reassembled in the correct order, automatically filtering out duplicate packets.</li>
+            <li><strong>Checksums:</strong> Validates packet integrity, rejecting any segments corrupted in transit.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> This error checking and retransmission loop is what makes TCP highly reliable.</p>
+        </div>
+      </div>
+
+      <!-- Q92 -->
+      <div class="q-block" data-top20="false" id="q92">
+        <h3 class="question-title"><span class="q-num">92</span> What is flow control in TCP?</h3>
+        <div class="answer">
+          <p>Flow control prevents a fast sender from overwhelming a slow receiver with more data than its buffers can handle.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The receiver advertises its available buffer space (the **Sliding Window size**) in each acknowledgement packet. The sender automatically adjusts its transmission rate to stay within this limit.</p>
+          <p><strong>Yaad rakho:</strong> Flow control protects the receiver from running out of buffer space and dropping packets.</p>
+        </div>
+      </div>
+
+      <!-- Q93 -->
+      <div class="q-block" data-top20="false" id="q93">
+        <h3 class="question-title"><span class="q-num">93</span> What is congestion control in TCP?</h3>
+        <div class="answer">
+          <p>Congestion control prevents a sender from overwhelming the broader transit network with too much traffic.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The sender starts by transmitting data slowly (the **Slow Start phase**) and gradually increases its rate until packet loss is detected, then backs off immediately to let the network clear.</p>
+          <p><strong>Yaad rakho:</strong> While flow control protects the receiver, congestion control protects the broader transit network.</p>
+        </div>
+      </div>
+
+      <!-- Q94 -->
+      <div class="q-block" data-top20="false" id="q94">
+        <h3 class="question-title"><span class="q-num">94</span> What is a TCP window size?</h3>
+        <div class="answer">
+          <p>The Window Size is a 16-bit field in the TCP header that indicates how much data a device can accept before requiring an acknowledgement.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It dynamically scales the size of the sliding window to optimize data throughput based on receiver performance and network conditions.</p>
+          <p><strong>Yaad rakho:</strong> Larger window sizes improve throughput on fast networks by reducing the time spent waiting for acknowledgements.</p>
+        </div>
+      </div>
+
+      <!-- Q95 -->
+      <div class="q-block" data-top20="false" id="q95">
+        <h3 class="question-title"><span class="q-num">95</span> How is a TCP connection terminated?</h3>
+        <div class="answer">
+          <p>Unlike connection setup, TCP connection termination is a 4-step process designed to close both directions of communication safely.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Each device must close its own direction of communication independently, verifying all outstanding data has been received before completing the close.</p>
+          <p><strong>Yaad rakho:</strong> This 4-step handshake ensures connections close cleanly without losing data.</p>
+        </div>
+      </div>
+
+      <!-- Q96 -->
+      <div class="q-block" data-top20="false" id="q96">
+        <h3 class="question-title"><span class="q-num">96</span> What is a four-way handshake in TCP?</h3>
+        <div class="answer">
+          <p>The Four-Way Handshake is the 4-step process TCP uses to close an active connection safely.</p>
+          <p><strong>The 4 Steps:</strong></p>
+          <ul class="bullets">
+            <li><strong>Step 1 (FIN):</strong> Host A sends a `FIN` packet to request closing its direction of communication.</li>
+            <li><strong>Step 2 (ACK):</strong> Host B responds with an `ACK`, pausing Host A's outgoing stream while remaining open to finish sending its own data.</li>
+            <li><strong>Step 3 (FIN):</strong> Once finished sending data, Host B sends its own `FIN` packet to Host A.</li>
+            <li><strong>Step 4 (ACK):</strong> Host A sends a final `ACK` and waits briefly before both devices close the session completely.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> This 4-step process ensures all transit data is received safely before the connection closes.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 3: Comparisons and Trade-offs
+         ============================================== -->
+    <div id="sec3">
+      <h2 class="section-title">📙 SECTION 3: Comparisons and Trade-offs</h2>
+
+      <!-- Q97 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q97">
+        <h3 class="question-title">
+          <span class="q-num">97</span> What is the difference between a hub, switch, and router? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>These devices operate at different layers of the OSI model, managing network traffic with varying levels of intelligence.</p>
+          
+          <div class="diagram-wrapper">
+            <svg class="sketch-svg" width="340" height="120" viewBox="0 0 340 120">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Hub block -->
+                <rect x="20" y="30" width="80" height="40" rx="3" />
+                <path d="M 30 50 L 90 50 M 60 40 L 60 60" />
+                <!-- Switch block -->
+                <rect x="130" y="30" width="80" height="40" rx="3" />
+                <path d="M 140 40 L 200 60 M 140 60 L 200 40" />
+                <!-- Router block -->
+                <circle cx="280" cy="50" r="22" />
+                <path d="M 265 50 L 295 50 M 280 35 L 280 65" />
+              </g>
+              <g font-family="Caveat" font-size="13" fill="currentColor">
+                <text x="25" y="85">Hub (L1) broadcast</text>
+                <text x="135" y="85">Switch (L2) MAC</text>
+                <text x="255" y="85">Router (L3) IP</text>
+              </g>
+            </svg>
+          </div>
+
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Hub Device (Dumb)</th>
+                <th>Switch Device (Smart)</th>
+                <th>Router Device (Intelligent)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>OSI Layer</td>
+                <td>Physical Layer (Layer 1)</td>
+                <td>Data Link Layer (Layer 2)</td>
+                <td>Network Layer (Layer 3)</td>
+              </tr>
+              <tr>
+                <td>Data Delivery</td>
+                <td>Broadcasts to all ports, causing traffic collisions.</td>
+                <td>Unicasts directly to destination MAC addresses.</td>
+              </tr>
+              <tr>
+                <td>Addressing</td>
+                <td>No addressing lookup</td>
+                <td>Uses MAC Address Tables</td>
+                <td>Uses IP Routing Tables</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Hubs broadcast traffic, switches route traffic within local networks, and routers connect networks globally.</p>
+        </div>
+      </div>
+
+      <!-- Q98 -->
+      <div class="q-block" data-top20="false" id="q98">
+        <h3 class="question-title"><span class="q-num">98</span> What is the difference between a switch and a bridge?</h3>
+        <div class="answer">
+          <p>While both connect local networks on Layer 2, they vary in performance and ports density:</p>
+          <ul class="bullets">
+            <li><strong>Bridge:</strong> A legacy device with limited port density (usually 2 to 4 ports) that uses software-based filtering to split networks into separate collision domains.</li>
+            <li><strong>Switch:</strong> A high-performance, multi-port device (24 to 48 ports) that uses hardware-based ASICs to map and route frame pathways instantly.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Modern switches have replaced legacy bridges entirely, offering superior performance and port density.</p>
+        </div>
+      </div>
+
+      <!-- Q99 -->
+      <div class="q-block" data-top20="false" id="q99">
+        <h3 class="question-title"><span class="q-num">99</span> What is the difference between TCP and UDP? When would you use each?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 63. Choose TCP when data reliability is critical (such as web browsing or transferring files), and choose UDP when real-time speed is essential (such as voice calls, DNS queries, or online multiplayer gaming).</p>
+        </div>
+      </div>
+
+      <!-- Q100 -->
+      <div class="q-block" data-top20="false" id="q100">
+        <h3 class="question-title"><span class="q-num">100</span> What is the difference between circuit switching and packet switching?</h3>
+        <div class="answer">
+          <p>These are different methods used to route data across physical networks:</p>
+          <ul class="bullets">
+            <li><strong>Circuit Switching:</strong> Establishes a dedicated physical connection between devices before transmitting data (e.g., traditional landline phone calls). Highly reliable but inefficient if the line remains idle.</li>
+            <li><strong>Packet Switching:</strong> Splits data into independent packets, routing them dynamically across available paths (e.g., modern internet traffic). Much more efficient but packets may arrive out of order.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> The modern Internet runs entirely on packet switching because of its efficiency and resilience.</p>
+        </div>
+      </div>
+
+      <!-- Q101 -->
+      <div class="q-block" data-top20="false" id="q101">
+        <h3 class="question-title"><span class="q-num">101</span> What is the difference between unicast, broadcast, and multicast?</h3>
+        <div class="answer">
+          <p>These terms describe different routing styles used to send data to destinations on a network:</p>
+          <ul class="bullets">
+            <li><strong>Unicast:</strong> Sends data from a single sender directly to a single destination node (one-to-one).</li>
+            <li><strong>Broadcast:</strong> Sends data from a single sender to every active node on the local subnet (one-to-all).</li>
+            <li><strong>Multicast:</strong> Sends data from a single sender to a specific group of interested nodes (one-to-many).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Broadcasts are restricted to local networks, while multicast can be routed across different network segments.</p>
+        </div>
+      </div>
+
+      <!-- Q102 -->
+      <div class="q-block" data-top20="false" id="q102">
+        <h3 class="question-title"><span class="q-num">102</span> What is the difference between connection-oriented and connectionless protocols?</h3>
+        <div class="answer">
+          <p>This comparison focuses on whether connection setup is required before transmitting data:</p>
+          <ul class="bullets">
+            <li><strong>Connection-Oriented (e.g., TCP):</strong> Requires a handshake to establish a connection before data can be sent, ensuring all packets arrive safely.</li>
+            <li><strong>Connectionless (e.g., UDP, IP):</strong> Transmits packets immediately without a handshake, offering faster speeds but no delivery guarantees.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Choose connection-oriented protocols when data accuracy is critical, and connectionless protocols when real-time speed is essential.</p>
+        </div>
+      </div>
+
+      <!-- Q103 -->
+      <div class="q-block" data-top20="false" id="q103">
+        <h3 class="question-title"><span class="q-num">103</span> What is the difference between HTTP and HTTPS?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 65. Plain HTTP is unencrypted and vulnerable to sniffing attacks, while secure HTTPS uses SSL/TLS encryption to keep your communications and transactions private.</p>
+        </div>
+      </div>
+
+      <!-- Q104 -->
+      <div class="q-block" data-top20="false" id="q104">
+        <h3 class="question-title"><span class="q-num">104</span> What is the difference between FTP and SFTP?</h3>
+        <div class="answer">
+          <p>Both are file transfer protocols but provide different levels of security:</p>
+          <ul class="bullets">
+            <li><strong>FTP:</strong> A legacy protocol that transmits data and credentials in plain text, leaving connections vulnerable to interception.</li>
+            <li><strong>SFTP (SSH File Transfer Protocol):</strong> A secure protocol that encrypts all file transfers and commands, running over SSH port 22.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Always use SFTP in production to protect your credentials and data.</p>
+        </div>
+      </div>
+
+      <!-- Q105 -->
+      <div class="q-block" data-top20="false" id="q105">
+        <h3 class="question-title"><span class="q-num">105</span> What is the difference between a firewall and a proxy server?</h3>
+        <div class="answer">
+          <p>Both secure networks but focus on different areas of protection:</p>
+          <ul class="bullets">
+            <li><strong>Firewall:</strong> An inline security system that filters incoming and outgoing traffic based on port, IP, and protocol rules to block unauthorized access.</li>
+            <li><strong>Proxy Server:</strong> An intermediary server that handles web requests on behalf of clients, masking their IP addresses to improve privacy and caching content to speed up future requests.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Firewalls block unauthorized access, while proxy servers hide identities and cache web content.</p>
+        </div>
+      </div>
+
+      <!-- Q106 -->
+      <div class="q-block" data-top20="false" id="q106">
+        <h3 class="question-title"><span class="q-num">106</span> What is the difference between a domain and a workgroup?</h3>
+        <div class="answer">
+          <p>These are different methods used to organize and manage computers on a network:</p>
+          <ul class="bullets">
+            <li><strong>Workgroup:</strong> A decentralized network model where each computer manages its own local user database and security configurations independently (typical for home networks).</li>
+            <li><strong>Domain:</strong> A centralized network model where a central server (the Active Directory Domain Controller) manages user permissions, credentials, and configurations globally across all connected devices (typical for enterprise networks).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Domains simplify administration and security management for large organization networks.</p>
+        </div>
+      </div>
+
+      <!-- Q107 -->
+      <div class="q-block" data-top20="false" id="q107">
+        <h3 class="question-title"><span class="q-num">107</span> What is the difference between a gateway and a router?</h3>
+        <div class="answer">
+          <p>Both connect network segments but operate on different logical scopes:</p>
+          <ul class="bullets">
+            <li><strong>Router:</strong> A Layer 3 routing device that forwards packets between networks that share compatible protocols.</li>
+            <li><strong>Gateway:</strong> An interface bridge that connects networks that use completely incompatible protocols (e.g., translating cellular networks traffic to Ethernet standards), mapping data across all layers of the OSI model.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> While all gateways act as routers, not all routers can perform deep protocol translation.</p>
+        </div>
+      </div>
+
+      <!-- Q108 -->
+      <div class="q-block" data-top20="false" id="q108">
+        <h3 class="question-title"><span class="q-num">108</span> What is the difference between star and mesh topology?</h3>
+        <div class="answer">
+          <p>These are different physical arrangements used to organize nodes on a network:</p>
+          <ul class="bullets">
+            <li><strong>Star Topology:</strong> Connects all nodes to a central switch. If the switch fails, the entire network goes down, but individual cable failures won't affect other nodes. Highly cost-effective.</li>
+            <li><strong>Mesh Topology:</strong> Connects every node directly to every other node, providing high reliability and redundancy. Extremely expensive and complex to implement.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Star topology is best for cost-efficient local networks, while mesh is reserved for critical, high-reliability routing pathways.</p>
+        </div>
+      </div>
+
+      <!-- Q109 -->
+      <div class="q-block" data-top20="false" id="q109">
+        <h3 class="question-title"><span class="q-num">109</span> What is the difference between half-duplex and full-duplex?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 18. Half-duplex connections allow bidirectional communication but only one direction at a time, while full-duplex supports simultaneous bidirectional communication.</p>
+        </div>
+      </div>
+
+      <!-- Q110 -->
+      <div class="q-block" data-top20="false" id="q110">
+        <h3 class="question-title"><span class="q-num">110</span> What is the difference between baseband and broadband transmission?</h3>
+        <div class="answer">
+          <p>These are different methods used to transmit signals across physical lines:</p>
+          <ul class="bullets">
+            <li><strong>Baseband:</strong> Transmits a single, unmodulated digital signal using the line's entire bandwidth capacity (e.g., standard Ethernet networks). Highly efficient for short distances.</li>
+            <li><strong>Broadband:</strong> Splits a single line's bandwidth into multiple frequency channels, transmitting multiple analog signals simultaneously over long distances (e.g., cable internet, ADSL lines).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Baseband is optimized for fast, short-distance local LANs, while broadband is designed for long-distance wide-area networks.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 4: Practical and Scenario-Based
+         ============================================== -->
+    <div id="sec4">
+      <h2 class="section-title">📕 SECTION 4: Practical and Scenario-Based</h2>
+
+      <!-- Q111 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q111">
+        <h3 class="question-title">
+          <span class="q-num">111</span> A website is not loading. How would you troubleshoot the issue? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Troubleshooting connection issues requires using a logical, step-by-step diagnostic checklist:</p>
+          <ul class="bullets">
+            <li><strong>Step 1: Check Physical Connection:</strong> Verify the local Wi-Fi connection or ensure the Ethernet cable is plugged in correctly.</li>
+            <li><strong>Step 2: Ping your Router:</strong> Ping the default gateway (e.g., `ping 192.168.1.1`) to verify local connection health.</li>
+            <li><strong>Step 3: Test Public Routing:</strong> Ping a public IP address (e.g., `ping 8.8.8.8`) to confirm WAN connectivity.</li>
+            <li><strong>Step 4: Check DNS Resolution:</strong> Resolve a domain name (e.g., `nslookup google.com`) to confirm your DNS settings are working.</li>
+            <li><strong>Step 5: Trace Routing Paths:</strong> Use the traceroute tool to find where packets are being dropped or delayed in transit.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Following this step-by-step approach helps isolate connection failures quickly.</p>
+        </div>
+      </div>
+
+      <!-- Q112 -->
+      <div class="q-block" data-top20="false" id="q112">
+        <h3 class="question-title"><span class="q-num">112</span> You can ping an IP address but not the domain name. What could be the problem?</h3>
+        <div class="answer">
+          <p>This is a classic diagnostic scenario indicating a **DNS Configuration Failure**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If pinging a public IP (like `8.8.8.8`) succeeds, your physical connection and internet routing are working correctly. Pinging the domain (like `google.com`) fails because your system cannot translate the domain name into an IP address.</p>
+          <p><strong>The Solution:</strong> Update your network interface settings to use a reliable public DNS resolver (like Google's `8.8.8.8` or Cloudflare's `1.1.1.1`).</p>
+          <p><strong>Yaad rakho:</strong> IP accessibility confirms physical connectivity, while domain name failures pinpoint DNS issues.</p>
+        </div>
+      </div>
+
+      <!-- Q113 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q113">
+        <h3 class="question-title">
+          <span class="q-num">113</span> What happens when you type a URL in the browser and press Enter? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>This is one of the most popular interview questions, testing end-to-end understanding of how web traffic is routed and processed:</p>
+          <ul class="bullets">
+            <li><strong>Step 1: Parse the Domain:</strong> The browser parses the domain name from the URL (e.g., `google.com`) and queries its cache or DNS servers to resolve the matching IP address.</li>
+            <li><strong>Step 2: Establish TCP Connection:</strong> The browser opens a TCP connection to the resolved server IP over port 80 (or port 443 for HTTPS) using the three-way handshake.</li>
+            <li><strong>Step 3: Send HTTP Request:</strong> Once connected, the browser sends an HTTP/HTTPS request (such as a `GET /` request) to fetch the website's index page.</li>
+            <li><strong>Step 4: Server Response:</strong> The target server processes the request and sends back the HTML source code along with asset files (CSS, JS, images).</li>
+            <li><strong>Step 5: Render Webpage:</strong> The browser parses the HTML code, loads assets, renders the webpage visually, and closes the TCP connection cleanly.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Memorizing this sequence demonstrates a strong end-to-end understanding of web protocols.</p>
+        </div>
+      </div>
+
+      <!-- Q114 -->
+      <div class="q-block" data-top20="false" id="q114">
+        <h3 class="question-title"><span class="q-num">114</span> How would you check if a remote server is reachable?</h3>
+        <div class="answer">
+          <p>The fastest way to test if a remote server is reachable is using the terminal `ping` utility command.</p>
+          <div class="code">ping corporate-server.com</div>
+          <p><strong>Alternative:</strong> If the remote server blocks ICMP echo requests (ping), test if specific application ports are open and listening using tools like `telnet` or `nc` (Netcat).</p>
+          <div class="code">nc -zv web-server.com 443</div>
+          <p><strong>Yaad rakho:</strong> Combining ping with port scans provides a comprehensive view of remote server reachability.</p>
+        </div>
+      </div>
+
+      <!-- Q115 -->
+      <div class="q-block" data-top20="false" id="q115">
+        <h3 class="question-title"><span class="q-num">115</span> What would you do if DHCP is not assigning IP addresses?</h3>
+        <div class="answer">
+          <p>If your device is not receiving an IP address automatically, follow these troubleshooting steps:</p>
+          <ul class="bullets">
+            <li>Assign your computer a static IP address temporarily to see if you can connect to the router manually.</li>
+            <li>Check if the DHCP server (usually your home router) is enabled and has available addresses in its DHCP IP Pool.</li>
+            <li>Verify if MAC address filtering is turned on, which blocks unauthorized devices from requesting IP leases.</li>
+            <li>Restart the DHCP service on the router to clear stuck leases and force client reallocations.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Stuck leases and full IP pools are the most common causes of DHCP assignment failures.</p>
+        </div>
+      </div>
+
+      <!-- Q116 -->
+      <div class="q-block" data-top20="false" id="q116">
+        <h3 class="question-title"><span class="q-num">116</span> How do you find your computer's IP address?</h3>
+        <div class="answer">
+          <p>The terminal command used to find your local IP address depends on your operating system:</p>
+          <ul class="bullets">
+            <li><strong>Windows:</strong> Open Command Prompt and type `ipconfig`. Look for the "IPv4 Address" field under your active adapter.</li>
+            <li><strong>macOS / Linux:</strong> Open Terminal and type `ifconfig` or `ip addr`. Look for the IP address next to your active network interface (like `eth0` or `wlan0`).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> These commands display your local private IP address. To find your public IP address, search "What is my IP" in your browser.</p>
+        </div>
+      </div>
+
+      <!-- Q117 -->
+      <div class="q-block" data-top20="false" id="q117">
+        <h3 class="question-title"><span class="q-num">117</span> How do you find the MAC address of your system?</h3>
+        <div class="answer">
+          <p>The terminal command used to find your physical MAC address depends on your operating system:</p>
+          <ul class="bullets">
+            <li><strong>Windows:</strong> Open Command Prompt and type `getmac` or run `ipconfig /all` and look for the "Physical Address" field next to your active adapter.</li>
+            <li><strong>macOS / Linux:</strong> Open Terminal and type `ifconfig` and look for the "ether" or "HWaddr" address next to your active adapter.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> The MAC address is a permanent 12-digit hexadecimal address unique to your network card.</p>
+        </div>
+      </div>
+
+      <!-- Q118 -->
+      <div class="q-block" data-top20="false" id="q118">
+        <h3 class="question-title"><span class="q-num">118</span> What command would you use to see the routing table?</h3>
+        <div class="answer">
+          <p>The command used to view your system's active logical routing table depends on your operating system:</p>
+          <ul class="bullets">
+            <li><strong>Windows:</strong> Open Command Prompt and type `route print`.</li>
+            <li><strong>macOS / Linux:</strong> Open Terminal and type `netstat -rn` or `ip route`.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> The routing table displays active gateway configurations and routing paths used to forward packet traffic.</p>
+        </div>
+      </div>
+
+      <!-- Q119 -->
+      <div class="q-block" data-top20="false" id="q119">
+        <h3 class="question-title"><span class="q-num">119</span> How would you check which ports are open on a system?</h3>
+        <div class="answer">
+          <p>You can check for active listening ports locally or test remote server ports using different tools:</p>
+          <ul class="bullets">
+            <li><strong>Locally:</strong> Open terminal and type `netstat -ano` (on Windows) or `ss -tulpn` (on Linux) to display all open ports and listening programs.</li>
+            <li><strong>Remotely:</strong> Scan target server ports using network scanning tools like `nmap` or test specific ports using `nc` (Netcat).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Close unused listening ports on your systems to protect them from unauthorized scanning and intrusion.</p>
+        </div>
+      </div>
+
+      <!-- Q120 -->
+      <div class="q-block" data-top20="false" id="q120">
+        <h3 class="question-title"><span class="q-num">120</span> What is the use of the netstat command?</h3>
+        <div class="answer">
+          <p>The `netstat` (Network Statistics) tool is used to monitor active network connections, routing tables, and interface statistics on a computer.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It helps identify which programs are listening on specific ports, track active network connections, and troubleshoot network performance issues.</p>
+          <div class="code">netstat -ano -- displays all active connections with process IDs</div>
+          <p><strong>Yaad rakho:</strong> `netstat` is an essential tool for diagnosing network activity and security concerns.</p>
+        </div>
+      </div>
+
+      <!-- Q121 -->
+      <div class="q-block" data-top20="false" id="q121">
+        <h3 class="question-title"><span class="q-num">121</span> What is the use of the nslookup command?</h3>
+        <div class="answer">
+          <p>The `nslookup` (Name Server Lookup) command is used to query DNS servers to resolve domains or troubleshoot DNS configuration issues.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It verifies if your DNS server is translating domain names into correct IP addresses, allowing you to test specific record types (like MX or TXT records).</p>
+          <div class="code">nslookup google.com -- returns matching IP addresses resolved via DNS</div>
+          <p><strong>Yaad rakho:</strong> Use `nslookup` to diagnose and fix domain resolution and DNS configuration issues.</p>
+        </div>
+      </div>
+
+      <!-- Q122 -->
+      <div class="q-block" data-top20="false" id="q122">
+        <h3 class="question-title"><span class="q-num">122</span> What is the use of the ipconfig/ifconfig command?</h3>
+        <div class="answer">
+          <p>These commands are used to display your computer's current network interface configurations and refresh DHCP address leases.</p>
+          <div class="code">ipconfig /renew -- releases and requests a fresh IP lease on Windows</div>
+          <p><strong>Yaad rakho:</strong> Use `ipconfig` (on Windows) or `ifconfig` (on Linux/macOS) to find your local IP address, subnet mask, and default gateway configurations.</p>
+        </div>
+      </div>
+
+      <!-- Q123 -->
+      <div class="q-block" data-top20="false" id="q123">
+        <h3 class="question-title"><span class="q-num">123</span> Two computers on the same network cannot communicate. How would you troubleshoot?</h3>
+        <div class="answer">
+          <p>If two local devices on the same network are unable to communicate, follow these troubleshooting steps:</p>
+          <ul class="bullets">
+            <li>Verify both devices are connected to the same subnet mask and share compatible IP ranges.</li>
+            <li>Ping between the devices; if the ping fails, check if local firewalls (like Windows Defender) are blocking incoming traffic.</li>
+            <li>Run `arp -a` on both devices to verify they can resolve each other's physical MAC addresses.</li>
+            <li>Check if your router has AP Isolation enabled, which blocks direct communication between connected Wi-Fi devices.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Local firewalls and AP isolation settings are the most common causes of communication failures between local devices.</p>
+        </div>
+      </div>
+
+      <!-- Q124 -->
+      <div class="q-block" data-top20="false" id="q124">
+        <h3 class="question-title"><span class="q-num">124</span> How does a VPN work at a basic level?</h3>
+        <div class="answer">
+          <p>A VPN (Virtual Private Network) secures your network traffic by creating a secure, encrypted tunnel to a remote server.</p>
+          <p><strong>Matlab yeh hai ki:</strong> All data leaving your device is encrypted before it is transmitted. It travels securely to the VPN server, which decrypts your traffic and forwards it to its final destination, masking your original IP address.</p>
+          <p><strong>Yaad rakho:</strong> VPNs encrypt your data to protect your privacy and allow you to bypass geographical content restrictions.</p>
+        </div>
+      </div>
+
+      <!-- Q125 -->
+      <div class="q-block" data-top20="false" id="q125">
+        <h3 class="question-title"><span class="q-num">125</span> What would happen if two devices have the same IP address on a network?</h3>
+        <div class="answer">
+          <p>This causes an **IP Address Conflict**, which can disrupt network traffic for both devices.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The router will struggle to forward packets, routing traffic to whichever device responds first, causing dropped packets and connection dropouts for both devices.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Manually assigning static IP addresses without checking if they are already in use can cause IP conflict issues on active networks.
+          </div>
+          <p><strong>Yaad rakho:</strong> Use DHCP servers to lease and manage IP addresses automatically, preventing conflict issues.</p>
+        </div>
+      </div>
+
+      <!-- Q126 -->
+      <div class="q-block" data-top20="false" id="q126">
+        <h3 class="question-title"><span class="q-num">126</span> Why might you get a "Request Timed Out" error when pinging?</h3>
+        <div class="answer">
+          <p>This error indicates your diagnostic packets are not receiving a response from the destination device.</p>
+          <p><strong>Common Causes:</strong></p>
+          <ul class="bullets">
+            <li>The destination IP address is invalid or the target device is powered off.</li>
+            <li>A local or network firewall is configured to block incoming ICMP echo requests.</li>
+            <li>A routing failure along the path is preventing packets from reaching the destination or returning.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> This error confirms your packets were sent but no response was received within the timeout window.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 5: Design and Architecture Basics
+         ============================================== -->
+    <div id="sec5">
+      <h2 class="section-title">📒 SECTION 5: Design and Architecture Basics</h2>
+
+      <!-- Q127 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q127">
+        <h3 class="question-title">
+          <span class="q-num">127</span> What is a firewall and what does it do? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>A Firewall is an inline security system that <span class="hl">filters incoming and outgoing network traffic</span> based on pre-defined security rules to block unauthorized access.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It acts as a security guard at your network perimeter, scanning ports, protocols, and IP addresses to block unauthorized traffic and keep your internal network secure.</p>
+          <p><strong>Yaad rakho:</strong> Firewalls protect your private networks from external threats and unauthorized access.</p>
+        </div>
+      </div>
+
+      <!-- Q128 -->
+      <div class="q-block" data-top20="false" id="q128">
+        <h3 class="question-title"><span class="q-num">128</span> What is a proxy server?</h3>
+        <div class="answer">
+          <p>A Proxy Server is an intermediary server that routes web requests between clients and target servers.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Instead of connecting to a website directly, your request goes through the proxy server, which forwards it to the website, masking your original IP address to protect your privacy.</p>
+          <p><strong>Yaad rakho:</strong> Proxies mask client identities, filter outgoing content, and cache web files to speed up future requests.</p>
+        </div>
+      </div>
+
+      <!-- Q129 -->
+      <div class="q-block" data-top20="false" id="q129">
+        <h3 class="question-title"><span class="q-num">129</span> What is the difference between a forward proxy and a reverse proxy?</h3>
+        <div class="answer">
+          <p>Both act as intermediaries but serve opposite roles on a network:</p>
+          <ul class="bullets">
+            <li><strong>Forward Proxy:</strong> Sits in front of clients to manage and secure outbound requests, masking client IPs from target servers (typical for corporate firewalls).</li>
+            <li><strong>Reverse Proxy:</strong> Sits in front of servers to manage inbound requests, distributing traffic across available servers (load balancing) and caching content to speed up response times.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Forward proxies protect clients, while reverse proxies protect and optimize servers.</p>
+        </div>
+      </div>
+
+      <!-- Q130 -->
+      <div class="q-block" data-top20="false" id="q130">
+        <h3 class="question-title"><span class="q-num">130</span> What is a load balancer?</h3>
+        <div class="answer">
+          <p>A Load Balancer is a reverse proxy that distributes incoming web traffic across a pool of backend servers.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It prevents any single server from becoming overwhelmed with too many requests, optimizing response times and ensuring high availability for your web application.</p>
+          <p><strong>Yaad rakho:</strong> Load balancers improve system performance and prevent server crashes by distributing traffic evenly.</p>
+        </div>
+      </div>
+
+      <!-- Q131 -->
+      <div class="q-block" data-top20="false" id="q131">
+        <h3 class="question-title"><span class="q-num">131</span> What is the purpose of a DNS server in network architecture?</h3>
+        <div class="answer">
+          <p>This was detailed in Question 68. DNS servers act as a centralized directory, translating human-readable domains (like google.com) into correct IP addresses (like `142.250.190.46`) to ensure web requests are routed correctly.</p>
+        </div>
+      </div>
+
+      <!-- Q132 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q132">
+        <h3 class="question-title">
+          <span class="q-num">132</span> What is a VPN and why is it used? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>This was detailed in Question 124. VPNs create secure, encrypted tunnels to remote servers to encrypt all transit data, protect user privacy, and bypass geographical content restrictions safely.</p>
+        </div>
+      </div>
+
+      <!-- Q133 -->
+      <div class="q-block" data-top20="false" id="q133">
+        <h3 class="question-title"><span class="q-num">133</span> What is a VLAN?</h3>
+        <div class="answer">
+          <p>A VLAN (Virtual Local Area Network) is a technology used to create separate, virtual networks on a single physical switch.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It allows network administrators to segment devices (e.g., separating HR and engineering teams) onto separate logical networks without needing separate switches.</p>
+          <p><strong>Yaad rakho:</strong> VLANs simplify network management and improve security by isolating departments logically.</p>
+        </div>
+      </div>
+
+      <!-- Q134 -->
+      <div class="q-block" data-top20="false" id="q134">
+        <h3 class="question-title"><span class="q-num">134</span> Why are VLANs used in networks?</h3>
+        <div class="answer">
+          <p>VLANs are used to improve network security, manage broadcast domains, and simplify administration:</p>
+          <ul class="bullets">
+            <li><strong>Improved Security:</strong> Isolates sensitive departments (like finance) on separate, secure network segments.</li>
+            <li><strong>Manage Broadcast Domains:</strong> Limits broadcast traffic to specific subnets, improving network performance.</li>
+            <li><strong>Simplified Administration:</strong> Allows devices to be moved to different subnets using simple software updates, avoiding physical rewiring.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> VLANs simplify network management while improving security and performance.</p>
+        </div>
+      </div>
+
+      <!-- Q135 -->
+      <div class="q-block" data-top20="false" id="q135">
+        <h3 class="question-title"><span class="q-num">135</span> What is the purpose of a DMZ in network security?</h3>
+        <div class="answer">
+          <p>A DMZ (Demilitarized Zone) is a physical or logical subnet that isolates public-facing servers (like web or email servers) from the private internal network.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It acts as a secure buffer zone; if an external attacker compromises a public web server inside the DMZ, they are still blocked from accessing the company's private internal databases behind the firewall.</p>
+          <p><strong>Yaad rakho:</strong> DMZs isolate public-facing servers to protect sensitive internal company networks from intrusion.</p>
+        </div>
+      </div>
+
+      <!-- Q136 -->
+      <div class="q-block" data-top20="false" id="q136">
+        <h3 class="question-title"><span class="q-num">136</span> What is network segmentation?</h3>
+        <div class="answer">
+          <p>Network Segmentation is a security practice that splits a massive network into smaller, isolated subnets to control access and contain threats.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If a system becomes infected with malware on an unsegmented network, the threat can spread to all connected devices. Segmenting networks prevents malware from spreading past its subnet boundaries.</p>
+          <p><strong>Yaad rakho:</strong> Segmenting networks limits attack vectors, making it easier to secure large organizations.</p>
+        </div>
+      </div>
+
+      <!-- Q137 -->
+      <div class="q-block" data-top20="false" id="q137">
+        <h3 class="question-title"><span class="q-num">137</span> What is a content delivery network (CDN)?</h3>
+        <div class="answer">
+          <p>A CDN (Content Delivery Network) is a geographically distributed group of edge servers that cache static assets close to users.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If a website is hosted in New York, a user in India would experience high latency loading files. CDNs cache those files on local edge servers (like in Mumbai), loading the page instantly.</p>
+          <p><strong>Yaad rakho:</strong> CDNs improve website performance and response times by caching static files close to users.</p>
+        </div>
+      </div>
+
+      <!-- Q138 -->
+      <div class="q-block" data-top20="false" id="q138">
+        <h3 class="question-title"><span class="q-num">138</span> How does a CDN improve website performance?</h3>
+        <div class="answer">
+          <p>CDNs improve performance, lower bandwidth costs, and prevent server crashes:</p>
+          <ul class="bullets">
+            <li><strong>Faster Load Times:</strong> Delivers cached files from local edge servers, reducing latency.</li>
+            <li><strong>Lower Bandwidth Costs:</strong> Caches static requests on edge servers, reducing traffic to your origin server.</li>
+            <li><strong>Prevent Server Crashes:</strong> Handles traffic spikes on edge servers, protecting your origin server from overloading.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> CDNs cache files locally to optimize website performance and reduce hosting costs.</p>
+        </div>
+      </div>
+
+      <!-- Q139 -->
+      <div class="q-block" data-top20="false" id="q139">
+        <h3 class="question-title"><span class="q-num">139</span> What is the purpose of a gateway in a network?</h3>
+        <div class="answer">
+          <p>This was detailed in Question 107. Gateways connect incompatible network segments that use different protocols, mapping data across all layers of the OSI model to ensure smooth communication.</p>
+        </div>
+      </div>
+
+      <!-- Q140 -->
+      <div class="q-block" data-top20="false" id="q140">
+        <h3 class="question-title"><span class="q-num">140</span> What basic security measures would you implement in a network?</h3>
+        <div class="answer">
+          <p>When securing a network, implement several standard best practices:</p>
+          <ul class="bullets">
+            <li>Set up robust firewalls to filter ports and block unauthorized inbound connections.</li>
+            <li>Use secure, encrypted HTTPS protocols for all internal and external communication.</li>
+            <li>Configure isolated VLANs and subnets to prevent unauthorized access across different departments.</li>
+            <li>Implement MAC address filtering and DHCP security rules to block rogue devices from joining the network.</li>
+            <li>Keep all networking devices and server software updated with the latest security patches.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> A defense-in-depth approach is key to protecting networks from modern security threats.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 6: Rapid Fire (Short One-Liners)
+         ============================================== -->
+    <div id="sec6">
+      <h2 class="section-title">⚡ SECTION 6: Rapid Fire (Short One-Liners)</h2>
+
+      <!-- Q141 -->
+      <div class="q-block" data-top20="false" id="q141">
+        <h3 class="question-title"><span class="q-num">141</span> Full form of TCP?</h3>
+        <div class="answer">
+          <p>**Transmission Control Protocol**.</p>
+        </div>
+      </div>
+
+      <!-- Q142 -->
+      <div class="q-block" data-top20="false" id="q142">
+        <h3 class="question-title"><span class="q-num">142</span> Full form of UDP?</h3>
+        <div class="answer">
+          <p>**User Datagram Protocol**.</p>
+        </div>
+      </div>
+
+      <!-- Q143 -->
+      <div class="q-block" data-top20="false" id="q143">
+        <h3 class="question-title"><span class="q-num">143</span> Full form of HTTP?</h3>
+        <div class="answer">
+          <p>**Hypertext Transfer Protocol**.</p>
+        </div>
+      </div>
+
+      <!-- Q144 -->
+      <div class="q-block" data-top20="false" id="q144">
+        <h3 class="question-title"><span class="q-num">144</span> Full form of DNS?</h3>
+        <div class="answer">
+          <p>**Domain Name System**.</p>
+        </div>
+      </div>
+
+      <!-- Q145 -->
+      <div class="q-block" data-top20="false" id="q145">
+        <h3 class="question-title"><span class="q-num">145</span> Full form of DHCP?</h3>
+        <div class="answer">
+          <p>**Dynamic Host Configuration Protocol**.</p>
+        </div>
+      </div>
+
+      <!-- Q146 -->
+      <div class="q-block" data-top20="false" id="q146">
+        <h3 class="question-title"><span class="q-num">146</span> Full form of ARP?</h3>
+        <div class="answer">
+          <p>**Address Resolution Protocol**.</p>
+        </div>
+      </div>
+
+      <!-- Q147 -->
+      <div class="q-block" data-top20="false" id="q147">
+        <h3 class="question-title"><span class="q-num">147</span> Full form of NAT?</h3>
+        <div class="answer">
+          <p>**Network Address Translation**.</p>
+        </div>
+      </div>
+
+      <!-- Q148 -->
+      <div class="q-block" data-top20="false" id="q148">
+        <h3 class="question-title"><span class="q-num">148</span> Full form of FTP?</h3>
+        <div class="answer">
+          <p>**File Transfer Protocol**.</p>
+        </div>
+      </div>
+
+      <!-- Q149 -->
+      <div class="q-block" data-top20="false" id="q149">
+        <h3 class="question-title"><span class="q-num">149</span> Full form of SMTP?</h3>
+        <div class="answer">
+          <p>**Simple Mail Transfer Protocol**.</p>
+        </div>
+      </div>
+
+      <!-- Q150 -->
+      <div class="q-block" data-top20="false" id="q150">
+        <h3 class="question-title"><span class="q-num">150</span> Full form of ICMP?</h3>
+        <div class="answer">
+          <p>**Internet Control Message Protocol**.</p>
+        </div>
+      </div>
+
+      <!-- Q151 -->
+      <div class="q-block" data-top20="false" id="q151">
+        <h3 class="question-title"><span class="q-num">151</span> Full form of OSI?</h3>
+        <div class="answer">
+          <p>**Open Systems Interconnection**.</p>
+        </div>
+      </div>
+
+      <!-- Q152 -->
+      <div class="q-block" data-top20="false" id="q152">
+        <h3 class="question-title"><span class="q-num">152</span> Full form of LAN?</h3>
+        <div class="answer">
+          <p>**Local Area Network**.</p>
+        </div>
+      </div>
+
+      <!-- Q153 -->
+      <div class="q-block" data-top20="false" id="q153">
+        <h3 class="question-title"><span class="q-num">153</span> Full form of WAN?</h3>
+        <div class="answer">
+          <p>**Wide Area Network**.</p>
+        </div>
+      </div>
+
+      <!-- Q154 -->
+      <div class="q-block" data-top20="false" id="q154">
+        <h3 class="question-title"><span class="q-num">154</span> Full form of VPN?</h3>
+        <div class="answer">
+          <p>**Virtual Private Network**.</p>
+        </div>
+      </div>
+
+      <!-- Q155 -->
+      <div class="q-block" data-top20="false" id="q155">
+        <h3 class="question-title"><span class="q-num">155</span> Full form of NIC?</h3>
+        <div class="answer">
+          <p>**Network Interface Card**.</p>
+        </div>
+      </div>
+
+      <!-- Q156 -->
+      <div class="q-block" data-top20="false" id="q156">
+        <h3 class="question-title"><span class="q-num">156</span> How many bits in an IPv4 address?</h3>
+        <div class="answer">
+          <p>**32 Bits**.</p>
+        </div>
+      </div>
+
+      <!-- Q157 -->
+      <div class="q-block" data-top20="false" id="q157">
+        <h3 class="question-title"><span class="q-num">157</span> How many bits in an IPv6 address?</h3>
+        <div class="answer">
+          <p>**128 Bits**.</p>
+        </div>
+      </div>
+
+      <!-- Q158 -->
+      <div class="q-block" data-top20="false" id="q158">
+        <h3 class="question-title"><span class="q-num">158</span> How many bits in a MAC address?</h3>
+        <div class="answer">
+          <p>**48 Bits**.</p>
+        </div>
+      </div>
+
+      <!-- Q159 -->
+      <div class="q-block" data-top20="false" id="q159">
+        <h3 class="question-title"><span class="q-num">159</span> Which transport layer protocol is connectionless?</h3>
+        <div class="answer">
+          <p>**UDP (User Datagram Protocol)**.</p>
+        </div>
+      </div>
+
+      <!-- Q160 -->
+      <div class="q-block" data-top20="false" id="q160">
+        <h3 class="question-title"><span class="q-num">160</span> Which device works at Layer 3 of OSI?</h3>
+        <div class="answer">
+          <p>**Router**.</p>
+        </div>
+      </div>
+
+      <!-- Q161 -->
+      <div class="q-block" data-top20="false" id="q161">
+        <h3 class="question-title"><span class="q-num">161</span> What is the default port of MySQL?</h3>
+        <div class="answer">
+          <p>**Port 3306**.</p>
+        </div>
+      </div>
+
+      <!-- Q162 -->
+      <div class="q-block" data-top20="false" id="q162">
+        <h3 class="question-title"><span class="q-num">162</span> What protocol resolves IP address to MAC address?</h3>
+        <div class="answer">
+          <p>**ARP (Address Resolution Protocol)**.</p>
+        </div>
+      </div>
+
+      <!-- Q163 -->
+      <div class="q-block" data-top20="false" id="q163">
+        <h3 class="question-title"><span class="q-num">163</span> Is HTTP stateless or stateful?</h3>
+        <div class="answer">
+          <p>**Stateless**.</p>
+        </div>
+      </div>
+
+      <!-- Q164 -->
+      <div class="q-block" data-top20="false" id="q164">
+        <h3 class="question-title"><span class="q-num">164</span> What is the maximum segment size in TCP?</h3>
+        <div class="answer">
+          <p>**MSS (Maximum Segment Size)** is typically **1460 bytes** on standard Ethernet networks.</p>
+        </div>
+      </div>
+
+      <!-- Q165 -->
+      <div class="q-block" data-top20="false" id="q165">
+        <h3 class="question-title"><span class="q-num">165</span> Which protocol uses port 53?</h3>
+        <div class="answer">
+          <p>**DNS (Domain Name System)**.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Notebook footer signature -->
+    <div style="text-align: center; margin-top: 4rem;">
+      <div style="display: inline-block; border: 3px dashed var(--marker-red); padding: 10px 20px; border-radius: 8px; transform: rotate(-2deg); font-family: 'Permanent Marker', cursive; color: var(--marker-red); font-size: 1.4rem;">
+        CHAA JAAO! ALL THE BEST FOR PLACEMENTS! 🚀🏆
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JavaScript live search & filtering engine -->
+  <script>
+    function liveSearch() {
+      const query = document.getElementById('keywordSearch').value.toLowerCase();
+      const blocks = document.querySelectorAll('.q-block');
+      
+      blocks.forEach(block => {
+        const title = block.querySelector('.question-title').innerText.toLowerCase();
+        const content = block.querySelector('.answer').innerText.toLowerCase();
+        
+        if (title.includes(query) || content.includes(query)) {
+          block.style.display = 'block';
+        } else {
+          block.style.display = 'none';
+        }
+      });
+    }
+
+    function filterList(mode) {
+      const blocks = document.querySelectorAll('.q-block');
+      
+      blocks.forEach(block => {
+        if (mode === 'top20') {
+          if (block.getAttribute('data-top20') === 'true') {
+            block.style.display = 'block';
+          } else {
+            block.style.display = 'none';
+          }
+        } else {
+          block.style.display = 'block';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

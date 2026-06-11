@@ -1,0 +1,3283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>React - Topper's Digitized Study Notes</title>
+  
+  <!-- Google Fonts for Handwritten and Sketchy Style -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@400;700&family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --paper-bg: #fcf9f2;
+      --rule-color: rgba(181, 210, 255, 0.55);
+      --margin-color: rgba(255, 123, 114, 0.85);
+      --marker-red: #cc2936;
+      --gel-blue: #1b4965;
+      --pencil-black: #2b2d42;
+      --highlighter-yellow: rgba(255, 235, 59, 0.5);
+      --highlighter-pink: rgba(244, 143, 177, 0.45);
+      --highlighter-blue: rgba(129, 212, 250, 0.45);
+      --shadow-color: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #dbe2ef;
+      background-image: radial-gradient(#b2c2d8 1px, transparent 0), radial-gradient(#b2c2d8 1px, #dbe2ef 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      font-family: 'Patrick Hand', cursive;
+      color: var(--gel-blue);
+      font-size: 20px;
+      line-height: 1.6;
+      padding: 20px 10px;
+    }
+
+    /* Top Controls Panel */
+    .dashboard {
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      background: white;
+      padding: 15px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px var(--shadow-color);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .dashboard h1 {
+      font-size: 1.4rem;
+      color: var(--pencil-black);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      padding: 8px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      background: #3f72af;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: #112d4e;
+      transform: translateY(-1px);
+    }
+
+    .btn-red { background: #cc2936; }
+    .btn-red:hover { background: #8d1c24; }
+    .btn-green { background: #2b9348; }
+    .btn-green:hover { background: #1a5f2b; }
+
+    /* Navigation Panel */
+    .quick-nav {
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      background: white;
+      border-radius: 12px;
+      padding: 15px 20px;
+      box-shadow: 0 4px 10px var(--shadow-color);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .quick-nav h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: var(--pencil-black);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      background: #f1f3f5;
+      color: #333;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: var(--marker-red);
+      color: white;
+    }
+
+    /* Notebook Page Structure */
+    .notebook {
+      max-width: 950px;
+      margin: 0 auto;
+      background-color: var(--paper-bg);
+      background-image: linear-gradient(var(--rule-color) 1px, transparent 1px);
+      background-size: 100% 2.2rem;
+      position: relative;
+      box-shadow: 2px 5px 25px rgba(0,0,0,0.15), -2px 0 10px rgba(0,0,0,0.05);
+      border-radius: 4px;
+      padding: 3rem 1.5rem 3rem 4.5rem;
+      overflow: hidden;
+    }
+
+    /* Red Left Margin */
+    .notebook::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3.5rem;
+      width: 2px;
+      background-color: var(--margin-color);
+      z-index: 2;
+    }
+
+    /* Paper texture overlay */
+    .texture {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.04;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      z-index: 10;
+    }
+
+    /* Binder Holes */
+    .binder-holes {
+      position: absolute;
+      top: 0;
+      left: 0.8rem;
+      width: 1.5rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 2rem 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .hole {
+      width: 18px;
+      height: 18px;
+      background: #2b2d42;
+      border-radius: 50%;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.8), 2px 2px 2px rgba(255,255,255,0.4);
+    }
+
+    /* Handwritten Typography Styles */
+    h2.section-title {
+      font-family: 'Permanent Marker', cursive;
+      color: var(--marker-red);
+      font-size: 2.1rem;
+      margin-top: 2.5rem;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 3px dashed var(--marker-red);
+      padding-bottom: 5px;
+      transform: rotate(-0.5deg);
+      display: inline-block;
+    }
+
+    h3.question-title {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      color: var(--marker-red);
+      font-size: 1.75rem;
+      margin-top: 2rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.25;
+    }
+
+    .q-num {
+      background-color: var(--marker-red);
+      color: var(--paper-bg);
+      border-radius: 50% 40% 45% 50% / 40% 45% 50% 55%;
+      width: 32px;
+      height: 32px;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transform: rotate(-3deg);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .answer {
+      margin-bottom: 2.2rem;
+      padding-left: 0.5rem;
+      border-bottom: 1px dotted rgba(27, 73, 101, 0.15);
+      padding-bottom: 1.5rem;
+    }
+
+    .answer p {
+      margin-bottom: 0.6rem;
+    }
+
+    .hl {
+      background-color: var(--highlighter-yellow);
+      padding: 1px 6px;
+      border-radius: 15% 30% 12% 25% / 20% 12% 18% 15%;
+      display: inline;
+    }
+
+    .hl-pink {
+      background-color: var(--highlighter-pink);
+      padding: 1px 6px;
+      border-radius: 12% 25% 15% 20% / 15% 18% 12% 22%;
+      display: inline;
+    }
+
+    .hl-blue {
+      background-color: var(--highlighter-blue);
+      padding: 1px 6px;
+      border-radius: 20% 15% 25% 10% / 12% 20% 15% 18%;
+      display: inline;
+    }
+
+    /* Lists */
+    .bullets {
+      list-style: none;
+      margin-left: 1.3rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .bullets li {
+      position: relative;
+      margin-bottom: 0.4rem;
+    }
+
+    .bullets li::before {
+      content: '⚛️';
+      position: absolute;
+      left: -1.4rem;
+      top: 2px;
+      font-size: 0.85rem;
+    }
+
+    /* Tables */
+    .sketch-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2rem 0;
+      font-family: 'Patrick Hand', cursive;
+      background: rgba(255,255,255,0.4);
+      transform: rotate(-0.2deg);
+    }
+
+    .sketch-table th, .sketch-table td {
+      border: 2px solid var(--gel-blue);
+      padding: 6px 10px;
+      text-align: left;
+    }
+
+    .sketch-table th {
+      background-color: rgba(27, 73, 101, 0.1);
+      color: var(--marker-red);
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+    }
+
+    /* Code Block styling */
+    .code {
+      background: rgba(27, 73, 101, 0.05);
+      border: 1.5px dashed var(--gel-blue);
+      border-radius: 6px;
+      padding: 10px 15px;
+      margin: 1rem 0;
+      font-family: 'Architects Daughter', monospace;
+      font-size: 0.9rem;
+      color: #0f172a;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Sticky note / Callout boxes */
+    .callout {
+      margin: 1.5rem 0;
+      padding: 15px 18px;
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.06);
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      line-height: 1.3;
+    }
+
+    .callout-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tip {
+      background-color: #fef08a;
+      border-left: 5px solid #ca8a04;
+      transform: rotate(-1deg);
+    }
+
+    .mistake {
+      background-color: #fecaca;
+      border-left: 5px solid #dc2626;
+      transform: rotate(0.8deg);
+    }
+
+    .remember {
+      background-color: #bfdbfe;
+      border-left: 5px solid #2563eb;
+      transform: rotate(-0.5deg);
+    }
+
+    .asked {
+      background-color: #bbf7d0;
+      border-left: 5px solid #16a34a;
+      transform: rotate(1deg);
+    }
+
+    /* Diagrams Layout */
+    .diagram-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 1.5rem 0;
+    }
+
+    .sketch-svg {
+      max-width: 100%;
+      height: auto;
+      background: #fafaf6;
+      border: 1.5px dashed var(--pencil-black);
+      border-radius: 4px;
+      padding: 8px;
+    }
+
+    /* Doodles */
+    .doodle {
+      position: absolute;
+      opacity: 0.35;
+      font-family: 'Caveat', cursive;
+      font-size: 2rem;
+      pointer-events: none;
+      color: var(--pencil-black);
+    }
+
+    .divider {
+      text-align: center;
+      margin: 2.5rem 0;
+      opacity: 0.45;
+      font-size: 1.3rem;
+    }
+
+    .priority-badge {
+      display: inline-block;
+      background: var(--marker-red);
+      color: white;
+      font-family: 'Architects Daughter', sans-serif;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+      transform: rotate(-1.5deg);
+    }
+
+    /* Print styling updates */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .dashboard, .quick-nav {
+        display: none !important;
+      }
+      .notebook {
+        box-shadow: none;
+        border: none;
+        padding: 1.5rem 1rem 1.5rem 3rem;
+        background-color: white;
+      }
+      .notebook::before {
+        left: 2.2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .notebook {
+        padding: 2.5rem 1rem 2.5rem 2.5rem;
+      }
+      .notebook::before {
+        left: 2rem;
+      }
+      .binder-holes {
+        display: none;
+      }
+      body {
+        font-size: 18px;
+      }
+      h2.section-title {
+        font-size: 1.7rem;
+      }
+      h3.question-title {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Settings & Print Controls -->
+  <div class="dashboard">
+    <h1>📝 React (v19+) Topper's Scanned Interview Notebook</h1>
+    <div class="controls">
+      <input type="text" class="search-box" id="keywordSearch" oninput="liveSearch()" placeholder="Type key terms (like State, Props, Hooks) to search notes instantly...">
+      <button class="btn btn-red" onclick="window.print()">🖨️ Export PDF / Print</button>
+      <button class="btn btn-green" onclick="filterList('top20')">Show ⭐ Top 20 Must-Knows</button>
+      <button class="btn" style="background:#4b5563;" onclick="filterList('all')">Show All 188 Notes</button>
+    </div>
+  </div>
+
+  <!-- Interactive Navigation Links -->
+  <div class="quick-nav">
+    <h3>📂 Quick Section Jump Links:</h3>
+    <div class="nav-links">
+      <a href="#top20-section">⭐ TOP 20 INDEX</a>
+      <a href="#sec1">📘 SECTION 1: Fundamentals</a>
+      <a href="#sec2">📗 SECTION 2: Components</a>
+      <a href="#sec3">📙 SECTION 3: Props & State</a>
+      <a href="#sec4">📕 SECTION 4: React Hooks</a>
+      <a href="#sec5">📓 SECTION 5: Event Handling</a>
+      <a href="#sec6">📒 SECTION 6: Conditional Rendering & Lists</a>
+      <a href="#sec7">⚛️ SECTION 7: Lifecycle & Rendering</a>
+      <a href="#sec8">🛣️ SECTION 8: Routing</a>
+      <a href="#sec9">🗂️ SECTION 9: State Management</a>
+      <a href="#sec10">🎨 SECTION 10: Styling</a>
+      <a href="#sec11">📡 SECTION 11: API Calls & Async</a>
+      <a href="#sec12">⚖️ SECTION 12: Comparisons</a>
+      <a href="#sec13">🛠️ SECTION 13: Practical Scenarios</a>
+      <a href="#sec14">⚠️ SECTION 14: Common Mistakes</a>
+      <a href="#sec15">📐 SECTION 15: Architecture</a>
+      <a href="#sec16">🚀 SECTION 16: Performance</a>
+      <a href="#sec17">📁 SECTION 17: Miscellaneous</a>
+      <a href="#sec18">🔥 SECTION 18: Rapid Fire</a>
+    </div>
+  </div>
+
+  <!-- Main Realistic Notebook Container -->
+  <div class="notebook">
+    <div class="texture"></div>
+    <div class="binder-holes">
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+    </div>
+
+    <!-- Random Hand-Drawn Margin Doodles -->
+    <div class="doodle" style="top: 2%; right: 5%; transform: rotate(15deg);">💡</div>
+    <div class="doodle" style="top: 14%; right: 7%; transform: rotate(-10deg);">⚛️</div>
+    <div class="doodle" style="top: 28%; right: 4%; transform: rotate(8deg);">💻</div>
+    <div class="doodle" style="top: 48%; right: 6%; transform: rotate(-15deg);">🔥</div>
+    <div class="doodle" style="top: 68%; right: 3%; transform: rotate(12deg);">🚀</div>
+    <div class="doodle" style="top: 86%; right: 8%; transform: rotate(-8deg);">📚</div>
+
+    <!-- Header Block -->
+    <div style="text-align: center; margin-bottom: 3.5rem;">
+      <h1 style="font-family: 'Permanent Marker', cursive; font-size: 2.8rem; color: var(--marker-red); text-transform: uppercase; transform: rotate(-1.5deg);">
+        React Study Book
+      </h1>
+      <p style="font-family: 'Caveat', cursive; font-size: 1.7rem; color: var(--gel-blue); font-weight: bold; margin-top: 5px;">
+        "Beautiful, self-contained interactive topper notes on React - scanned and digitized! 🚀"
+      </p>
+      <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+    </div>
+
+    <!-- TOP 20 TARGET SECTION -->
+    <div id="top20-section">
+      <h2 class="section-title">⭐ TOP 20 MUST-KNOWS INDEX</h2>
+      <p style="margin-bottom: 1rem;">Agar placement rounds paas hain, toh in <span class="hl">Top 20 questions</span> ko sabse pehle rat lo!</p>
+      <table class="sketch-table">
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Question Name</th>
+            <th>Quick Jump Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>What is React? (Q1)</td><td><a href="#q1" style="color:var(--marker-red);">Q1</a></td></tr>
+          <tr><td>2</td><td>What is the Virtual DOM? (Q5)</td><td><a href="#q5" style="color:var(--marker-red);">Q5</a></td></tr>
+          <tr><td>3</td><td>What is JSX? (Q8)</td><td><a href="#q8" style="color:var(--marker-red);">Q8</a></td></tr>
+          <tr><td>4</td><td>What is a component in React? (Q21)</td><td><a href="#q21" style="color:var(--marker-red);">Q21</a></td></tr>
+          <tr><td>5</td><td>Difference between functional and class components? (Q25)</td><td><a href="#q25" style="color:var(--marker-red);">Q25</a></td></tr>
+          <tr><td>6</td><td>What are props in React? (Q38)</td><td><a href="#q38" style="color:var(--marker-red);">Q38</a></td></tr>
+          <tr><td>7</td><td>What is state in React? (Q39)</td><td><a href="#q39" style="color:var(--marker-red);">Q39</a></td></tr>
+          <tr><td>8</td><td>Difference between props and state? (Q40)</td><td><a href="#q40" style="color:var(--marker-red);">Q40</a></td></tr>
+          <tr><td>9</td><td>What are React Hooks? (Q53)</td><td><a href="#q53" style="color:var(--marker-red);">Q53</a></td></tr>
+          <tr><td>10</td><td>What is useState()? (Q57)</td><td><a href="#q57" style="color:var(--marker-red);">Q57</a></td></tr>
+          <tr><td>11</td><td>What is useEffect()? (Q58)</td><td><a href="#q58" style="color:var(--marker-red);">Q58</a></td></tr>
+          <tr><td>12</td><td>Empty dependency array in useEffect()? (Q60)</td><td><a href="#q60" style="color:var(--marker-red);">Q60</a></td></tr>
+          <tr><td>13</td><td>What is useContext()? (Q67)</td><td><a href="#q67" style="color:var(--marker-red);">Q67</a></td></tr>
+          <tr><td>14</td><td>Why is the key prop important? (Q80)</td><td><a href="#q80" style="color:var(--marker-red);">Q80</a></td></tr>
+          <tr><td>15</td><td>What is React Router? (Q93)</td><td><a href="#q93" style="color:var(--marker-red);">Q93</a></td></tr>
+          <tr><td>16</td><td>Where should you make API calls? (Q117)</td><td><a href="#q117" style="color:var(--marker-red);">Q117</a></td></tr>
+          <tr><td>17</td><td>Controlled vs Uncontrolled components? (Q127)</td><td><a href="#q127" style="color:var(--marker-red);">Q127</a></td></tr>
+          <tr><td>18</td><td>Child updating parent's state — how? (Q140)</td><td><a href="#q140" style="color:var(--marker-red);">Q140</a></td></tr>
+          <tr><td>19</td><td>Infinite loop in useEffect() — how to avoid? (Q147)</td><td><a href="#q147" style="color:var(--marker-red);">Q147</a></td></tr>
+          <tr><td>20</td><td>What is lifting state up? (Q153)</td><td><a href="#q153" style="color:var(--marker-red);">Q153</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 1: Basics / Fundamentals
+         ============================================== -->
+    <div id="sec1">
+      <h2 class="section-title">📘 SECTION 1: Basics / Fundamentals</h2>
+
+      <!-- Q1 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q1">
+        <h3 class="question-title">
+          <span class="q-num">1</span> What is React? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>React ek open-source, component-based <span class="hl">frontend JavaScript library</span> hai jo single-page applications ke dynamic user interfaces (UIs) banane ke liye use hoti hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Purane zamane mein hum har naye page ke liye HTML request bhejte the. React se hum page refresh kiye bina components ko state-change par instantly update karte hain. Yeh UI ko fast, simple aur modular banata hai.</p>
+          <div class="code">// React component structure representation
+const App = () => &lt;h1&gt;Hello World!&lt;/h1&gt;;</div>
+          <ul class="bullets">
+            <li>Declarative syntax (btao *kya* chahiye, *kaise* karna hai yeh system dekhega).</li>
+            <li>Component-based architecture (chhote-chhote blocks milakar page banta hai).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> React complex frontends ko design aur maintain karne ka ek super-efficient tool hai.</p>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-block" data-top20="false" id="q2">
+        <h3 class="question-title"><span class="q-num">2</span> Who developed React and why was it created?</h3>
+        <div class="answer">
+          <p>React ko **Facebook (Meta) ke Jordan Walke** ne 2011 mein banaya tha, aur ise 2013 mein open-source kiya gaya.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Facebook par dynamic updates (like chatbox, dynamic news feed) handle karte waqt standard HTML methods fail ho rahe the aur page crash ho raha tha. Is massive state-update complexity ko resolve karne ke liye Jordan Walke ne is scalable library ko design kiya.</p>
+          <p><strong>Yaad rakho:</strong> React real-time updates ko safely aur scalable tareeqe se manage karne ke liye dunya ka sabse solid baseline library bana.</p>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-block" data-top20="false" id="q3">
+        <h3 class="question-title"><span class="q-num">3</span> Is React a framework or a library? Explain the difference.</h3>
+        <div class="answer">
+          <p>React ek <span class="hl-pink">library</span> hai, framework nahi.</p>
+          <p><strong>Matlab yeh hai ki:</strong> **Framework** (jaise Angular) humein full setup aur opinionated boundaries deta hai — routing, styling, form validation sab inbuilt hota hai. **Library** (like React) humein sirf ek target cheez (UI render) karke deti hai. Baaki router aur state-management ke liye hum apni marzi se external libraries (like React Router, Redux) select kar sakte hain.</p>
+          <p><strong>Yaad rakho:</strong> Library controls detaa hai aapko, jabki Framework ke rules aapko follow karne padte hain (Inversion of Control).</p>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-block" data-top20="false" id="q4">
+        <h3 class="question-title"><span class="q-num">4</span> What are the main features/advantages of React?</h3>
+        <div class="answer">
+          <p>React ke core advantages developers ki writing, debugging aur system architecture management speeds ko triple kar dete hain.</p>
+          <ul class="bullets">
+            <li><strong>Virtual DOM:</strong> Minimal actual browser DOM operations, boosting response speed.</li>
+            <li><strong>JSX:</strong> Easy dynamic HTML syntax coding within JavaScript wrappers.</li>
+            <li><strong>Unidirectional Data Flow:</strong> Predictable application state logs (parent se child ki taraf data travel karta hai).</li>
+            <li><strong>Reusable Components:</strong> Code once, render anywhere.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Iski massive community, high speed aur modular design hi isko best backend/frontend integration framework choice banate hain.</p>
+        </div>
+      </div>
+
+      <!-- Q5 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q5">
+        <h3 class="question-title">
+          <span class="q-num">5</span> What is the Virtual DOM? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Virtual DOM (VDOM) real browser DOM ki <span class="hl">in-memory, lightweight javascript copy</span> hoti hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab bhi component ki state badalti hai, React directly main UI update nahi karta. Wo pehle memory mein naya Virtual DOM tree draw karta hai aur purane se compare karta hai. Real update sirf wahi blocks suffer karte hain jinki state badli hai.</p>
+          
+          <div class="diagram-wrapper">
+            <svg class="sketch-svg" width="340" height="130" viewBox="0 0 340 130">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- State Change Node comparison -->
+                <circle cx="60" cy="35" r="15" />
+                <circle cx="30" cy="75" r="15" />
+                <circle cx="90" cy="75" r="15" fill="var(--highlighter-pink)"/>
+                <line x1="50" y1="45" x2="35" y2="65" />
+                <line x1="70" y1="45" x2="85" y2="65" />
+                
+                <path d="M 130 55 L 200 55" stroke="red" stroke-width="2" marker-end="arrow"/>
+                
+                <circle cx="270" cy="35" r="15" />
+                <circle cx="240" cy="75" r="15" />
+                <circle cx="300" cy="75" r="15" fill="red"/>
+                <line x1="260" y1="45" x2="245" y2="65" />
+                <line x1="280" y1="45" x2="295" y2="65" />
+              </g>
+              <g font-family="Caveat" font-size="13" fill="currentColor">
+                <text x="35" y="15">Virtual DOM</text>
+                <text x="245" y="15">Real DOM</text>
+                <text x="140" y="35" fill="red">Only Redrawn</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Yaad rakho:</strong> Browsers ka Real DOM manipulate karna super expensive execution cost hai. VDOM ise super cheap aur dynamic bana deta hai.</p>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="q-block" data-top20="false" id="q6">
+        <h3 class="question-title"><span class="q-num">6</span> How does the Virtual DOM work internally at a high level?</h3>
+        <div class="answer">
+          <p>VDOM functional processing teen standard steps ko run karti hai: **Render, Diffing aur Reconciliation**.</p>
+          <ul class="bullets">
+            <li><strong>Step 1 (Render):</strong> Kisi state variable updates par complete dynamic UI component firse background mein Virtual DOM representation layout draw karta hai.</li>
+            <li><strong>Step 2 (Diffing):</strong> React dynamic structural algorithms (Diffing algorithm) se check karta hai ki purane aur naye Virtual DOM versions mein kaun sa specific tag/node badla hai.</li>
+            <li><strong>Step 3 (Reconciliation):</strong> Jo single-changed node identify hoti hai, use hi directly Real DOM block par paint (update) kar diya jata hai.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Pure layout ko update karne ki jagah partial updates perform karna hi iska secret performance weapon hai.</p>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q-block" data-top20="false" id="q7">
+        <h3 class="question-title"><span class="q-num">7</span> What is the difference between the Real DOM and the Virtual DOM?</h3>
+        <div class="answer">
+          <p>Dono DOM rendering speeds aur update techniques mein bohot alag hain.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Real Browser DOM</th>
+                <th>Virtual React DOM</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Update Cost</td>
+                <td>Highly expensive, runs layout calculations again</td>
+                <td>Super fast, minimal memory footprints update</td>
+              </tr>
+              <tr>
+                <td>HTML Manipulation</td>
+                <td>Slower operations (triggers reflow / repaint)</td>
+                <td>Calculated purely in JS memory before application</td>
+              </tr>
+              <tr>
+                <td>State Structure</td>
+                <td>Stores concrete native physical node elements</td>
+                <td>Stores virtual javascript objects represent tags</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Real DOM is slower & heavy, VDOM is fast & in-memory.</p>
+        </div>
+      </div>
+
+      <!-- Q8 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q8">
+        <h3 class="question-title">
+          <span class="q-num">8</span> What is JSX? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>JSX stands for <span class="hl">JavaScript XML</span>. Yeh ek syntax extension hai jo humein JavaScript file ke andar hi HTML syntax likhne ki power deta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Hum bina boring variables concatenated strings ya `document.createElement()` likhe, seedha React component templates mein direct HTML elements write kar sakte hain.</p>
+          <div class="code">// Clean syntax of JSX
+const element = &lt;h1 className="title"&gt;Welcome to React!&lt;/h1&gt;;</div>
+          <div class="callout tip">
+            <div class="callout-title">Interview Tip 💡</div>
+            JSX browser directly read nahi kar sakta. Isko Babel transpiler background compile karke native `React.createElement()` functions calls mein transform karta hai.
+          </div>
+          <p><strong>Yaad rakho:</strong> JSX HTML aur JavaScript ka ek super-clean, highly productive union syntax hai.</p>
+        </div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="q-block" data-top20="false" id="q9">
+        <h3 class="question-title"><span class="q-num">9</span> Why do we use JSX instead of plain JavaScript?</h3>
+        <div class="answer">
+          <p>JSX humare component template structures ko robust, easily readable aur easy to debug banata hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Plain JS mein simple nested structures banana asambhav sa ho jata hai code complexity ke chalte.</p>
+          <div class="code">// Plain JS (Boring)
+React.createElement('div', null, React.createElement('h1', null, 'Hello'));
+
+// JSX (Sunder aur Simple)
+&lt;div&gt;&lt;h1&gt;Hello&lt;/h1&gt;&lt;/div&gt;</div>
+          <p><strong>Yaad rakho:</strong> JSX dynamic values integrations ko bracket structures `{expression}` ke throw safe aur easily render kar deta hai.</p>
+        </div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="q-block" data-top20="false" id="q10">
+        <h3 class="question-title"><span class="q-num">10</span> Can browsers read JSX directly? If not, how is it processed?</h3>
+        <div class="answer">
+          <p>Natively browsers strictly **cannot read JSX syntax** directly.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Browsers sirf standard vanilla JavaScript specifications interpret karte hain. Build toolchains (jaise Vite ya Webpack) run hotey waqt, ek transpiler compiler (Babel) automatic run hokar poore JSX trees ko readable ES5 standard functions coordinates call parameters (`React.createElement(...)`) mein compile kar deta hai.</p>
+          <p><strong>Yaad rakho:</strong> JSX is only for development ease; production outputs contain plain, standard JS.</p>
+        </div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="q-block" data-top20="false" id="q11">
+        <h3 class="question-title"><span class="q-num">11</span> What is Babel and what role does it play in a React project?</h3>
+        <div class="answer">
+          <p>Babel basically ek JavaScript <span class="hl-pink">compiler/transpiler</span> tool hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Yeh new generation ES6+ codes ko aur humare dynamic custom formats JSX codes ko safety baseline formats vanilla JS codes (ES5 formats) mein target compile karta hai, taaki purane internet explorer browsers ya legacy systems bhi humare code ko smoothly run kar sakein.</p>
+          <p><strong>Yaad rakho:</strong> Babel cross-browser compatibility standards ensure karne ka sabse reliable tool hai.</p>
+        </div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="q-block" data-top20="false" id="q12">
+        <h3 class="question-title"><span class="q-num">12</span> What does `ReactDOM.render()` do?</h3>
+        <div class="answer">
+          <p>Yeh React component block parameters ko browser DOM tree par physically index and injection triggers process complete karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> React runtime virtual execution context ko targeted index HTML div (jaise id `#root`) se tie up hook karke actually browser screen paint trigger karta hai. (React 18+ version mein `createRoot()` syntax isko replacement de chuka hai).</p>
+          <p><strong>Yaad rakho:</strong> Yeh code framework structures virtual concepts ko physical webpage pixels mein translate karne ki entry gateway hai.</p>
+        </div>
+      </div>
+
+      <!-- Q13 -->
+      <div class="q-block" data-top20="false" id="q13">
+        <h3 class="question-title"><span class="q-num">13</span> What is the difference between `React` and `ReactDOM`?</h3>
+        <div class="answer">
+          <p>Donon engines logical tasks aur platform renderings ko separately manage karte hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `React` module logical states, component structure definitions hooks, creation flows coordinate and define karta hai. `ReactDOM` actually physical web browser DOM node updates and conversions configurations implement karta hai.</p>
+          <p><strong>Yaad rakho:</strong> React Native environment mein core logic is still `React` but target render engine `ReactDOM` ki jagah raw mobile platform drivers switch karta hai.</p>
+        </div>
+      </div>
+
+      <!-- Q14 -->
+      <div class="q-block" data-top20="false" id="q14">
+        <h3 class="question-title"><span class="q-num">14</span> What is the role of the `public/index.html` file in a React app?</h3>
+        <div class="answer">
+          <p>`public/index.html` single baseline layout HTML container hai pure application structure execution life-cycle ke chalte.</p>
+          <p><strong>Matlab yeh hai ki:</strong> React single page frameworks par run karta hai, means multiple pages physical code block exist nahi karte. Single empty boilerplate index page structure with single target element `&lt;div id="root"&gt;&lt;/div&gt;` dynamically inside resources mount/inject update triggers run karta hai.</p>
+          <p><strong>Yaad rakho:</strong> Pure application execution blocks updates tab targets isi single parent container page coordinate blocks par shift operate kiye jate hain.</p>
+        </div>
+      </div>
+
+      <!-- Q15 -->
+      <div class="q-block" data-top20="false" id="q15">
+        <h3 class="question-title"><span class="q-num">15</span> What does `npx create-react-app` do?</h3>
+        <div class="answer">
+          <p>Yeh automatic complete modular React project setup boilerplate skeleton code baseline modules and structure compile configurations download set coordinates configure karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> NPX package runner standard packages templates locally directly globally install kiye bina dynamic packages fetch, pull and template generation layouts instantly bootstrap tools apply karke ready structure deliver karta hai.</p>
+          <p><strong>Yaad rakho:</strong> modern tools like Vite use alternative fast configurations because they are faster at building project blocks.</p>
+        </div>
+      </div>
+
+      <!-- Q16 -->
+      <div class="q-block" data-top20="false" id="q16">
+        <h3 class="question-title"><span class="q-num">16</span> What is the significance of the `root` element in a React application?</h3>
+        <div class="answer">
+          <p>The `root` element is the direct entry point physical hook space element of React.</p>
+          <p><strong>Matlab yeh hai ki:</strong> index.html par target element block `&lt;div id="root"&gt;&lt;/div&gt;` physical boundary base structure represent karta hai jiske andar React complete virtual tree algorithms components state manipulations direct execute trigger operations dynamic layout paint rules monitor karta hai.</p>
+          <p><strong>Yaad rakho:</strong> HTML document structures boundaries are safely defined under parent root container classes only.</p>
+        </div>
+      </div>
+
+      <!-- Q17 -->
+      <div class="q-block" data-top20="false" id="q17">
+        <h3 class="question-title"><span class="q-num">17</span> What is a Single Page Application (SPA)? How does React help build one?</h3>
+        <div class="answer">
+          <p>Single Page Application (SPA) users links traversal par page reload structural requests prevent karta hai, dynamic elements replace logic updates run coordinate systems are built.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Client-side router updates matching route templates dynamically on the same index structure using local components structures without running hard resource reload setups.</p>
+          <p><strong>Yaad rakho:</strong> SPAs provide highly performant, smooth, native-like user experience similar to mobile apps.</p>
+        </div>
+      </div>
+
+      <!-- Q18 -->
+      <div class="q-block" data-top20="false" id="q18">
+        <h3 class="question-title"><span class="q-num">18</span> What is the file and folder structure of a typical React project?</h3>
+        <div class="answer">
+          <p>Standard structures file locations logical maintain code bases configurations parameters maintain coordinates.</p>
+          <ul class="bullets">
+            <li><strong>node_modules/:</strong> External modules standard libraries cached directory.</li>
+            <li><strong>public/:</strong> index.html structures assets elements.</li>
+            <li><strong>src/:</strong> App component codes, custom configurations, entry file index.js.</li>
+            <li><strong>package.json:</strong> Dependencies target variables list manifest configurations.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Organizing modules under subdirectories (components, hooks, pages) keeps code architectures scale-ready.</p>
+        </div>
+      </div>
+
+      <!-- Q19 -->
+      <div class="q-block" data-top20="false" id="q19">
+        <h3 class="question-title"><span class="q-num">19</span> What is the entry point of a React application?</h3>
+        <div class="answer">
+          <p>In classical standard Create React App layouts setups, `src/index.js` acts as the first operational script executable point.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Browser document parse complete configurations scripts loads index file runs, hook setup connects App.js main parent element block to native html tag structure root instantly.</p>
+          <p><strong>Yaad rakho:</strong> The execution sequence flows as: `index.js` -> connects `App.jsx` -> mounts on `index.html` root node.</p>
+        </div>
+      </div>
+
+      <!-- Q20 -->
+      <div class="q-block" data-top20="false" id="q20">
+        <h3 class="question-title"><span class="q-num">20</span> What is the difference between React and Angular at a basic level?</h3>
+        <div class="answer">
+          <p>Dono high-scale dynamic web applications build strategies define checks controls are alag systems.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>React (Library)</th>
+                <th>Angular (Framework)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Language</td>
+                <td>JSX with standard JavaScript specs</td>
+                <td>TypeScript standard syntax limits</td>
+              </tr>
+              <tr>
+                <td>Data Binding</td>
+                <td>Unidirectional flow (One-way)</td>
+                <td>Bidirectional flow (Two-way)</td>
+              </tr>
+              <tr>
+                <td>DOM Mode</td>
+                <td>Virtual DOM implementation logic</td>
+                <td>Real DOM direct node manipulations</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Choose React for highly flexible, custom integration configurations. Choose Angular for enterprise, highly opinionated, large-scale standardized apps.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Components
+         ============================================== -->
+    <div id="sec2">
+      <h2 class="section-title">📗 SECTION 2: Components</h2>
+
+      <!-- Q21 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q21">
+        <h3 class="question-title">
+          <span class="q-num">21</span> What is a component in React? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Component React UI application ka ek <span class="hl">reusable, independent, logical block building piece</span> hota hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Socho pure page webpage header, custom products grid, feedback sidebar components are split target sections codes blocks layout designs. Hum ek section separate build karenge custom variables options and can render it 100 times easily.</p>
+          <div class="code">const Button = () => &lt;button&gt;Click Me!&lt;/button&gt;;</div>
+          <p><strong>Yaad rakho:</strong> Simple component development is the key source pattern of scalable frontends logic templates.</p>
+        </div>
+      </div>
+
+      <!-- Q22 -->
+      <div class="q-block" data-top20="false" id="q22">
+        <h3 class="question-title"><span class="q-num">22</span> What are the two main types of components in React?</h3>
+        <div class="answer">
+          <p>React legacy and modern implementations maintain **two main styles of code definitions**:</p>
+          <ul class="bullets">
+            <li><strong>Functional Components:</strong> Simple Javascript functions taking props input parameter and return JSX targets elements natively. Modern default standard.</li>
+            <li><strong>Class Components:</strong> ES6 standard classes inheriting `React.Component`, using `render()` method internally. Legacy structure style.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Functional components are the standard template structures used in almost all modern production platforms.</p>
+        </div>
+      </div>
+
+      <!-- Q23 -->
+      <div class="q-block" data-top20="false" id="q23">
+        <h3 class="question-title"><span class="q-num">23</span> What is a functional component? Write a basic example.</h3>
+        <div class="answer">
+          <p>Functional component plain old JavaScript structures functions are simple wrappers returning JSX templates.</p>
+          <div class="code">// Functional component example representation
+const WelcomeCard = (props) => {
+    return &lt;div className="card"&gt;Welcome {props.user}!&lt;/div&gt;;
+};</div>
+          <p><strong>Yaad rakho:</strong> Since Hooks introduced, functional structures hold absolute equivalent operational powers class components are capable of state-checks.</p>
+        </div>
+      </div>
+
+      <!-- Q24 -->
+      <div class="q-block" data-top20="false" id="q24">
+        <h3 class="question-title"><span class="q-num">24</span> What is a class component? Write a basic example.</h3>
+        <div class="answer">
+          <p>Class component ES6 javascript rules follow and inherit standard `React.Component` libraries parameters specifications.</p>
+          <div class="code">// Legacy class component representation
+class LegacyApp extends React.Component {
+    render() {
+        return &lt;h1&gt;Classic Component layout structures&lt;/h1&gt;;
+    }
+}</div>
+          <p><strong>Yaad rakho:</strong> Class declarations require strict binding methods and lifecycle definitions templates that increase boilerplate sizes.</p>
+        </div>
+      </div>
+
+      <!-- Q25 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q25">
+        <h3 class="question-title">
+          <span class="q-num">25</span> What is the difference between functional and class components? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Dono code writing blocks structural optimizations, syntax boilerplates limits controls setups differentiate patterns are as follows:</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>Functional Component</th>
+                <th>Class Component</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Syntax</td>
+                <td>Simple JS function, short boilerplate layouts</td>
+                <td>ES6 extends syntax classes, requires render wrapper</td>
+              </tr>
+              <tr>
+                <td>State / Lifecycle</td>
+                <td>Controlled cleanly via Hooks (useState/useEffect)</td>
+                <td>Handled via legacy state constructor properties</td>
+              </tr>
+              <tr>
+                <td>Performance</td>
+                <td>Fast compile pipelines, lightweight memory structures</td>
+                <td>Slightly slow, large instantiation overheads</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Modern projects use functional components exclusively, reserving class-components only for legacy codebase maintenance.</p>
+        </div>
+      </div>
+
+      <!-- Q26 -->
+      <div class="q-block" data-top20="false" id="q26">
+        <h3 class="question-title"><span class="q-num">26</span> Why are functional components preferred over class components in modern React?</h3>
+        <div class="answer">
+          <p>Modern functional components patterns eliminate complex structural patterns and boilerplate designs.</p>
+          <ul class="bullets">
+            <li>No redundant `this` keyword binding issues (which often causes scoping bugs).</li>
+            <li>Compact, highly readable syntax that is easy to write and test.</li>
+            <li>Custom Hooks provide elegant and modular code-sharing behaviors.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Clean hooks logic separates concerns beautifully without deep component nesting cycles.</p>
+        </div>
+      </div>
+
+      <!-- Q27 -->
+      <div class="q-block" data-top20="false" id="q27">
+        <h3 class="question-title"><span class="q-num">27</span> What are Pure Components in React?</h3>
+        <div class="answer">
+          <p>Pure component target state checks and rendering performance optimization patterns run mechanisms are standard layouts.</p>
+          <p><strong>Matlab yeh hai ki:</strong> In class components, `React.PureComponent` automatically runs a shallow comparison of props and state. If they haven't changed, React skips re-rendering the component completely.</p>
+          <p><strong>Yaad rakho:</strong> Functional components achieve identical optimization controls using the `React.memo()` wrapper.</p>
+        </div>
+      </div>
+
+      <!-- Q28 -->
+      <div class="q-block" data-top20="false" id="q28">
+        <h3 class="question-title"><span class="q-num">28</span> What is a Higher-Order Component (HOC)? Can you give a simple example?</h3>
+        <div class="answer">
+          <p>A Higher-Order Component (HOC) is an advanced pattern that takes a component as an argument and returns an upgraded component with injected behaviors.</p>
+          <div class="code">// HOC wrapper pattern representation
+const withLogger = (WrappedComponent) => {
+    return (props) => {
+        console.log("Component rendering!");
+        return &lt;WrappedComponent {...props} /&gt;;
+    };
+};</div>
+          <p><strong>Yaad rakho:</strong> Use HOCs to inject shared behaviors (like authentication checks or telemetry logs) cleanly across multiple components.</p>
+        </div>
+      </div>
+
+      <!-- Q29 -->
+      <div class="q-block" data-top20="false" id="q29">
+        <h3 class="question-title"><span class="q-num">29</span> What does "component composition" mean in React?</h3>
+        <div class="answer">
+          <p>Component Composition is a design pattern of combining small, isolated components inside parent structures to form complex layouts.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Instead of inheritance structures, React recommends using nested children passing methods (`props.children`) to structure rich interface templates easily.</p>
+          <p><strong>Yaad rakho:</strong> Keeping component boundaries clean and composable increases reusability significantly.</p>
+        </div>
+      </div>
+
+      <!-- Q30 -->
+      <div class="q-block" data-top20="false" id="q30">
+        <h3 class="question-title"><span class="q-num">30</span> How do you export and import components in React?</h3>
+        <div class="answer">
+          <p>Exporting allows our components to be imported and reused across different files in our project.</p>
+          <div class="code">// Export styles: default vs named
+export default Header; // Default Export
+export { Loader, Toast }; // Named Export
+
+// Import styles:
+import Header from "./Header";
+import { Loader } from "./Toast";</div>
+          <p><strong>Yaad rakho:</strong> Choose exporting styles consistently across your codebase to keep module imports clean.</p>
+        </div>
+      </div>
+
+      <!-- Q31 -->
+      <div class="q-block" data-top20="false" id="q31">
+        <h3 class="question-title"><span class="q-num">31</span> What is the difference between default export and named export?</h3>
+        <div class="answer">
+          <p>Export structures define whether you can export single or multiple modules from a single file.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>Default Export</th>
+                <th>Named Export</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Quantity limit</td>
+                <td>Exactly one default per file</td>
+                <td>Multiple named exports per file</td>
+              </tr>
+              <tr>
+                <td>Import names</td>
+                <td>Can be renamed arbitrarily upon import</td>
+                <td>Must use exact curly-bracket matching names</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use default export for primary components (like views), and named exports for utility helpers.</p>
+        </div>
+      </div>
+
+      <!-- Q32 -->
+      <div class="q-block" data-top20="false" id="q32">
+        <h3 class="question-title"><span class="q-num">32</span> Can a component return multiple elements? If yes, how?</h3>
+        <div class="answer">
+          <p>Yes, components can return multiple elements, provided they are wrapped in a single root element.</p>
+          <p><strong>Matlab yeh hai ki:</strong> React requires components to return a single, unified node. If you don't want to add redundant, styling-breaking wrapper `&lt;div&gt;` elements, wrap them in a **React Fragment**.</p>
+          <p><strong>Yaad rakho:</strong> Wrapping elements in fragments keeps your DOM clean and prevents layout styling issues.</p>
+        </div>
+      </div>
+
+      <!-- Q33 -->
+      <div class="q-block" data-top20="false" id="q33">
+        <h3 class="question-title"><span class="q-num">33</span> What are React Fragments? Why do we use them?</h3>
+        <div class="answer">
+          <p>React Fragments allow you to group multiple adjacent children elements without adding redundant physical wrapper nodes to the DOM.</p>
+          <div class="code">// Fragment wrap syntax
+return (
+    &lt;React.Fragment&gt;
+        &lt;h1&gt;Header&lt;/h1&gt;
+        &lt;p&gt;Para description layout&lt;/p&gt;
+    &lt;/React.Fragment&gt;
+);</div>
+          <p><strong>Yaad rakho:</strong> Fragments keep your browser's physical DOM clean, which is highly beneficial for nesting structures (like flex containers and tables).</p>
+        </div>
+      </div>
+
+      <!-- Q34 -->
+      <div class="q-block" data-top20="false" id="q34">
+        <h3 class="question-title"><span class="q-num">34</span> What is the difference between `<React.Fragment>` and `<> </>`?</h3>
+        <div class="answer">
+          <p>Dono fragments create karte hain but shorthand syntax carries some slight limitations.</p>
+          <ul class="bullets">
+            <li><strong>`<React.Fragment>`:</strong> Explicit import syntax that allows passing unique `key` props (essential when rendering dynamic lists).</li>
+            <li><strong>`<> </>`:</strong> Shorthand compact syntax that cannot accept keys or any other attributes.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Use `<React.Fragment>` when rendering dynamic list structures requiring key assignments, and `<>` for simple groupings.</p>
+        </div>
+      </div>
+
+      <!-- Q35 -->
+      <div class="q-block" data-top20="false" id="q35">
+        <h3 class="question-title"><span class="q-num">35</span> What are controlled components?</h3>
+        <div class="answer">
+          <p>Controlled components are input forms whose active state is managed entirely by React state variables.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The input value is tied directly to a React state variable, with updates handled via `onChange` event triggers, making the React state the "single source of truth".</p>
+          <div class="code">&lt;input value={name} onChange={(e) => setName(e.target.value)} /&gt;</div>
+          <p><strong>Yaad rakho:</strong> Use controlled components to run form validation checks instantly with each keystroke.</p>
+        </div>
+      </div>
+
+      <!-- Q36 -->
+      <div class="q-block" data-top20="false" id="q36">
+        <h3 class="question-title"><span class="q-num">36</span> What are uncontrolled components?</h3>
+        <div class="answer">
+          <p>Uncontrolled components are input forms that manage their own internal state within the browser DOM natively.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Instead of syncing state on every keystroke, you access input values only when needed (like upon form submission) using a **React Ref** (`useRef`).</p>
+          <p><strong>Yaad rakho:</strong> Uncontrolled components simplify basic forms but make dynamic input validation difficult.</p>
+        </div>
+      </div>
+
+      <!-- Q37 -->
+      <div class="q-block" data-top20="false" id="q37">
+        <h3 class="question-title"><span class="q-num">37</span> What is the difference between controlled and uncontrolled components?</h3>
+        <div class="answer">
+          <p>Dono form inputs validation strategies aur values fetching algorithms to separate check mechanisms apply karte hain.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Controlled Component</th>
+                <th>Uncontrolled Component</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>State Management</td>
+                <td>Synced instantly in React state variables</td>
+                <td>Managed natively inside browser DOM state</td>
+              </tr>
+                <td>Value Fetching</td>
+                <td>Always direct access via matching state variables</td>
+                <td>Accessed manually on demand using Ref pointers</td>
+              </tr>
+              <tr>
+                <td>Input Validation</td>
+                <td>Simple; instant feedback is easy to display</td>
+                <td>Requires manual checks upon form submission</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use controlled inputs for standard interactive forms, and uncontrolled inputs when integrating with third-party libraries.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 3: Props and State
+         ============================================== -->
+    <div id="sec3">
+      <h2 class="section-title">📙 SECTION 3: Props and State</h2>
+
+      <!-- Q38 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q38">
+        <h3 class="question-title">
+          <span class="q-num">38</span> What are props in React? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Props (Properties) are custom <span class="hl">configuration parameters passed down</span> from a parent component to configure its child components.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Much like passing arguments to a function, you pass props to configure components with dynamic values.</p>
+          <div class="code">// Parent passing props
+&lt;Card title="Topper Notes" /&gt;
+
+// Child receiving props
+const Card = (props) => &lt;h2&gt;{props.title}&lt;/h2&gt;;</div>
+          <p><strong>Yaad rakho:</strong> Props flow in a single direction (unidirectional): strictly from parent down to child components.</p>
+        </div>
+      </div>
+
+      <!-- Q39 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q39">
+        <h3 class="question-title">
+          <span class="q-num">39</span> What is state in React? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>State is an internal, dynamic <span class="hl">data object managed within a component</span> to track its active state across updates.</p>
+          <p><strong>Matlab yeh hai ki:</strong> While props configure components externally, state tracks internal, interactive modifications (such as whether a modal is open, user text input, or count levels).</p>
+          <div class="code">const [count, setCount] = useState(0); // active component state</div>
+          <p><strong>Yaad rakho:</strong> Modifying a state variable automatically triggers React to re-render the component and update the UI.</p>
+        </div>
+      </div>
+
+      <!-- Q40 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q40">
+        <h3 class="question-title">
+          <span class="q-num">40</span> What is the difference between props and state? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Dono data components dynamic representation render targets control karte hain par dono ka usage scope different hai.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>Props (Properties)</th>
+                <th>State (Component state)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Source</td>
+                <td>Passed down from parent components</td>
+                <td>Created and managed locally within components</td>
+              </tr>
+              <tr>
+                <td>Mutability</td>
+                <td>Strictly immutable (read-only)</td>
+                <td>Mutable via matching set-state hooks</td>
+              </tr>
+              <tr>
+                <td>Re-rendering</td>
+                <td>Triggers re-render if parent updates props</td>
+                <td>Directly triggers local component re-renders</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Props are configuration parameters, state is the component's internal state tracker.</p>
+        </div>
+      </div>
+
+      <!-- Q41 -->
+      <div class="q-block" data-top20="false" id="q41">
+        <h3 class="question-title"><span class="q-num">41</span> Are props mutable or immutable? Explain why.</h3>
+        <div class="answer">
+          <p>Props are strictly **immutable (read-only)** by design.</p>
+          <p><strong>Why?</strong> React enforces a strict "pure component" data flow rule. If a child component could modify its props, it would alter the parent's state, leading to unpredictable, difficult-to-debug state mutation bugs.</p>
+          <p><strong>Yaad rakho:</strong> If you need to update a prop's value, pass a handler function down to let the child request modifications from the parent safely.</p>
+        </div>
+      </div>
+
+      <!-- Q42 -->
+      <div class="q-block" data-top20="false" id="q42">
+        <h3 class="question-title"><span class="q-num">42</span> Can you pass a function as a prop to a child component? Why would you do this?</h3>
+        <div class="answer">
+          <p>Yes, functions can be passed as props to child components just like any other variable or value.</p>
+          <p><strong>Why?</strong> This allows child components to communicate upwards, triggering actions or passing data back to parent components when events (such as button clicks) occur.</p>
+          <div class="code">&lt;ChildButton onCustomClick={handleParentAction} /&gt;</div>
+          <p><strong>Yaad rakho:</strong> This callback pattern is the standard way child components trigger actions in parent components safely.</p>
+        </div>
+      </div>
+
+      <!-- Q43 -->
+      <div class="q-block" data-top20="false" id="q43">
+        <h3 class="question-title"><span class="q-num">43</span> What is "props drilling"? Why is it a problem?</h3>
+        <div class="answer">
+          <p>Props Drilling is a pattern where props are passed down through multiple layers of components to reach a deeply nested child component.</p>
+          <p><strong>Why is it a problem?</strong> Intermediate components along the way are forced to accept and pass on props they do not use, creating unnecessary boilerplate and making code maintenance difficult.</p>
+          <p><strong>Yaad rakho:</strong> Resolve props drilling issues by implementing the Context API or robust state management solutions (like Redux).</p>
+        </div>
+      </div>
+
+      <!-- Q44 -->
+      <div class="q-block" data-top20="false" id="q44">
+        <h3 class="question-title"><span class="q-num">44</span> How do you set a default value for props?</h3>
+        <div class="answer">
+          <p>You can set default values for props using standard JavaScript parameter destructuring or `defaultProps` declarations.</p>
+          <div class="code">// Modern parameter destructuring default values
+const Card = ({ title = "Default Title" }) => &lt;h1&gt;{title}&lt;/h1&gt;;</div>
+          <p><strong>Yaad rakho:</strong> Modern ES6 destructuring is the preferred way to assign default props in functional components.</p>
+        </div>
+      </div>
+
+      <!-- Q45 -->
+      <div class="q-block" data-top20="false" id="q45">
+        <h3 class="question-title"><span class="q-num">45</span> What is PropTypes in React? Why is it useful?</h3>
+        <div class="answer">
+          <p>PropTypes is an internal type-checking utility that validates the data types of incoming props at runtime during development.</p>
+          <div class="code">UserCard.propTypes = {
+    username: PropTypes.string.isRequired -- Throws dev warning if not string
+};</div>
+          <p><strong>Yaad rakho:</strong> PropTypes warns you of incorrect data types in development, though TypeScript is preferred for complete type safety.</p>
+        </div>
+      </div>
+
+      <!-- Q46 -->
+      <div class="q-block" data-top20="false" id="q46">
+        <h3 class="question-title"><span class="q-num">46</span> What is `children` prop in React?</h3>
+        <div class="answer">
+          <p>The `children` prop is a special attribute that passes everything nested within a component's opening and closing tags down to be rendered.</p>
+          <div class="code">// Parent usage:
+&lt;Panel&gt;
+    &lt;h1&gt;Nested children elements&lt;/h1&gt;
+&lt;/Panel&gt;
+
+// Child definition:
+const Panel = ({ children }) => &lt;div&gt;{children}&lt;/div&gt;;</div>
+          <p><strong>Yaad rakho:</strong> Use the `children` prop to create reusable containers and layouts (such as modal frames and page templates) cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q47 -->
+      <div class="q-block" data-top20="false" id="q47">
+        <h3 class="question-title"><span class="q-num">47</span> How do you pass data from a child component to a parent component?</h3>
+        <div class="answer">
+          <p>Passing data from a child component to a parent requires passing a callback function down as a prop.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The parent passes a handler function down to the child. When an event occurs, the child executes this function, passing data back up as arguments.</p>
+          <div class="code">// Parent handler:
+const receiveData = (data) => console.log(data);
+&lt;Child onTrigger={receiveData} /&gt;
+
+// Child execution:
+props.onTrigger("child data packet!");</div>
+          <p><strong>Yaad rakho:</strong> This callback pattern is the standard way to send data upwards in React.</p>
+        </div>
+      </div>
+
+      <!-- Q48 -->
+      <div class="q-block" data-top20="false" id="q48">
+        <h3 class="question-title"><span class="q-num">48</span> How do you pass data between sibling components?</h3>
+        <div class="answer">
+          <p>To pass data between sibling components, you must **Lift State Up** to their nearest shared parent component.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Store the state in their shared parent. The parent manages updating this state and passes the shared values down to both siblings as props.</p>
+          <p><strong>Yaad rakho:</strong> Sibling components cannot communicate directly; they must route updates through their parent.</p>
+        </div>
+      </div>
+
+      <!-- Q49 -->
+      <div class="q-block" data-top20="false" id="q49">
+        <h3 class="question-title"><span class="q-num">49</span> Can you directly modify state? What happens if you do?</h3>
+        <div class="answer">
+          <p>No, you should **never** mutate state directly (e.g., `state.count = 5`).</p>
+          <p><strong>Why?</strong> Directly modifying state bypasses React's virtual state checks. Since React doesn't detect direct assignments, it won't trigger the required component re-render, leaving your UI out of sync with your data.</p>
+          <div class="code">// The Correct Way
+setCount(5); // updates state and triggers the required re-render safely</div>
+          <p><strong>Yaad rakho:</strong> Always use the designated state-updater function (`setState` or `useState` updates) to modify state safely.</p>
+        </div>
+      </div>
+
+      <!-- Q50 -->
+      <div class="q-block" data-top20="false" id="q50">
+        <h3 class="question-title"><span class="q-num">50</span> What is `setState()` in class components and how does it work?</h3>
+        <div class="answer">
+          <p>`setState()` is the legacy method used to update component state variables inside class-based components.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It merges new state updates into the existing state object, notifying React to queue a component re-render.</p>
+          <div class="code">this.setState({ name: "Updated Name" }); -- queues state merge and re-render</div>
+          <p><strong>Yaad rakho:</strong> `setState()` is highly useful but has been replaced by the cleaner `useState` hook in modern applications.</p>
+        </div>
+      </div>
+
+      <!-- Q51 -->
+      <div class="q-block" data-top20="false" id="q51">
+        <h3 class="question-title"><span class="q-num">51</span> Is `setState()` synchronous or asynchronous? Explain.</h3>
+        <div class="answer">
+          <p>React state updater functions (`setState` and `useState` updates) behave **asynchronously** for performance reasons.</p>
+          <p><strong>Why?</strong> React batches multiple state updates together into a single re-render pass (batching) to avoid wasting resources on unnecessary, intermediate render cycles.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Logging state immediately after calling its updater function will display the old value, as the asynchronous update has not completed yet.
+          </div>
+          <p><strong>Yaad rakho:</strong> To run logic using the updated state immediately, pass a callback function to `setState` or capture changes inside a `useEffect` hook.</p>
+        </div>
+      </div>
+
+      <!-- Q52 -->
+      <div class="q-block" data-top20="false" id="q52">
+        <h3 class="question-title"><span class="q-num">52</span> What happens when state is updated in a React component?</h3>
+        <div class="answer">
+          <p>Updating a component's state queues a re-render pass, prompting React to update the browser UI.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The component and all its nested child components are recalculated in a new Virtual DOM tree. This is compared against the previous VDOM tree, and changes are applied to the Real DOM during the reconciliation phase.</p>
+          <p><strong>Yaad rakho:</strong> Keeping state updates minimal prevents unnecessary child component re-renders.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 4: React Hooks (Core Concepts)
+         ============================================== -->
+    <div id="sec4">
+      <h2 class="section-title">📕 SECTION 4: React Hooks</h2>
+
+      <!-- Q53 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q53">
+        <h3 class="question-title">
+          <span class="q-num">53</span> What are React Hooks? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>React Hooks are built-in functions that let you <span class="hl">use state and lifecycle features</span> inside functional components without writing class structures.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Prior to React 16.8, functional components were stateless templates. Hooks allowed developers to manage local state, handle side effects, and reference DOM nodes directly inside functional components.</p>
+          <div class="code">import { useState, useEffect } from 'react'; -- Core built-in hooks</div>
+          <p><strong>Yaad rakho:</strong> Hooks must always start with the prefix `use` (such as `useState`, `useEffect`, or `useRef`).</p>
+        </div>
+      </div>
+
+      <!-- Q54 -->
+      <div class="q-block" data-top20="false" id="q54">
+        <h3 class="question-title"><span class="q-num">54</span> Why were Hooks introduced in React?</h3>
+        <div class="answer">
+          <p>Hooks were introduced to simplify state management and resolve limitations associated with class-based components:</p>
+          <ul class="bullets">
+            <li>Eliminates massive, verbose boilerplate code and complex constructor setups.</li>
+            <li>Resolves scope binding issues and bugs associated with the `this` keyword.</li>
+            <li>Enables easy code reusability and sharing by modularizing logic inside custom Hooks.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Functional components with Hooks are much easier to read, maintain, and test than class-based alternatives.</p>
+        </div>
+      </div>
+
+      <!-- Q55 -->
+      <div class="q-block" data-top20="false" id="q55">
+        <h3 class="question-title"><span class="q-num">55</span> What are the rules of Hooks?</h3>
+        <div class="answer">
+          <p>React enforces two strict rules to guarantee Hooks execute correctly across component render cycles:</p>
+          <ul class="bullets">
+            <li><strong>Rule 1 (Top Level Only):</strong> Only call Hooks at the very top level of your component. Never call Hooks inside conditional checks, loops, or nested functions.</li>
+            <li><strong>Rule 2 (React Contexts Only):</strong> Only call Hooks from React functional components or your own custom Hooks.</li>
+          </ul>
+          <p><strong>Why?</strong> React relies on the exact execution order of Hooks to map and preserve their state across renders.</p>
+          <p><strong>Yaad rakho:</strong> Breaking these rules will disrupt React's internal state mapping and trigger application errors.</p>
+        </div>
+      </div>
+
+      <!-- Q56 -->
+      <div class="q-block" data-top20="false" id="q56">
+        <h3 class="question-title"><span class="q-num">56</span> Can you use Hooks inside class components? Why or why not?</h3>
+        <div class="answer">
+          <p>No, Hooks **cannot** be used inside class-based components.</p>
+          <p><strong>Why?</strong> Class components rely on traditional lifecycle methods (`componentDidMount`, `render`) and explicit scoping. Hooks are designed exclusively for the execution flow of functional components.</p>
+          <p><strong>Yaad rakho:</strong> To use Hooks in legacy class-based architectures, you must refactor those components into functional structures.</p>
+        </div>
+      </div>
+
+      <!-- Q57 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q57">
+        <h3 class="question-title">
+          <span class="q-num">57</span> What is `useState()`? Explain with an example. <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>`useState()` is the foundational Hook used to <span class="hl">initialize and manage state variables</span> inside functional components.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It accepts an initial state value and returns an array containing two elements: the current state value, and an updater function to modify it.</p>
+          <div class="code">const [isOpen, setIsOpen] = useState(false); // initial state is false
+
+// Toggle state function:
+const toggleMenu = () => setIsOpen(!isOpen);</div>
+          <p><strong>Yaad rakho:</strong> Modifying state via its updater function triggers React to re-render the component and update the UI.</p>
+        </div>
+      </div>
+
+      <!-- Q58 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q58">
+        <h3 class="question-title">
+          <span class="q-num">58</span> What is `useEffect()`? Explain with an example. <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>`useEffect()` is the designated Hook used to <span class="hl">manage asynchronous side-effects</span> (such as API calls, subscriptions, or manual DOM modifications) in functional components.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It acts as a unified equivalent to traditional class lifecycle methods (`componentDidMount`, `componentDidUpdate`, and `componentWillUnmount`).</p>
+          <div class="code">useEffect(() => {
+    document.title = "App Loaded!"; // side-effect executed on load
+}, []); // runs only once on mount</div>
+          <p><strong>Yaad rakho:</strong> The hook's execution is controlled by its configured **Dependency Array**.</p>
+        </div>
+      </div>
+
+      <!-- Q59 -->
+      <div class="q-block" data-top20="false" id="q59">
+        <h3 class="question-title"><span class="q-num">59</span> What is the dependency array in `useEffect()`?</h3>
+        <div class="answer">
+          <p>The Dependency Array is the second argument passed to `useEffect()`, controlling how often the side-effect executes.</p>
+          <p><strong>Matlab yeh hai ki:</strong> React monitors the variables listed in the dependency array. If any of those values change between renders, the side-effect is queued to run again.</p>
+          <p><strong>Yaad rakho:</strong> Managing dependencies correctly prevents unnecessary calculations and infinity loops.</p>
+        </div>
+      </div>
+
+      <!-- Q60 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q60">
+        <h3 class="question-title">
+          <span class="q-num">60</span> What happens if you pass an empty dependency array `[]` to `useEffect()`? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Passing an empty dependency array `[]` tells React to run the side-effect <span class="hl">exactly once</span> when the component mounts.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It acts as an equivalent to the class `componentDidMount()` lifecycle method, making it ideal for running initial page load configurations, configuration fetches, and API calls.</p>
+          <div class="code">useEffect(() => {
+    fetchInitialData();
+}, []); // running once ensures zero repeated calls</div>
+          <p><strong>Yaad rakho:</strong> If a dependency is missing from the array, the effect may reference stale, outdated state values.</p>
+        </div>
+      </div>
+
+      <!-- Q61 -->
+      <div class="q-block" data-top20="false" id="q61">
+        <h3 class="question-title"><span class="q-num">61</span> What happens if you pass no dependency array to `useEffect()`?</h3>
+        <div class="answer">
+          <p>Omitting the dependency array entirely forces the side-effect to execute on **every single component render cycle**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Any local state update or parent prop change will prompt the effect to re-run, which can quickly degrade performance.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Updating local state inside a `useEffect` that lacks a dependency array will trigger an infinite loop, crashing your application.
+          </div>
+          <p><strong>Yaad rakho:</strong> Always define a dependency array—even if empty `[]`—to prevent unintended render-loop performance issues.</p>
+        </div>
+      </div>
+
+      <!-- Q62 -->
+      <div class="q-block" data-top20="false" id="q62">
+        <h3 class="question-title"><span class="q-num">62</span> How do you perform cleanup in `useEffect()`? Why is it important?</h3>
+        <div class="answer">
+          <p>To run cleanups, return a callback function from your `useEffect` wrapper.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Returning a callback function tells React to execute it right before the component unmounts or before the effect re-runs, clearing active connections.</p>
+          <div class="code">useEffect(() => {
+    const handle = setInterval(() => console.log("tick"), 1000);
+    return () => clearInterval(handle); // cleanup clears interval safely
+}, []);</div>
+          <p><strong>Yaad rakho:</strong> Cleanups are essential to prevent memory leaks from unclosed subscriptions, event listeners, or interval timers.</p>
+        </div>
+      </div>
+
+      <!-- Q63 -->
+      <div class="q-block" data-top20="false" id="q63">
+        <h3 class="question-title"><span class="q-num">63</span> What is `useRef()`? Give a practical use case.</h3>
+        <div class="answer">
+          <p>`useRef()` is a Hook that returns a mutable reference object whose `current` property persists across component renders without triggering a re-render when modified.</p>
+          <p><strong>Practical Use Case:</strong> Accessing a physical DOM node directly to run manual modifications (such as focusing an input or playing media).</p>
+          <div class="code">const inputRef = useRef(null);
+const focusInput = () => inputRef.current.focus(); // directly focuses input</div>
+          <p><strong>Yaad rakho:</strong> Use `useRef` to store mutable values that don't directly affect your component's visual UI.</p>
+        </div>
+      </div>
+
+      <!-- Q64 -->
+      <div class="q-block" data-top20="false" id="q64">
+        <h3 class="question-title"><span class="q-num">64</span> What is the difference between `useRef` and `useState`?</h3>
+        <div class="answer">
+          <p>Dono component render cycles ke beech value persistence maintain karte hain par dono ka UI behavior different hai.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>useState() Hook</th>
+                <th>useRef() Hook</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Re-rendering</td>
+                <td>Updating values triggers component re-renders</td>
+                <td>Updating values does not trigger re-renders</td>
+              </tr>
+              <tr>
+                <td>Data Target</td>
+                <td>Stores visual state data shown in the UI</td>
+                <td>Stores backend references, timer IDs, or DOM nodes</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> If value changes should update the screen, use `useState`; otherwise, use `useRef` to store metadata silently.</p>
+        </div>
+      </div>
+
+      <!-- Q65 -->
+      <div class="q-block" data-top20="false" id="q65">
+        <h3 class="question-title"><span class="q-num">65</span> What is `useMemo()`? When would you use it?</h3>
+        <div class="answer">
+          <p>`useMemo()` is a performance Hook that caches (memoizes) the result of an expensive calculation between renders.</p>
+          <p><strong>When to use:</strong> When filtering massive lists or performing complex calculations that don't need to run on every render unless their source variables change.</p>
+          <div class="code">const filteredData = useMemo(() => runHeavyCalculation(data), [data]);</div>
+          <p><strong>Yaad rakho:</strong> `useMemo` caches the calculated *value* itself, skipping calculations on repeat renders.</p>
+        </div>
+      </div>
+
+      <!-- Q66 -->
+      <div class="q-block" data-top20="false" id="q66">
+        <h3 class="question-title"><span class="q-num">66</span> What is `useCallback()`? How is it different from `useMemo()`?</h3>
+        <div class="answer">
+          <p>`useCallback()` is a performance Hook that caches the **function definition** itself between render cycles.</p>
+          <p><strong>Difference:</strong> While `useMemo` caches the calculated *result value* of an execution, `useCallback` caches the *function reference* to prevent unnecessary recreation of callback props passed to child components.</p>
+          <div class="code">const handleClick = useCallback(() => doSomething(id), [id]);</div>
+          <p><strong>Yaad rakho:</strong> Use `useCallback` to prevent child components from re-rendering due to changing function references.</p>
+        </div>
+      </div>
+
+      <!-- Q67 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q67">
+        <h3 class="question-title">
+          <span class="q-num">67</span> What is `useContext()`? How does it help avoid props drilling? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>`useContext()` is a Hook that lets components <span class="hl">access global context states directly</span>, bypassing intermediate child components entirely.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It allows deeply nested components to consume shared values (such as active themes or user settings) directly from a centralized context provider, eliminating props drilling.</p>
+          
+          <div class="diagram-wrapper">
+            <svg class="sketch-svg" width="340" height="120" viewBox="0 0 340 120">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Context API consumer bypass visual representation -->
+                <rect x="20" y="10" width="90" height="30" rx="3" fill="#bbf7d0" />
+                <rect x="20" y="80" width="90" height="30" rx="3" />
+                <path d="M 65 40 L 65 80" stroke-dasharray="3,3" />
+                
+                <path d="M 120 25 L 210 25" stroke="green" stroke-width="2" marker-end="arrow"/>
+                
+                <rect x="230" y="10" width="90" height="30" rx="3" fill="#bbf7d0" />
+                <rect x="230" y="80" width="90" height="30" rx="3" fill="#bfdbfe" />
+                <path d="M 275 40 Q 310 60 275 80" stroke="blue" stroke-width="2" marker-end="arrow" />
+              </g>
+              <g font-family="Caveat" font-size="13" fill="currentColor">
+                <text x="35" y="30">Provider</text>
+                <text x="45" y="100">Child</text>
+                <text x="135" y="15" fill="green">Bypass</text>
+                <text x="245" y="30">Provider</text>
+                <text x="245" y="100">Child</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Yaad rakho:</strong> Context API provides a lightweight, built-in alternative to Redux for managing global state.</p>
+        </div>
+      </div>
+
+      <!-- Q68 -->
+      <div class="q-block" data-top20="false" id="q68">
+        <h3 class="question-title"><span class="q-num">68</span> What is `useReducer()`? How is it different from `useState()`?</h3>
+        <div class="answer">
+          <p>`useReducer()` is an alternative Hook for managing complex component state using reducer functions.</p>
+          <p><strong>Difference:</strong> `useState` is best for simple, independent values. `useReducer` is optimized for managing complex, interdependent state structures where updates depend on previous state actions (resembling Redux-style action dispatch loops).</p>
+          <p><strong>Yaad rakho:</strong> Use `useReducer` to manage state cleanly as your component logic grows complex.</p>
+        </div>
+      </div>
+
+      <!-- Q69 -->
+      <div class="q-block" data-top20="false" id="q69">
+        <h3 class="question-title"><span class="q-num">69</span> Can you create your own custom Hooks? Give a simple example.</h3>
+        <div class="answer">
+          <p>Yes, you can extract shared component logic into reusable **custom Hooks**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Group common state and lifecycle Hooks inside a custom function that other components can import and reuse cleanly.</p>
+          <div class="code">// Custom Hook sharing window width state
+const useWindowWidth = () => {
+    const [width, setWidth] = useState(window.innerWidth);
+    useEffect(() => {
+        const handleResize = () => setWidth(window.innerWidth);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+    return width;
+};</div>
+          <p><strong>Yaad rakho:</strong> Custom Hooks isolate complex logic, making your components cleaner and easier to test.</p>
+        </div>
+      </div>
+
+      <!-- Q70 -->
+      <div class="q-block" data-top20="false" id="q70">
+        <h3 class="question-title"><span class="q-num">70</span> What naming convention must custom Hooks follow and why?</h3>
+        <div class="answer">
+          <p>Custom Hooks must strictly start with the **`use` prefix** (such as `useFetch` or `useAuth`).</p>
+          <p><strong>Why?</strong> This naming convention notifies React's linter plugin to enforce the rules of Hooks (such as preventing Hooks from being called inside conditional blocks or loops) on your custom functions.</p>
+          <p><strong>Yaad rakho:</strong> Always prefix custom Hooks with `use` to maintain clean linter checks and prevent runtime bugs.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 5: Event Handling
+         ============================================== -->
+    <div id="sec5">
+      <h2 class="section-title">📓 SECTION 5: Event Handling</h2>
+
+      <!-- Q71 -->
+      <div class="q-block" data-top20="false" id="q71">
+        <h3 class="question-title"><span class="q-num">71</span> How do you handle events in React?</h3>
+        <div class="answer">
+          <p>Event handling in React is similar to standard HTML but uses **camelCase** naming and passes function references directly.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Instead of passing string execution code, you bind direct event handler function references in curly brackets.</p>
+          <div class="code">// React event handler reference:
+&lt;button onClick={handleClick}&gt;Submit&lt;/button&gt;</div>
+          <p><strong>Yaad rakho:</strong> React event names are camelCased (e.g., `onClick`, `onChange`, `onSubmit`).</p>
+        </div>
+      </div>
+
+      <!-- Q72 -->
+      <div class="q-block" data-top20="false" id="q72">
+        <h3 class="question-title"><span class="q-num">72</span> What is the difference between event handling in HTML and React?</h3>
+        <div class="answer">
+          <p>HTML and React manage event names, references, and execution slightly differently.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>Standard HTML</th>
+                <th>Modern React</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Naming</td>
+                <td>Lowercase string signatures (e.g., <code>onclick</code>)</td>
+                <td>CamelCase attributes (e.g., <code>onClick</code>)</td>
+              </tr>
+              <tr>
+                <td>Handler</td>
+                <td>Passed as inline execution strings (e.g., <code>"run()"</code>)</td>
+                <td>Passed as direct function references (e.g., <code>{run}</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> React compiles event attributes into optimized Synthetic Events under the hood.</p>
+        </div>
+      </div>
+
+      <!-- Q73 -->
+      <div class="q-block" data-top20="false" id="q73">
+        <h3 class="question-title"><span class="q-num">73</span> What is a Synthetic Event in React?</h3>
+        <div class="answer">
+          <p>A Synthetic Event is a cross-browser wrapper around the browser's native event object, ensuring consistent behavior across all browsers.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Different browsers handle events differently. React normalizes these differences into a single, uniform API, improving application stability.</p>
+          <p><strong>Yaad rakho:</strong> Access native browser events anytime using the `e.nativeEvent` attribute if needed.</p>
+        </div>
+      </div>
+
+      <!-- Q74 -->
+      <div class="q-block" data-top20="false" id="q74">
+        <h3 class="question-title"><span class="q-num">74</span> How do you pass arguments to an event handler in React?</h3>
+        <div class="answer">
+          <p>To pass custom arguments to an event handler, wrap the handler in an anonymous arrow function.</p>
+          <div class="code">&lt;button onClick={() => deleteItem(id)}&gt;Delete&lt;/button&gt;</div>
+          <p><strong>Yaad rakho:</strong> Direct calls (e.g., `onClick={deleteItem(id)}`) execute instantly during component rendering; always wrap them in arrow functions to delay execution until the click occurs.</p>
+        </div>
+      </div>
+
+      <!-- Q75 -->
+      <div class="q-block" data-top20="false" id="q75">
+        <h3 class="question-title"><span class="q-num">75</span> What does `e.preventDefault()` do in React?</h3>
+        <div class="answer">
+          <p>`e.preventDefault()` cancels the browser's default action associated with an event (such as reloading the page on form submission).</p>
+          <div class="code">const handleSubmit = (e) => {
+    e.preventDefault(); -- stops standard browser page reload
+};</div>
+          <p><strong>Yaad rakho:</strong> Always call `e.preventDefault()` on form submissions to handle updates within your single-page application smoothly.</p>
+        </div>
+      </div>
+
+      <!-- Q76 -->
+      <div class="q-block" data-top20="false" id="q76">
+        <h3 class="question-title"><span class="q-num">76</span> How does event binding work in class components vs functional components?</h3>
+        <div class="answer">
+          <p>Class components require binding handler scopes explicitly inside the constructor, whereas functional components bind references natively.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Class methods lose their `this` scope when passed as callbacks. Functional components run within plain JavaScript function scopes, eliminating binding issues entirely.</p>
+          <p><strong>Yaad rakho:</strong> Functional components make event binding simpler and less error-prone.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 6: Conditional Rendering and Lists
+         ============================================== -->
+    <div id="sec6">
+      <h2 class="section-title">📒 SECTION 6: Conditional Rendering and Lists</h2>
+
+      <!-- Q77 -->
+      <div class="q-block" data-top20="false" id="q77">
+        <h3 class="question-title"><span class="q-num">77</span> How do you conditionally render elements in React?</h3>
+        <div class="answer">
+          <p>You can conditionally render different JSX elements based on your component's state using standard JavaScript operators.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Use standard conditional structures (like if-statements, ternary operators, or logical AND `&&` checks) inside your components to update the UI on the fly.</p>
+          <p><strong>Yaad rakho:</strong> Simple conditions keep your components clean and easy to read.</p>
+        </div>
+      </div>
+
+      <!-- Q78 -->
+      <div class="q-block" data-top20="false" id="q78">
+        <h3 class="question-title"><span class="q-num">78</span> What are the different techniques for conditional rendering?</h3>
+        <div class="answer">
+          <p>React developers use several techniques for conditional rendering depending on the complexity of their conditions:</p>
+          <ul class="bullets">
+            <li><strong>Ternary Operator (e.g., `condition ? trueJSX : falseJSX`):</strong> Best for simple, inline, either-or conditions.</li>
+            <li><strong>Logical AND (e.g., `condition && trueJSX`):</strong> Best for rendering elements only when a specific condition is True.</li>
+            <li><strong>If-Else Block:</strong> Best for complex conditions, written before returning JSX from your component.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Choose the technique that keeps your component templates readable and maintainable.</p>
+        </div>
+      </div>
+
+      <!-- Q79 -->
+      <div class="q-block" data-top20="false" id="q79">
+        <h3 class="question-title"><span class="q-num">79</span> How do you render a list of items in React?</h3>
+        <div class="answer">
+          <p>You can render list items dynamically by mapping over arrays and returning JSX elements from your loop.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Use the native `.map()` array function to loop through your data, returning a styled component for each element in the array.</p>
+          <div class="code">const items = ['React', 'Vue', 'Angular'];
+return &lt;ul&gt;{items.map(item =&gt; &lt;li key={item}&gt;{item}&lt;/li&gt;)}&lt;/ul&gt;;</div>
+          <p><strong>Yaad rakho:</strong> Always map array elements to JSX returned directly from your loop.</p>
+        </div>
+      </div>
+
+      <!-- Q80 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q80">
+        <h3 class="question-title">
+          <span class="q-num">80</span> What is the `key` prop in React? Why is it important when rendering lists? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>The `key` prop is a <span class="hl">unique identifier</span> assigned to list elements to help React track and update items efficiently.</p>
+          <p><strong>Matlab yeh hai ki:</strong> When items are added, deleted, or reordered, React uses this key to identify which elements changed, updating only those specific list items instead of re-rendering the entire list.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Omitting key props can cause performance issues and styling bugs when reordering lists, as React struggles to track the state of individual elements.
+          </div>
+          <p><strong>Yaad rakho:</strong> Always assign unique, stable key props (like database IDs) to elements inside your lists.</p>
+        </div>
+      </div>
+
+      <!-- Q81 -->
+      <div class="q-block" data-top20="false" id="q81">
+        <h3 class="question-title"><span class="q-num">81</span> Why should you avoid using the array index as a key?</h3>
+        <div class="answer">
+          <p>Using the array index as a key is discouraged because indices are not stable identifiers.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If you add, delete, or reorder list items, their indices will change. This can confuse React's virtual DOM diffing engine, causing state rendering bugs and unnecessary calculations.</p>
+          <p><strong>Yaad rakho:</strong> Use stable, unique identifiers (like unique string IDs or hashes) to keep your list rendering reliable.</p>
+        </div>
+      </div>
+
+      <!-- Q82 -->
+      <div class="q-block" data-top20="false" id="q82">
+        <h3 class="question-title"><span class="q-num">82</span> What happens if you don't provide a key when rendering a list?</h3>
+        <div class="answer">
+          <p>If you omit key props when rendering lists, React will fallback to using the array index as a key by default, displaying a console warning.</p>
+          <p><strong>Matlab yeh hai ki:</strong> While your list may render, it can suffer from performance issues and unexpected state bugs during updates.</p>
+          <p><strong>Yaad rakho:</strong> Always assign unique, stable keys to avoid console warnings and protect list performance.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 7: Lifecycle and Rendering
+         ============================================== -->
+    <div id="sec7">
+      <h2 class="section-title">⚛️ SECTION 7: Lifecycle and Rendering</h2>
+
+      <!-- Q83 -->
+      <div class="q-block" data-top20="false" id="q83">
+        <h3 class="question-title"><span class="q-num">83</span> What is the component lifecycle in React?</h3>
+        <div class="answer">
+          <p>The Component Lifecycle describes the complete operational lifecycle of a component, from initialization to removal from the page.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It tracks the component across three main execution phases:</p>
+          <ul class="bullets">
+            <li><strong>Mounting:</strong> Creating the component and rendering it on the page.</li>
+            <li><strong>Updating:</strong> Recalculating and re-rendering the component in response to state or prop changes.</li>
+            <li><strong>Unmounting:</strong> Cleaning up and removing the component from the page.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Functional components manage these lifecycle phases cleanly using the `useEffect` hook.</p>
+        </div>
+      </div>
+
+      <!-- Q84 -->
+      <div class="q-block" data-top20="false" id="q84">
+        <h3 class="question-title"><span class="q-num">84</span> Name the lifecycle phases of a React class component.</h3>
+        <div class="answer">
+          <p>Class components categorize lifecycle phases into three distinct execution stages: **Mounting, Updating, and Unmounting**.</p>
+          <p><strong>Yaad rakho:</strong> Each phase runs specific lifecycle methods (such as `componentDidMount` and `componentWillUnmount`) sequentially.</p>
+        </div>
+      </div>
+
+      <!-- Q85 -->
+      <div class="q-block" data-top20="false" id="q85">
+        <h3 class="question-title"><span class="q-num">85</span> What are the most commonly used lifecycle methods?</h3>
+        <div class="answer">
+          <p>Class components rely on three core lifecycle methods to manage side-effects and cleanup:</p>
+          <ul class="bullets">
+            <li>`componentDidMount()`: Runs once immediately after the component mounts, perfect for API calls.</li>
+            <li>`componentDidUpdate()`: Runs after state or prop updates occur, useful for reacting to changes.</li>
+            <li>`componentWillUnmount()`: Runs right before the component unmounts, used to clear listeners and timers.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Functional components consolidate all three methods into a single, clean `useEffect` hook.</p>
+        </div>
+      </div>
+
+      <!-- Q86 -->
+      <div class="q-block" data-top20="false" id="q86">
+        <h3 class="question-title"><span class="q-num">86</span> What is `componentDidMount()`? What is its Hook equivalent?</h3>
+        <div class="answer">
+          <p>`componentDidMount()` is a class lifecycle method that executes once immediately after the component is rendered on the page.</p>
+          <p><strong>Hook Equivalent:</strong> Use the **`useEffect` hook with an empty dependency array `[]`** to replicate this behavior in functional components.</p>
+          <div class="code">useEffect(() => {
+    // Equiv to componentDidMount
+}, []);</div>
+          <p><strong>Yaad rakho:</strong> This mount phase is the safest place to fetch initial data and configure subscriptions.</p>
+        </div>
+      </div>
+
+      <!-- Q87 -->
+      <div class="q-block" data-top20="false" id="q87">
+        <h3 class="question-title"><span class="q-num">87</span> What is `componentDidUpdate()`?</h3>
+        <div class="answer">
+          <p>`componentDidUpdate()` is a class method that executes immediately after component updates (such as state or prop changes) are rendered.</p>
+          <p><strong>Hook Equivalent:</strong> Replicate this in functional components using `useEffect` with variables in the dependency array (e.g., `[value]`).</p>
+          <p><strong>Yaad rakho:</strong> Use this phase to sync data updates with external APIs or browser services.</p>
+        </div>
+      </div>
+
+      <!-- Q88 -->
+      <div class="q-block" data-top20="false" id="q88">
+        <h3 class="question-title"><span class="q-num">88</span> What is `componentWillUnmount()`? When would you use it?</h3>
+        <div class="answer">
+          <p>`componentWillUnmount()` is a class method that executes immediately before a component is removed from the DOM and destroyed.</p>
+          <p><strong>When to use:</strong> Use this phase to perform necessary cleanups (such as clearing intervals, canceling active API requests, or removing event listeners) to prevent memory leaks.</p>
+          <p><strong>Yaad rakho:</strong> Replicate this cleanup in functional components by returning a callback function from your `useEffect` wrapper.</p>
+        </div>
+      </div>
+
+      <!-- Q89 -->
+      <div class="q-block" data-top20="false" id="q89">
+        <h3 class="question-title"><span class="q-num">89</span> What is reconciliation in React?</h3>
+        <div class="answer">
+          <p>Reconciliation is the process React uses to update the browser's Real DOM efficiently.</p>
+          <p><strong>Matlab yeh hai ki:</strong> When states change, React recalculates the component tree, compares the new Virtual DOM against the previous version, and applies only the minimum required modifications to the Real DOM using its optimized diffing algorithm.</p>
+          <p><strong>Yaad rakho:</strong> Reconciliation keeps DOM updates fast and efficient, even for complex, dynamic applications.</p>
+        </div>
+      </div>
+
+      <!-- Q90 -->
+      <div class="q-block" data-top20="false" id="q90">
+        <h3 class="question-title"><span class="q-num">90</span> What is the diffing algorithm in React?</h3>
+        <div class="answer">
+          <p>The Diffing Algorithm is the O(n) heuristic search engine React uses to compare and identify changes between two Virtual DOM trees.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It assumes elements of different types will generate different trees, and list items require unique keys to be tracked accurately across updates.</p>
+          <p><strong>Yaad rakho:</strong> This smart heuristic design allows React to calculate UI updates instantly, keeping performance high.</p>
+        </div>
+      </div>
+
+      <!-- Q91 -->
+      <div class="q-block" data-top20="false" id="q91">
+        <h3 class="question-title"><span class="q-num">91</span> What triggers a re-render in React?</h3>
+        <div class="answer">
+          <p>Re-renders in React are triggered by three core events:</p>
+          <ul class="bullets">
+            <li><strong>State Updates:</strong> Modifying a component's local state variables.</li>
+            <li><strong>Prop Modifications:</strong> The parent component passing new or updated prop values down.</li>
+            <li><strong>Parent Re-renders:</strong> If a parent component re-renders, all of its nested child components are re-rendered automatically.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Minimizing unnecessary re-renders is key to keeping your application fast and performant.</p>
+        </div>
+      </div>
+
+      <!-- Q92 -->
+      <div class="q-block" data-top20="false" id="q92">
+        <h3 class="question-title"><span class="q-num">92</span> What is `React.StrictMode` and what does it do?</h3>
+        <div class="answer">
+          <p>`React.StrictMode` is a development-only helper wrapper that flags potential problems and bugs in your application code.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It purposefully double-invokes certain lifecycle methods and Hooks (like `useEffect`) in development to expose unintended side-effects and memory leaks.</p>
+          <p><strong>Yaad rakho:</strong> StrictMode is ignored entirely in production builds, ensuring it does not affect application performance.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 8: Routing
+         ============================================== -->
+    <div id="sec8">
+      <h2 class="section-title">🛣️ SECTION 8: Routing</h2>
+
+      <!-- Q93 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q93">
+        <h3 class="question-title">
+          <span class="q-num">93</span> What is React Router? Why do we need it? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>React Router is the standard declarative routing library used to <span class="hl">manage navigation and pages</span> in single-page applications.</p>
+          <p><strong>Matlab yeh hai ki:</strong> React lacks native routing capabilities. React Router maps different URLs to specific components, loading and rendering the correct component instantly without reloading the browser page.</p>
+          <div class="code">&lt;Route path="/about" element={&lt;About /&gt;} /&gt; -- routes URL to component</div>
+          <p><strong>Yaad rakho:</strong> It allows you to build SPAs that retain standard browser behaviors (such as back and forward navigation) cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q94 -->
+      <div class="q-block" data-top20="false" id="q94">
+        <h3 class="question-title"><span class="q-num">94</span> What is the difference between `BrowserRouter` and `HashRouter`?</h3>
+        <div class="answer">
+          <p>Both manage page routing in your application but use different URL formats:</p>
+          <ul class="bullets">
+            <li><strong>`BrowserRouter`:</strong> Uses modern HTML5 History APIs to display clean URLs (e.g., `/about`). Requires server-side routing support to handle reloads correctly.</li>
+            <li><strong>`HashRouter`:</strong> Appends route paths to hashes (e.g., `/#/about`), managing routing within the client browser entirely. Useful for legacy hosting servers that lack routing support.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Standardize on `BrowserRouter` for clean, professional, and SEO-friendly URLs.</p>
+        </div>
+      </div>
+
+      <!-- Q95 -->
+      <div class="q-block" data-top20="false" id="q95">
+        <h3 class="question-title"><span class="q-num">95</span> What are `Route`, `Switch`/`Routes`, and `Link` components?</h3>
+        <div class="answer">
+          <p>These components work together to structure navigation inside your application:</p>
+          <ul class="bullets">
+            <li><strong>`Routes` / `Switch`:</strong> Wraps and monitors defined paths, rendering only the first route that matches the current browser URL.</li>
+            <li><strong>`Route`:</strong> Defines a specific URL path and maps it to a component (e.g., `path="/profile"`).</li>
+            <li><strong>`Link`:</strong> Renders a navigation element, updating the browser URL on click without reloading the page.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Combining these components allows you to manage routing cleanly in single-page applications.</p>
+        </div>
+      </div>
+
+      <!-- Q96 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q96">
+        <h3 class="question-title">
+          <span class="q-num">96</span> What is the difference between `<Link>` and `<a>` tag in React? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Both render clickable navigation elements but handle routing and page reloads differently.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Standard Anchor `<a>` Tag</th>
+                <th>React Router `<Link>` Component</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Page Reload</td>
+                <td>Forces a full browser reload, rebuilding application state.</td>
+                <td>Navigates instantly without reloads, preserving active state.</td>
+              </tr>
+              <tr>
+                <td>Routing Speed</td>
+                <td>Slower; requires reloading and refetching resources.</td>
+                <td>Extremely fast; renders components instantly on the client.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use `<Link>` for all internal navigation, and `<a>` tags for linking to external websites.</p>
+        </div>
+      </div>
+
+      <!-- Q97 -->
+      <div class="q-block" data-top20="false" id="q97">
+        <h3 class="question-title"><span class="q-num">97</span> What is `<NavLink>` and how is it different from `<Link>`?</h3>
+        <div class="answer">
+          <p>`<NavLink>` is a specialized navigation component that adds an `active` CSS class to the element when its path matches the current URL.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It provides a simple way to highlight active pages in navigation bars or menus automatically.</p>
+          <div class="code">&lt;NavLink to="/home" className={({ isActive }) =&gt; isActive ? 'active' : ''}&gt;Home&lt;/NavLink&gt;</div>
+          <p><strong>Yaad rakho:</strong> Use `<NavLink>` to build interactive navigation menus with active page indicator styles.</p>
+        </div>
+      </div>
+
+      <!-- Q98 -->
+      <div class="q-block" data-top20="false" id="q98">
+        <h3 class="question-title"><span class="q-num">98</span> How do you implement dynamic routing/URL parameters in React Router?</h3>
+        <div class="answer">
+          <p>Define dynamic route paths by adding a **colon prefix** before your parameter variables.</p>
+          <div class="code">// Dynamic route configuration
+&lt;Route path="/user/:userId" element={&lt;UserProfile /&gt;} /&gt;</div>
+          <p><strong>Yaad rakho:</strong> The parameter's value can be accessed inside the mapped component using the `useParams` hook.</p>
+        </div>
+      </div>
+
+      <!-- Q99 -->
+      <div class="q-block" data-top20="false" id="q99">
+        <h3 class="question-title"><span class="q-num">99</span> What is the `useNavigate()` (or `useHistory()`) hook?</h3>
+        <div class="answer">
+          <p>`useNavigate()` is a Hook that lets you trigger page navigation programmatically (such as redirecting users after logging in).</p>
+          <div class="code">const navigate = useNavigate();
+const loginUser = () => {
+    authenticate();
+    navigate("/dashboard"); // redirects programmatically
+};</div>
+          <p><strong>Yaad rakho:</strong> In React Router v6+, the legacy `useHistory()` hook was replaced by `useNavigate()` for simpler routing management.</p>
+        </div>
+      </div>
+
+      <!-- Q100 -->
+      <div class="q-block" data-top20="false" id="q100">
+        <h3 class="question-title"><span class="q-num">100</span> What is the `useParams()` hook?</h3>
+        <div class="answer">
+          <p>`useParams()` is a Hook that extracts dynamic URL parameter keys and values from the current route path.</p>
+          <div class="code">const { userId } = useParams(); // extracts parameters from active URL path</div>
+          <p><strong>Yaad rakho:</strong> Use `useParams` to fetch and load specific user or product records dynamically based on active URL parameters.</p>
+        </div>
+      </div>
+
+      <!-- Q101 -->
+      <div class="q-block" data-top20="false" id="q101">
+        <h3 class="question-title"><span class="q-num">101</span> How do you implement a 404/Not Found page in React?</h3>
+        <div class="answer">
+          <p>Create a catch-all route mapping any unmatched URL paths to a fallback 404 component using an **asterisk wildcard (`*`)**.</p>
+          <div class="code">&lt;Route path="*" element={&lt;NotFound404 /&gt;} /&gt; -- catches all invalid paths</div>
+          <p><strong>Yaad rakho:</strong> Place the wildcard route at the very bottom of your routing configuration to catch any unmatched URLs.</p>
+        </div>
+      </div>
+
+      <!-- Q102 -->
+      <div class="q-block" data-top20="false" id="q102">
+        <h3 class="question-title"><span class="q-num">102</span> What is nested routing in React Router?</h3>
+        <div class="answer">
+          <p>Nested Routing is a pattern of defining sub-routes inside parent components to manage complex, nested UI layouts.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It allows you to display nested views (such as sub-pages inside a dashboard) while retaining the parent layout on the screen.</p>
+          <p><strong>Yaad rakho:</strong> Place the `<Outlet />` component inside your parent layout to render nested sub-components cleanly.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 9: State Management
+         ============================================== -->
+    <div id="sec9">
+      <h2 class="section-title">🗂️ SECTION 9: State Management</h2>
+
+      <!-- Q103 -->
+      <div class="q-block" data-top20="false" id="q103">
+        <h3 class="question-title"><span class="q-num">103</span> What is state management and why is it important in React?</h3>
+        <div class="answer">
+          <p>State Management is the practice of organizing and syncing data states across multiple components in your application.</p>
+          <p><strong>Why is it important?</strong> As applications scale, sharing user authentication states, shopping cart data, or theme settings across different pages using only props becomes difficult and error-prone.</p>
+          <p><strong>Yaad rakho:</strong> Clean state management keeps your data consistent across all components and pages.</p>
+        </div>
+      </div>
+
+      <!-- Q104 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q104">
+        <h3 class="question-title">
+          <span class="q-num">104</span> What is the Context API? How do you use it? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>The Context API is a built-in state management tool used to share global states (such as active theme styles) across your application without props drilling.</p>
+          <p><strong>How to use:</strong> Create your context, wrap your parent layout in a context provider, and consume those shared values inside child components using the `useContext` hook.</p>
+          <div class="code">const ThemeContext = createContext("light");
+// Provider wraps components
+&lt;ThemeContext.Provider value="dark"&gt; ... &lt;/ThemeContext.Provider&gt;</div>
+          <p><strong>Yaad rakho:</strong> The Context API is a lightweight, built-in solution perfect for managing moderate-scale global state.</p>
+        </div>
+      </div>
+
+      <!-- Q105 -->
+      <div class="q-block" data-top20="false" id="q105">
+        <h3 class="question-title"><span class="q-num">105</span> What is a Provider and Consumer in Context API?</h3>
+        <div class="answer">
+          <p>These components manage how data is distributed and consumed within the Context API:</p>
+          <ul class="bullets">
+            <li><strong>Provider:</strong> Wraps your component tree, declaring and publishing global state values to all child components.</li>
+            <li><strong>Consumer:</strong> A legacy component wrapper used to fetch and read published values (replaced by the simpler `useContext` hook in modern functional components).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Use the `useContext` hook instead of consumer components to keep your code clean and readable.</p>
+        </div>
+      </div>
+
+      <!-- Q106 -->
+      <div class="q-block" data-top20="false" id="q106">
+        <h3 class="question-title"><span class="q-num">106</span> What is Redux? Why would you use it over Context API?</h3>
+        <div class="answer">
+          <p>Redux is a highly structured, external state management library that stores all application data in a single, centralized state store.</p>
+          <p><strong>Why choose Redux?</strong> While the Context API triggers re-renders across all child components whenever any value changes, Redux optimizes updates, re-rendering only components whose subscribed values change. This makes it ideal for managing highly complex states in massive, high-throughput applications.</p>
+          <p><strong>Yaad rakho:</strong> Redux ensures stable performance and reliable state tracking for enterprise-scale applications.</p>
+        </div>
+      </div>
+
+      <!-- Q107 -->
+      <div class="q-block" data-top20="false" id="q107">
+        <h3 class="question-title"><span class="q-num">107</span> What are the core principles of Redux?</h3>
+        <div class="answer">
+          <p>Redux architecture relies on three core operational principles:</p>
+          <ul class="bullets">
+            <li><strong>Single Source of Truth:</strong> The entire application state is stored in a single centralized state store object.</li>
+            <li><strong>State is Read-Only:</strong> You cannot modify state directly; updates are triggered only by dispatching structured action payloads.</li>
+            <li><strong>Changes are Pure:</strong> State modifications are calculated using pure functions (reducers) that return a new state object without mutating the original.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Following these principles keeps state modifications predictable and easy to debug.</p>
+        </div>
+      </div>
+
+      <!-- Q108 -->
+      <div class="q-block" data-top20="false" id="q108">
+        <h3 class="question-title"><span class="q-num">108</span> What are actions, reducers, and the store in Redux?</h3>
+        <div class="answer">
+          <p>These components manage state modifications in Redux:</p>
+          <ul class="bullets">
+            <li><strong>Actions:</strong> Plain JavaScript objects that describe a state update request (e.g., `{ type: "INCREMENT" }`).</li>
+            <li><strong>Reducers:</strong> Pure functions that accept the current state and action, calculate changes, and return a new state object.</li>
+            <li><strong>Store:</strong> The centralized container that holds your global state object and coordinates updates.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Redux is built on this structured, one-way data update flow.</p>
+        </div>
+      </div>
+
+      <!-- Q109 -->
+      <div class="q-block" data-top20="false" id="q109">
+        <h3 class="question-title"><span class="q-num">109</span> What is the Redux data flow?</h3>
+        <div class="answer">
+          <p>Redux uses a strict, unidirectional data flow sequence to manage updates:</p>
+          <p><strong>The Data Flow:</strong> A user clicks a button -> triggers dispatching an **Action** -> the centralized **Store** passes this request to the designated **Reducer** -> the reducer calculates and returns the updated **State** -> the store notifies all subscribed components to re-render.</p>
+          <p><strong>Yaad rakho:</strong> This one-way loop ensures state modifications are easy to track and debug.</p>
+        </div>
+      </div>
+
+      <!-- Q110 -->
+      <div class="q-block" data-top20="false" id="q110">
+        <h3 class="question-title"><span class="q-num">110</span> What is the difference between Context API and Redux?</h3>
+        <div class="answer">
+          <p>Both manage global state but differ in scale, performance, and structure.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>Built-in Context API</th>
+                <th>External Redux Store</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Setup</td>
+                <td>Simple; no external libraries or boilerplate required</td>
+                <td>Complex; requires packages and structured boilerplate</td>
+              </tr>
+              <tr>
+                <td>Performance</td>
+                <td>Triggers re-renders across all consumers on update</td>
+                <td>Optimized; updates only subscribed components</td>
+              </tr>
+              <tr>
+                <td>Target Scale</td>
+                <td>Best for small-to-moderate applications</td>
+                <td>Best for complex, high-throughput enterprise apps</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use Context API for simple global states, and Redux for high-performance enterprise applications.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 10: Styling
+         ============================================== -->
+    <div id="sec10">
+      <h2 class="section-title">🎨 SECTION 10: Styling</h2>
+
+      <!-- Q111 -->
+      <div class="q-block" data-top20="false" id="q111">
+        <h3 class="question-title"><span class="q-num">111</span> What are the different ways to style components in React?</h3>
+        <div class="answer">
+          <p>React supports several styling techniques to customize your component layouts:</p>
+          <ul class="bullets">
+            <li><strong>Regular CSS / Sass:</strong> Traditional stylesheets imported into components.</li>
+            <li><strong>CSS Modules:</strong> Localized stylesheets that prevent class name conflicts.</li>
+            <li><strong>Inline Styles:</strong> Dynamic styles defined as JavaScript objects directly on elements.</li>
+            <li><strong>CSS-in-JS (e.g., Styled Components):</strong> Writing CSS directly inside JavaScript files.</li>
+            <li><strong>Utility-First Frameworks (e.g., Tailwind CSS):</strong> Speeding up layout design using utility classes.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Tailwind CSS and CSS Modules are highly popular in modern development pipelines.</p>
+        </div>
+      </div>
+
+      <!-- Q112 -->
+      <div class="q-block" data-top20="false" id="q112">
+        <h3 class="question-title"><span class="q-num">112</span> What are CSS Modules? How are they different from regular CSS?</h3>
+        <div class="answer">
+          <p>CSS Modules are local stylesheets where class names are scoped locally to prevent global styling conflicts.</p>
+          <p><strong>How they work:</strong> The build compiler appends a unique hash to your class names (e.g., turning `.title` into `.title_xH2a`), isolating your styles to that specific component.</p>
+          <div class="code">import styles from "./Header.module.css";
+return &lt;h1 className={styles.title}&gt;Scoped Styles!&lt;/h1&gt;;</div>
+          <p><strong>Yaad rakho:</strong> CSS Modules let you write simple class names without worrying about global styling conflicts.</p>
+        </div>
+      </div>
+
+      <!-- Q113 -->
+      <div class="q-block" data-top20="false" id="q113">
+        <h3 class="question-title"><span class="q-num">113</span> What is inline styling in React? How is it different from HTML inline styles?</h3>
+        <div class="answer">
+          <p>Inline styles in React are written as **JavaScript objects** rather than raw strings.</p>
+          <p><strong>Key differences:</strong> Styles must be camelCased (e.g., using `backgroundColor` instead of `background-color`) and values are defined as strings.</p>
+          <div class="code">&lt;div style={{ color: 'red', fontSize: '18px' }}&gt;Inline style object&lt;/div&gt;</div>
+          <p><strong>Yaad rakho:</strong> Use inline styles primarily for calculations that change dynamically at runtime.</p>
+        </div>
+      </div>
+
+      <!-- Q114 -->
+      <div class="q-block" data-top20="false" id="q114">
+        <h3 class="question-title"><span class="q-num">114</span> What are styled-components?</h3>
+        <div class="answer">
+          <p>`styled-components` is a CSS-in-JS library that lets you write actual CSS styles inside your JavaScript files using template literals.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It generates styled, reusable component nodes dynamically, supporting prop-based styling modifications cleanly.</p>
+          <p><strong>Yaad rakho:</strong> Styled-components are popular but add compilation overhead compared to utility frameworks like Tailwind CSS.</p>
+        </div>
+      </div>
+
+      <!-- Q115 -->
+      <div class="q-block" data-top20="false" id="q115">
+        <h3 class="question-title"><span class="q-num">115</span> How does `className` differ from `class` in React?</h3>
+        <div class="answer">
+          <p>React uses **`className`** instead of `class` to define CSS classes on JSX elements.</p>
+          <p><strong>Why?</strong> Since JSX compiles down to vanilla JavaScript, using the reserved JS keyword `class` would cause compilation conflicts. React resolved this by using `className` instead.</p>
+          <p><strong>Yaad rakho:</strong> Always use `className` in JSX to prevent compilation conflicts.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 11: API Calls and Async
+         ============================================== -->
+    <div id="sec11">
+      <h2 class="section-title">📡 SECTION 11: API Calls and Async</h2>
+
+      <!-- Q116 -->
+      <div class="q-block" data-top20="false" id="q116">
+        <h3 class="question-title"><span class="q-num">116</span> How do you make API calls in React?</h3>
+        <div class="answer">
+          <p>You can make API calls in React functional components using the `useEffect` hook and the standard `fetch()` API or Axios library.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Fetch data inside your component, save the response in local state variables, and map that data to style elements on the screen.</p>
+          <p><strong>Yaad rakho:</strong> Always manage loading and error states to keep user experiences smooth during slow network requests.</p>
+        </div>
+      </div>
+
+      <!-- Q117 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q117">
+        <h3 class="question-title">
+          <span class="q-num">117</span> In which lifecycle method or Hook should you make API calls? Why? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>You should always run API calls inside the **`useEffect()` hook with an empty dependency array `[]`**.</p>
+          <p><strong>Why?</strong> This ensures the API call executes exactly once when the component is mounted, preventing redundant, slow-running network requests on subsequent render cycles.</p>
+          <div class="callout remember">
+            <div class="callout-title">Remember This 🔖</div>
+            Failing to provide an empty dependency array `[]` will run the API call on every state update, triggering infinite request loops that can crash your server.
+          </div>
+          <p><strong>Yaad rakho:</strong> Always specify an empty dependency array `[]` to ensure initial API calls run exactly once on mount.</p>
+        </div>
+      </div>
+
+      <!-- Q118 -->
+      <div class="q-block" data-top20="false" id="q118">
+        <h3 class="question-title"><span class="q-num">118</span> How do you fetch data using `useEffect()` and `fetch()`/`axios`?</h3>
+        <div class="answer">
+          <p>To fetch data securely, define an asynchronous function inside your `useEffect` wrapper, execute your request, and update local state variables with the response.</p>
+          <div class="code">useEffect(() => {
+    const fetchData = async () => {
+        const response = await fetch("https://api.com/items");
+        const data = await response.json();
+        setList(data); // saves response in state
+    };
+    fetchData();
+}, []);</div>
+          <p><strong>Yaad rakho:</strong> Always call your async wrapper immediately after defining it inside `useEffect` to execute the query safely.</p>
+        </div>
+      </div>
+
+      <!-- Q119 -->
+      <div class="q-block" data-top20="false" id="q119">
+        <h3 class="question-title"><span class="q-num">119</span> What is Axios? How is it different from the Fetch API?</h3>
+        <div class="answer">
+          <p>Axios is a popular, third-party HTTP client library used to simplify network requests in JavaScript applications.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Native Fetch API</th>
+                <th>Axios Library</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Data Parsing</td>
+                <td>Requires manual parsing (e.g., calling <code>.json()</code>)</td>
+                <td>Automatically parses JSON responses into data objects</td>
+              </tr>
+              <tr>
+                <td>Error Handling</td>
+                <td>Treats bad status codes (like 404 or 500) as success</td>
+                <td>Automatically throws errors for bad HTTP status codes</td>
+              </tr>
+              <tr>
+                <td>Features</td>
+                <td>Basic features; requires manual setup</td>
+                <td>Natively supports request interceptors and timeout rules</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use Axios to manage complex API requests and intercepts cleanly in large projects.</p>
+        </div>
+      </div>
+
+      <!-- Q120 -->
+      <div class="q-block" data-top20="false" id="q120">
+        <h3 class="question-title"><span class="q-num">120</span> How do you handle loading, success, and error states during API calls?</h3>
+        <div class="answer">
+          <p>Manage async requests cleanly by defining three dedicated state variables: `data`, `loading`, and `error`.</p>
+          <p><strong>The Strategy:</strong> Set `loading` to True before starting your request. If successful, save the response in your `data` state and set `loading` to False. If it fails, capture the error, update your `error` state, and clear active loading indicators.</p>
+          <div class="code">if (loading) return &lt;Spinner /&gt;;
+if (error) return &lt;ErrorAlert message={error} /&gt;;
+return &lt;DataGrid items={data} /&gt;;</div>
+          <p><strong>Yaad rakho:</strong> Managing loading and error states prevents page errors and keeps user experiences smooth.</p>
+        </div>
+      </div>
+
+      <!-- Q121 -->
+      <div class="q-block" data-top20="false" id="q121">
+        <h3 class="question-title"><span class="q-num">121</span> What is async/await and how do you use it inside `useEffect()`?</h3>
+        <div class="answer">
+          <p>`async/await` is a clean, modern syntax used to write asynchronous JavaScript code that reads like synchronous code.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Never mark your parent `useEffect` callback function as `async` directly (e.g., `useEffect(async () => ...)`). This returns a Promise instead of a cleanup function, which can break React's cleanup cycle.
+          </div>
+          <p><strong>The Solution:</strong> Always define your asynchronous function *inside* the `useEffect` wrapper, executing it immediately after definition.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 12: Comparisons and Trade-offs
+         ============================================== -->
+    <div id="sec12">
+      <h2 class="section-title">⚖️ SECTION 12: Comparisons and Trade-offs</h2>
+
+      <!-- Q122 -->
+      <div class="q-block" data-top20="false" id="q122">
+        <h3 class="question-title"><span class="q-num">122</span> React vs Angular — key differences for a beginner?</h3>
+        <div class="answer">
+          <p>React is a lightweight UI library that lets you import and integrate packages freely. Angular is a full-featured, opinionated enterprise framework that provides everything (routing, state, validation) out of the box.</p>
+          <p><strong>Yaad rakho:</strong> React is easier to learn initially and highly flexible, while Angular enforces strict, standardized patterns from day one.</p>
+        </div>
+      </div>
+
+      <!-- Q123 -->
+      <div class="q-block" data-top20="false" id="q123">
+        <h3 class="question-title"><span class="q-num">123</span> React vs Vue — key differences?</h3>
+        <div class="answer">
+          <p>React uses JSX, combining HTML templates and logic inside your JavaScript code. Vue uses a template-based file format (`SFC`), separating HTML, CSS, and script blocks into distinct sections.</p>
+          <p><strong>Yaad rakho:</strong> Vue provides a simpler transition for developers who prefer traditional HTML/CSS styling, while React offers a powerful, JavaScript-driven development flow.</p>
+        </div>
+      </div>
+
+      <!-- Q124 -->
+      <div class="q-block" data-top20="false" id="q124">
+        <h3 class="question-title"><span class="q-num">124</span> `useState` vs `useReducer` — when to use which?</h3>
+        <div class="answer">
+          <p>Use `useState` for simple, independent state variables (like toggles or text inputs). Choose `useReducer` to manage complex, multi-state objects where updates depend on previous state actions.</p>
+          <p><strong>Yaad rakho:</strong> `useReducer` keeps complex, action-driven state modifications clean and easy to test.</p>
+        </div>
+      </div>
+
+      <!-- Q125 -->
+      <div class="q-block" data-top20="false" id="q125">
+        <h3 class="question-title"><span class="q-num">125</span> `useMemo` vs `useCallback` — what is the difference?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 66. `useMemo` caches the calculated *result value* of an expensive calculation, while `useCallback` caches the *function definition* itself to prevent unnecessary child component re-renders.</p>
+        </div>
+      </div>
+
+      <!-- Q126 -->
+      <div class="q-block" data-top20="false" id="q126">
+        <h3 class="question-title"><span class="q-num">126</span> Context API vs Redux — when to use which?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 110. Use Context API for simple global states (like active themes) to keep setups fast and simple. Choose Redux to manage complex state updates in massive, high-throughput applications requiring optimized performance.</p>
+        </div>
+      </div>
+
+      <!-- Q127 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q127">
+        <h3 class="question-title">
+          <span class="q-num">127</span> Controlled vs Uncontrolled components — trade-offs? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Controlled inputs sync value updates instantly with React state, making them perfect for instant form validation checks. Uncontrolled inputs manage their own state within the browser DOM, offering simpler setups but making dynamic validations difficult.</p>
+          <p><strong>Yaad rakho:</strong> Choose controlled components for standard interactive forms, and uncontrolled inputs when integrating with third-party libraries.</p>
+        </div>
+      </div>
+
+      <!-- Q128 -->
+      <div class="q-block" data-top20="false" id="q128">
+        <h3 class="question-title"><span class="q-num">128</span> Class components vs Functional components — trade-offs?</h3>
+        <div class="answer">
+          <p>Class components are verbose, require managing constructor scopes, and are slow to compile. Functional components are lightweight, easy to write, and use Hooks to manage state cleanly without scoping issues.</p>
+          <p><strong>Yaad rakho:</strong> Standardize on functional components for all new feature development, reserving class components for legacy system maintenance.</p>
+        </div>
+      </div>
+
+      <!-- Q129 -->
+      <div class="q-block" data-top20="false" id="q129">
+        <h3 class="question-title"><span class="q-num">129</span> Client-Side Rendering (CSR) vs Server-Side Rendering (SSR) — what is the difference?</h3>
+        <div class="answer">
+          <p>This comparison focuses on where your application's HTML templates are generated and rendered:</p>
+          <ul class="bullets">
+            <li><strong>Client-Side Rendering (CSR):</strong> The browser downloads a minimal HTML file and generates the visual UI dynamically on the client using JavaScript. Fast to navigate once loaded but suffers from slow initial loads.</li>
+            <li><strong>Server-Side Rendering (SSR):</strong> The server generates and pre-renders the complete HTML page for each request, delivering fully formed pages to the client instantly. Highly beneficial for SEO rankings and fast initial page loads.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Choose SSR (using frameworks like Next.js) for public-facing websites requiring optimized SEO and fast initial load times.</p>
+        </div>
+      </div>
+
+      <!-- Q130 -->
+      <div class="q-block" data-top20="false" id="q130">
+        <h3 class="question-title"><span class="q-num">130</span> `useEffect` vs `componentDidMount` — are they exactly the same?</h3>
+        <div class="answer">
+          <p>No, they are not exactly identical.</p>
+          <p><strong>Difference:</strong> `componentDidMount()` is a class method that runs synchronously immediately after DOM nodes are painted on the screen. `useEffect()` executes asynchronously *after* the browser completes the layout paint cycle, ensuring it does not block active rendering.</p>
+          <p><strong>Yaad rakho:</strong> `useEffect` is faster and more efficient because it avoids blocking the browser's layout paint cycles.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 13: Practical and Scenario-based
+         ============================================== -->
+    <div id="sec13">
+      <h2 class="section-title">🛠️ SECTION 13: Practical Scenarios</h2>
+
+      <!-- Q131 -->
+      <div class="q-block" data-top20="false" id="q131">
+        <h3 class="question-title"><span class="q-num">131</span> How would you build a simple counter application in React?</h3>
+        <div class="answer">
+          <p>Create a basic counter by initializing a state variable using `useState`, with buttons to increment or decrement the count value.</p>
+          <div class="code">const [count, setCount] = useState(0);
+return (
+    &lt;div&gt;
+        &lt;p&gt;Count: {count}&lt;/p&gt;
+        &lt;button onClick={() =&gt; setCount(count + 1)}&gt;Add&lt;/button&gt;
+    &lt;/div&gt;
+);</div>
+          <p><strong>Yaad rakho:</strong> State updates automatically notify React to recalculate and refresh the counter on the screen.</p>
+        </div>
+      </div>
+
+      <!-- Q132 -->
+      <div class="q-block" data-top20="false" id="q132">
+        <h3 class="question-title"><span class="q-num">132</span> How would you build a to-do list app in React?</h3>
+        <div class="answer">
+          <p>Manage to-do lists by storing items inside an array state variable, mapping over the array to render items, and appending new tasks cleanly.</p>
+          <div class="code">const [todos, setTodos] = useState([]);
+const addTodo = (text) => setTodos([...todos, { id: Date.now(), text }]);</div>
+          <p><strong>Yaad rakho:</strong> Use unique, stable keys (like the timestamps) to render list items reliably during updates.</p>
+        </div>
+      </div>
+
+      <!-- Q133 -->
+      <div class="q-block" data-top20="false" id="q133">
+        <h3 class="question-title"><span class="q-num">133</span> How would you create a search/filter feature on a list of items?</h3>
+        <div class="answer">
+          <p>Implement search features by storing the user's active query string in state, filtering your main dataset array, and mapping the filtered results to the screen.</p>
+          <div class="code">const filteredItems = items.filter(item => 
+    item.toLowerCase().includes(query.toLowerCase())
+); // runs filter dynamically on every search keystroke</div>
+          <p><strong>Yaad rakho:</strong> Caching results using `useMemo` prevents unnecessary calculations on large datasets.</p>
+        </div>
+      </div>
+
+      <!-- Q134 -->
+      <div class="q-block" data-top20="false" id="q134">
+        <h3 class="question-title"><span class="q-num">134</span> How would you handle form input and form submission in React?</h3>
+        <div class="answer">
+          <p>Handle form input values dynamically using controlled state variables, and process form submissions securely by canceling default browser reloads.</p>
+          <div class="code">const handleSubmit = (e) => {
+    e.preventDefault(); // stops browser reload
+    submitPayload(formData); // submits form data securely
+};</div>
+          <p><strong>Yaad rakho:</strong> Preventing page reloads keeps form transitions fast and responsive within your single-page app.</p>
+        </div>
+      </div>
+
+      <!-- Q135 -->
+      <div class="q-block" data-top20="false" id="q135">
+        <h3 class="question-title"><span class="q-num">135</span> How would you toggle a modal or dropdown visibility using React state?</h3>
+        <div class="answer">
+          <p>Manage dropdown visibility by defining a boolean state variable and rendering elements on the screen conditionally.</p>
+          <div class="code">const [isOpen, setIsOpen] = useState(false);
+return (
+    &lt;div&gt;
+        &lt;button onClick={() =&gt; setIsOpen(!isOpen)}&gt;Toggle&lt;/button&gt;
+        {isOpen && &lt;DropdownMenu /&gt;} -- renders menu only when open is true
+    &lt;/div&gt;
+);</div>
+          <p><strong>Yaad rakho:</strong> Conditional rendering is the simplest way to display dynamic UI elements on demand.</p>
+        </div>
+      </div>
+
+      <!-- Q136 -->
+      <div class="q-block" data-top20="false" id="q136">
+        <h3 class="question-title"><span class="q-num">136</span> If a component is re-rendering too many times, how would you debug it?</h3>
+        <div class="answer">
+          <p>When debugging excessive component re-renders, follow this checklist:</p>
+          <ul class="bullets">
+            <li>Verify you are not setting state directly inside the rendering lifecycle flow of your component.</li>
+            <li>Ensure event handlers are passed as function references rather than direct execution calls.</li>
+            <li>Use the Profiler tab in React DevTools to isolate and identify which components are causing frequent renders.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Preventing unnecessary re-renders is key to keeping your application fast and responsive.</p>
+        </div>
+      </div>
+
+      <!-- Q137 -->
+      <div class="q-block" data-top20="false" id="q137">
+        <h3 class="question-title"><span class="q-num">137</span> How would you display data fetched from a REST API in a component?</h3>
+        <div class="answer">
+          <p>Fetch your data inside a `useEffect` hook on mount, save the response in state, and map over the array to render items cleanly.</p>
+          <div class="code">return &lt;div&gt;{list.map(item =&gt; &lt;Row key={item.id} data={item} /&gt;)}&lt;/div&gt;;</div>
+          <p><strong>Yaad rakho:</strong> Map each record to a styled component containing unique, stable key attributes.</p>
+        </div>
+      </div>
+
+      <!-- Q138 -->
+      <div class="q-block" data-top20="false" id="q138">
+        <h3 class="question-title"><span class="q-num">138</span> How would you implement a dark mode/light mode toggle?</h3>
+        <div class="answer">
+          <p>Implement theme toggles by defining a shared theme state variable inside Context Provider wrappers, allowing any component to toggle the global theme cleanly.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Child components read the active theme and toggle it, updating the global stylesheet on the fly.</p>
+          <p><strong>Yaad rakho:</strong> Context providers make it easy to share global configurations across your entire application.</p>
+        </div>
+      </div>
+
+      <!-- Q139 -->
+      <div class="q-block" data-top20="false" id="q139">
+        <h3 class="question-title"><span class="q-num">139</span> How would you show a loading spinner while data is being fetched?</h3>
+        <div class="answer">
+          <p>Manage loading states cleanly using a dedicated boolean state variable to show spinner components conditionally during slow requests.</p>
+          <div class="code">if (loading) return &lt;LoadingSpinner /&gt;;
+return &lt;ContentGrid data={content} /&gt;;</div>
+          <p><strong>Yaad rakho:</strong> Displaying clear loading indicators prevents page confusion and keeps user experiences smooth.</p>
+        </div>
+      </div>
+
+      <!-- Q140 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q140">
+        <h3 class="question-title">
+          <span class="q-num">140</span> A child component needs to update the parent's state — how do you handle this? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>To let a child update the parent's state, pass a **state-updater callback function** down to the child as a prop.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The parent passes its state-updater function (e.g., `setCount`) down to the child. When an event occurs, the child executes this function to update the parent's state securely.</p>
+          <div class="code">// Parent passes function
+&lt;ChildButton onTrigger={setCount} /&gt;
+
+// Child executes update
+&lt;button onClick={() => props.onTrigger(prev => prev + 1)}&gt;Add&lt;/button&gt;</div>
+          <p><strong>Yaad rakho:</strong> Passing callbacks down allows child components to request parent updates securely.</p>
+        </div>
+      </div>
+
+      <!-- Q141 -->
+      <div class="q-block" data-top20="false" id="q141">
+        <h3 class="question-title"><span class="q-num">141</span> How would you handle user authentication status globally across multiple components?</h3>
+        <div class="answer">
+          <p>Manage authentication states by wrapping your application in a shared **AuthContext Provider**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Store active user details and authentication tokens in a shared context. Any component (like routers, profile grids, or checkout forms) can query this context to read login status instantly.</p>
+          <p><strong>Yaad rakho:</strong> Centralizing authentication states in context providers keeps security checks consistent across all pages.</p>
+        </div>
+      </div>
+
+      <!-- Q142 -->
+      <div class="q-block" data-top20="false" id="q142">
+        <h3 class="question-title"><span class="q-num">142</span> You notice that a component's state is not updating immediately after calling `setState` — why?</h3>
+        <div class="answer">
+          <p>This occurs because React state updates are asynchronous and batched together to optimize rendering performance.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Logging state immediately after calling its updater function will display the old value, as the asynchronous update has not completed yet.</p>
+          <p><strong>Yaad rakho:</strong> Use the updated state safely by capturing and processing changes inside a `useEffect` hook.</p>
+        </div>
+      </div>
+
+      <!-- Q143 -->
+      <div class="q-block" data-top20="false" id="q143">
+        <h3 class="question-title"><span class="q-num">143</span> How would you prevent a child component from re-rendering unnecessarily?</h3>
+        <div class="answer">
+          <p>Prevent unnecessary re-renders by wrapping functional child components in the **`React.memo()`** optimization wrapper.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `React.memo` runs a shallow comparison of incoming props. If the props haven't changed, React skips recalculating and re-rendering the child component entirely.</p>
+          <p><strong>Yaad rakho:</strong> Wrap child components in `React.memo` to optimize rendering performance in large projects.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 14: Common Mistakes
+         ============================================== -->
+    <div id="sec14">
+      <h2 class="section-title">⚠️ SECTION 14: Common Mistakes</h2>
+
+      <!-- Q144 -->
+      <div class="q-block" data-top20="false" id="q144">
+        <h3 class="question-title"><span class="q-num">144</span> What are common mistakes beginners make with `useEffect()`?</h3>
+        <div class="answer">
+          <p>Common beginner mistakes when writing `useEffect` hooks include:</p>
+          <ul class="bullets">
+            <li>Omitting the dependency array entirely, which forces the side-effect to run on every render cycle.</li>
+            <li>Missing variables in your dependency array, causing the effect to reference stale, outdated state values.</li>
+            <li>Forgetting to return a cleanup function when managing unclosed subscriptions, event listeners, or timers.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Manage your dependencies and cleanups carefully to prevent performance issues and memory leaks.</p>
+        </div>
+      </div>
+
+      <!-- Q145 -->
+      <div class="q-block" data-top20="false" id="q145">
+        <h3 class="question-title"><span class="q-num">145</span> Why should you never call Hooks inside loops, conditions, or nested functions?</h3>
+        <div class="answer">
+          <p>React relies on the exact execution order of Hooks to map and preserve their state across render cycles.</p>
+          <p><strong>Why is this a mistake?</strong> Calling Hooks inside loops or conditional blocks can disrupt this execution order between renders, causing React to mismatch states and trigger runtime errors.</p>
+          <p><strong>Yaad rakho:</strong> Always call Hooks at the very top level of your component to ensure they execute in a stable, consistent order.</p>
+        </div>
+      </div>
+
+      <!-- Q146 -->
+      <div class="q-block" data-top20="false" id="q146">
+        <h3 class="question-title"><span class="q-num">146</span> What happens if you forget to add a dependency in the `useEffect` dependency array?</h3>
+        <div class="answer">
+          <p>If you omit a dependency, your side-effect may reference stale, outdated state values from previous render cycles.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The effect executes but uses outdated variable states because it wasn't triggered to run again when those variables updated.</p>
+          <p><strong>Yaad rakho:</strong> Always list all variables accessed inside your effect in the dependency array to keep your data in sync.</p>
+        </div>
+      </div>
+
+      <!-- Q147 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q147">
+        <h3 class="question-title">
+          <span class="q-num">147</span> What is an infinite loop in `useEffect()` and how do you avoid it? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>An infinite loop occurs when a side-effect updates a state variable that is also listed in its own dependency array.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The state update triggers a component re-render -> which runs the side-effect again -> which updates the state -> triggering another re-render, creating an infinite loop that crashes your browser.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Omitting the dependency array entirely while updating state inside `useEffect` will also trigger an infinite loop.
+          </div>
+          <p><strong>The Solution:</strong> Remove the updated state variable from the dependency array, or use functional state updates (e.g., `setCount(prev => prev + 1)`) to modify values safely without dependencies.</p>
+        </div>
+      </div>
+
+      <!-- Q148 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q148">
+        <h3 class="question-title">
+          <span class="q-num">148</span> Why is directly mutating state (e.g., `state.push()`) a mistake? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Directly mutating state (such as using `.push()` on arrays) bypasses React's virtual state checks.</p>
+          <p><strong>Why is this a mistake?</strong> React compares references to detect state updates. Since direct mutations modify the original object without changing its memory reference, React's diffing engine won't detect the update and skips the required component re-render, leaving your UI out of sync.</p>
+          <div class="code">// The Correct Way (using the spread operator)
+setList([...list, newItem]); // creates a fresh array reference safely</div>
+          <p><strong>Yaad rakho:</strong> Always create and pass fresh copies of objects and arrays to trigger state updates safely.</p>
+        </div>
+      </div>
+
+      <!-- Q149 -->
+      <div class="q-block" data-top20="false" id="q149">
+        <h3 class="question-title"><span class="q-num">149</span> What happens if you forget to return a cleanup function in `useEffect()` when needed?</h3>
+        <div class="answer">
+          <p>Forgetting to return a cleanup function can leave timers, subscriptions, or listeners active in the background when components unmount.</p>
+          <p><strong>Why is this a mistake?</strong> These orphaned listeners will continue to execute in the background, consuming resources and causing performance issues or memory leaks.</p>
+          <p><strong>Yaad rakho:</strong> Always clear active listeners inside a returned cleanup callback to prevent memory leaks.</p>
+        </div>
+      </div>
+
+      <!-- Q150 -->
+      <div class="q-block" data-top20="false" id="q150">
+        <h3 class="question-title"><span class="q-num">150</span> Why should you use a unique and stable `key` and not the array index?</h3>
+        <div class="answer">
+          <p>Using the array index as a key is discouraged because indices are not stable identifiers.</p>
+          <p><strong>Why is this a mistake?</strong> If you add, delete, or reorder list items, their indices will change. This can confuse React's virtual DOM diffing engine, causing state rendering bugs and unnecessary calculations.</p>
+          <p><strong>Yaad rakho:</strong> Always assign unique, stable key props (like database IDs) to elements inside your lists.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 15: Design and Architecture Basics
+         ============================================== -->
+    <div id="sec15">
+      <h2 class="section-title">📐 SECTION 15: Architecture</h2>
+
+      <!-- Q151 -->
+      <div class="q-block" data-top20="false" id="q151">
+        <h3 class="question-title"><span class="q-num">151</span> How do you structure/organize a large React project?</h3>
+        <div class="answer">
+          <p>Structuring your project cleanly keeps dependencies and modules organized as your codebase grows.</p>
+          <p><strong>Standard Architecture:</strong></p>
+          <div class="code">src/
+├── components/     # reusable atomic UI blocks (Button, Input)
+├── hooks/          # custom state and lifecycle hooks (useAuth)
+├── contexts/       # global context providers (ThemeContext)
+├── pages/          # page views mapped to router paths (Dashboard, Profile)
+└── services/       # API wrappers and network clients (api.js)</div>
+          <p><strong>Yaad rakho:</strong> Grouping related files by feature makes large codebases easy to navigate and scale.</p>
+        </div>
+      </div>
+
+      <!-- Q152 -->
+      <div class="q-block" data-top20="false" id="q152">
+        <h3 class="question-title"><span class="q-num">152</span> What is component reusability and why is it important?</h3>
+        <div class="answer">
+          <p>Component Reusability is the practice of designing components to handle dynamic data and layouts so they can be reused across different pages.</p>
+          <p><strong>Why is it important?</strong> It eliminates redundant code, keeps styling and behavior consistent, and makes your codebase much easier to maintain.</p>
+          <p><strong>Yaad rakho:</strong> Design components with flexible prop parameters to maximize reusability.</p>
+        </div>
+      </div>
+
+      <!-- Q153 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q153">
+        <h3 class="question-title">
+          <span class="q-num">153</span> What is the concept of "lifting state up"? When do you do it? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Lifting State Up is the practice of moving state variables to their nearest shared parent component to coordinate updates between sibling components.</p>
+          <p><strong>When to do:</strong> When two sibling components need to share or synchronize the same data (such as a search input and a matching results grid). Sibling components cannot communicate directly, so they must route updates through their parent.</p>
+          <div class="code">// Parent manages the shared state value
+const [sharedState, setSharedState] = useState("");</div>
+          <p><strong>Yaad rakho:</strong> Move state to their shared parent to keep sibling communications clean and synchronized.</p>
+        </div>
+      </div>
+
+      <!-- Q154 -->
+      <div class="q-block" data-top20="false" id="q154">
+        <h3 class="question-title"><span class="q-num">154</span> What is the difference between presentational and container components?</h3>
+        <div class="answer">
+          <p>This design pattern separates your UI layouts from your data and state logic:</p>
+          <ul class="bullets">
+            <li><strong>Presentational Components:</strong> Focus purely on rendering UI layouts; they receive data as props and do not manage state (stateless templates).</li>
+            <li><strong>Container Components:</strong> Focus on managing state and fetching data from APIs; they do not render styled elements directly, passing data down to presentational components instead.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Separating UI from logic makes components much easier to test and reuse.</p>
+        </div>
+      </div>
+
+      <!-- Q155 -->
+      <div class="q-block" data-top20="false" id="q155">
+        <h3 class="question-title"><span class="q-num">155</span> What is the "single responsibility principle" applied to React components?</h3>
+        <div class="answer">
+          <p>The Single Responsibility Principle (SRP) states that a component should focus on doing exactly one thing well.</p>
+          <p><strong>Matlab yeh hai ki:</strong> A single component should not manage state, run calculations, fetch API data, AND render complex HTML templates simultaneously. Split complex components into smaller, specialized sub-components.</p>
+          <p><strong>Yaad rakho:</strong> Small, specialized components are much easier to test, update, and reuse.</p>
+        </div>
+      </div>
+
+      <!-- Q156 -->
+      <div class="q-block" data-top20="false" id="q156">
+        <h3 class="question-title"><span class="q-num">156</span> What is lazy loading in React? What is `React.lazy()`?</h3>
+        <div class="answer">
+          <p>Lazy Loading is an optimization technique that delays loading specific components (like heavy pages) until they are actually needed on the screen.</p>
+          <p><strong>How to use:</strong> Use `React.lazy()` to dynamically import components, wrapping them in a `<Suspense>` component to display loading indicators during download.</p>
+          <div class="code">const HeavyComponent = React.lazy(() => import("./HeavyComponent"));</div>
+          <p><strong>Yaad rakho:</strong> Lazy loading keeps initial application load times fast by loading heavy resources on demand.</p>
+        </div>
+      </div>
+
+      <!-- Q157 -->
+      <div class="q-block" data-top20="false" id="q157">
+        <h3 class="question-title"><span class="q-num">157</span> What is code splitting and why is it important?</h3>
+        <div class="answer">
+          <p>Code Splitting is an optimization process that splits your massive compiled code bundle into smaller, localized chunks.</p>
+          <p><strong>Why is it important?</strong> Instead of forcing browsers to download your entire application before displaying the homepage, code splitting loads only the resources required for the active route, boosting performance.</p>
+          <p><strong>Yaad rakho:</strong> Use code splitting to optimize page speed and performance in large applications.</p>
+        </div>
+      </div>
+
+      <!-- Q158 -->
+      <div class="q-block" data-top20="false" id="q158">
+        <h3 class="question-title"><span class="q-num">158</span> What is `Suspense` in React?</h3>
+        <div class="answer">
+          <p>`Suspense` is a built-in container component that displays fallback loader indicators while its nested dynamic child components are loading.</p>
+          <div class="code">&lt;Suspense fallback={&lt;Spinner /&gt;}&gt;
+    &lt;LazyComponent /&gt;
+&lt;/Suspense&gt;</div>
+          <p><strong>Yaad rakho:</strong> Use `Suspense` to wrap lazy-loaded routes or components to keep loading transitions smooth.</p>
+        </div>
+      </div>
+
+      <!-- Q159 -->
+      <div class="q-block" data-top20="false" id="q159">
+        <h3 class="question-title"><span class="q-num">159</span> What is error boundary in React?</h3>
+        <div class="answer">
+          <p>An Error Boundary is a class-based component that catches JavaScript errors anywhere in its nested child component tree, preventing complete page crashes.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It catches rendering errors, logs them securely, and displays a clean fallback UI to the user instead of displaying a blank screen.</p>
+          <p><strong>Yaad rakho:</strong> Wrap key application features (like profile cards or payment portals) in error boundaries to isolate failures safely.</p>
+        </div>
+      </div>
+
+      <!-- Q160 -->
+      <div class="q-block" data-top20="false" id="q160">
+        <h3 class="question-title"><span class="q-num">160</span> What are portals in React? Give a use case.</h3>
+        <div class="answer">
+          <p>Portals allow you to render child components into a different physical DOM node located outside of the parent component's DOM tree.</p>
+          <p><strong>Use Case:</strong> Rendering global overlay elements (like modal frames, tooltips, or popups) at the very bottom of the document body to prevent CSS clipping or z-index overflow issues.</p>
+          <div class="code">return ReactDOM.createPortal(children, document.body); -- mounts directly onto body</div>
+          <p><strong>Yaad rakho:</strong> Portals render components outside of parent CSS hierarchies while retaining native React event scopes.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 16: Performance
+         ============================================== -->
+    <div id="sec16">
+      <h2 class="section-title">🚀 SECTION 16: Performance</h2>
+
+      <!-- Q161 -->
+      <div class="q-block" data-top20="false" id="q161">
+        <h3 class="question-title"><span class="q-num">161</span> How do you optimize the performance of a React application?</h3>
+        <div class="answer">
+          <p>You can optimize the performance of your React applications using several standard techniques:</p>
+          <ul class="bullets">
+            <li>Implement code splitting and lazy loading via `React.lazy()` to reduce initial bundle sizes.</li>
+            <li>Wrap functional child components in `React.memo` to skip unnecessary re-renders.</li>
+            <li>Cache expensive calculation results using `useMemo` and persist function definitions using `useCallback`.</li>
+            <li>Ensure all dynamic list elements have unique, stable key props assigned.</li>
+            <li>Minimize state updates and keep global state managers optimized.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Run profiling tools frequently in development to identify and resolve performance bottlenecks.</p>
+        </div>
+      </div>
+
+      <!-- Q162 -->
+      <div class="q-block" data-top20="false" id="q162">
+        <h3 class="question-title"><span class="q-num">162</span> What is `React.memo()`? When should you use it?</h3>
+        <div class="answer">
+          <p>`React.memo()` is a performance optimization wrapper that skips re-rendering functional components if their incoming props haven't changed.</p>
+          <p><strong>When to use:</strong> On complex, slow-rendering child components that receive the same props frequently but are forced to re-render due to parent updates.</p>
+          <div class="code">const MemoizedChild = React.memo(MyChildComponent);</div>
+          <p><strong>Yaad rakho:</strong> Avoid memoizing simple, lightweight components, as props comparison checks can introduce unnecessary performance overhead.</p>
+        </div>
+      </div>
+
+      <!-- Q163 -->
+      <div class="q-block" data-top20="false" id="q163">
+        <h3 class="question-title"><span class="q-num">163</span> What is the purpose of `useMemo()` and `useCallback()` in optimization?</h3>
+        <div class="answer">
+          <p>Both are performance Hooks used to cache resource allocations and prevent unnecessary recalculations between component renders:</p>
+          <ul class="bullets">
+            <li>`useMemo()`: Caches the calculated *result value* of an expensive calculation to avoid repeating it.</li>
+            <li>`useCallback()`: Caches the *function reference* itself to prevent breaking shallow prop checks in child components.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Use these Hooks on expensive calculations and callbacks to keep your application fast and responsive.</p>
+        </div>
+      </div>
+
+      <!-- Q164 -->
+      <div class="q-block" data-top20="false" id="q164">
+        <h3 class="question-title"><span class="q-num">164</span> What is unnecessary re-rendering and how do you identify it?</h3>
+        <div class="answer">
+          <p>Unnecessary re-rendering occurs when components recalculate and re-render without any changes occurring in their visible UI data.</p>
+          <p><strong>Identification:</strong> Use the "Highlight Updates" feature in React DevTools to watch component updates in real time, or record render profiles to isolate performance bottlenecks.</p>
+          <p><strong>Yaad rakho:</strong> Identifying and resolving unnecessary re-renders is key to keeping your application performance high.</p>
+        </div>
+      </div>
+
+      <!-- Q165 -->
+      <div class="q-block" data-top20="false" id="q165">
+        <h3 class="question-title"><span class="q-num">165</span> What are React DevTools and how do you use them for debugging?</h3>
+        <div class="answer">
+          <p>React DevTools is an official browser extension used to inspect, debug, and profile your React applications.</p>
+          <p><strong>How to use:</strong> Use the Components tab to inspect and modify component props and state in real-time, and the Profiler tab to measure and analyze rendering performance.</p>
+          <p><strong>Yaad rakho:</strong> React DevTools is an essential tool for diagnosing and resolving application bugs.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 17: Miscellaneous
+         ============================================== -->
+    <div id="sec17">
+      <h2 class="section-title">📁 SECTION 17: Miscellaneous</h2>
+
+      <!-- Q166 -->
+      <div class="q-block" data-top20="false" id="q166">
+        <h3 class="question-title"><span class="q-num">166</span> What is the difference between `npm` and `npx`?</h3>
+        <div class="answer">
+          <p>Both are Node package utilities but manage package installations and execution differently:</p>
+          <ul class="bullets">
+            <li><strong>`npm` (Node Package Manager):</strong> Installs and manages packages locally or globally on your system.</li>
+            <li><strong>`npx` (Node Package Executor):</strong> Fetches and executes packages directly from the cloud without installing them permanently on your system.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Use `npx` to execute commands (such as `create-react-app`) directly without global installation overhead.</p>
+        </div>
+      </div>
+
+      <!-- Q167 -->
+      <div class="q-block" data-top20="false" id="q167">
+        <h3 class="question-title"><span class="q-num">167</span> What is the significance of `package.json` in a React project?</h3>
+        <div class="answer">
+          <p>`package.json` is the configuration manifest file of your Node/React project.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It contains vital project metadata, scripts definitions, and lists all package dependencies and versions required to run your project.</p>
+          <p><strong>Yaad rakho:</strong> Running `npm install` parses this file, downloading and installing all listed packages automatically.</p>
+        </div>
+      </div>
+
+      <!-- Q168 -->
+      <div class="q-block" data-top20="false" id="q168">
+        <h3 class="question-title"><span class="q-num">168</span> What is Hot Module Replacement (HMR)?</h3>
+        <div class="answer">
+          <p>Hot Module Replacement (HMR) is an optimization feature that updates modified modules in the browser instantly during development without reloading the page.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It injects updated styling or component changes instantly while preserving your application's current state (such as input text or count levels).</p>
+          <p><strong>Yaad rakho:</strong> HMR speeds up development by instantly applying changes without losing active states.</p>
+        </div>
+      </div>
+
+      <!-- Q169 -->
+      <div class="q-block" data-top20="false" id="q169">
+        <h3 class="question-title"><span class="q-num">169</span> What is the difference between development and production builds in React?</h3>
+        <div class="answer">
+          <p>Both build targets optimize your compiled code bundle for different environments:</p>
+          <ul class="bullets">
+            <li><strong>Development Build:</strong> Includes detailed warning logs, source mapping files, and runs StrictMode checks to help identify and resolve bugs easily.</li>
+            <li><strong>Production Build:</strong> Minifies and compresses your code, strips out all debug logs and warnings, and optimizes performance for deployment to hosting servers.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Always deploy optimized production builds to hosting servers to ensure fast load speeds.</p>
+        </div>
+      </div>
+
+      <!-- Q170 -->
+      <div class="q-block" data-top20="false" id="q170">
+        <h3 class="question-title"><span class="q-num">170</span> What are environment variables in React and how do you use them?</h3>
+        <div class="answer">
+          <p>Environment Variables let you store configuration parameters (like API base keys or database URLs) securely outside of your source code files.</p>
+          <p><strong>How to use:</strong> In standard configurations, prefix your environment variables with `REACT_APP_` (or `VITE_` if using Vite) and access them anywhere in your code using `process.env` configurations.</p>
+          <div class="code">const API_URL = process.env.REACT_APP_API_URL;</div>
+          <p><strong>Yaad rakho:</strong> Use environment variables to configure different settings for development and production environments securely.</p>
+        </div>
+      </div>
+
+      <!-- Q171 -->
+      <div class="q-block" data-top20="false" id="q171">
+        <h3 class="question-title"><span class="q-num">171</span> What is the purpose of `.env` files in a React project?</h3>
+        <div class="answer">
+          <p>`.env` files are text configuration files used to store environment variables securely outside of your repository.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Never commit `.env` files containing sensitive API credentials or database keys to git repositories. Always add `.env` to your `.gitignore` file!
+          </div>
+          <p><strong>Yaad rakho:</strong> Use `.env` files to manage and load environmental parameters cleanly across systems.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 18: Rapid Fire
+         ============================================== -->
+    <div id="sec18">
+      <h2 class="section-title">⚡ SECTION 18: Rapid Fire</h2>
+
+      <!-- Q172 -->
+      <div class="q-block" data-top20="false" id="q172">
+        <h3 class="question-title"><span class="q-num">172</span> Is React a library or a framework?</h3>
+        <div class="answer">
+          <p>React is a lightweight user interface **library**, not a framework.</p>
+        </div>
+      </div>
+
+      <!-- Q173 -->
+      <div class="q-block" data-top20="false" id="q173">
+        <h3 class="question-title"><span class="q-num">173</span> What language is JSX compiled to?</h3>
+        <div class="answer">
+          <p>JSX compiles down to standard, vanilla **JavaScript** (`React.createElement` syntax).</p>
+        </div>
+      </div>
+
+      <!-- Q174 -->
+      <div class="q-block" data-top20="false" id="q174">
+        <h3 class="question-title"><span class="q-num">174</span> Can a component have multiple `useEffect()` calls?</h3>
+        <div class="answer">
+          <p>Yes, components can run multiple, independent `useEffect` calls to separate distinct concerns cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q175 -->
+      <div class="q-block" data-top20="false" id="q175">
+        <h3 class="question-title"><span class="q-num">175</span> What Hook replaces `this.state` in functional components?</h3>
+        <div class="answer">
+          <p>The **`useState()`** hook replaces class state constructor properties.</p>
+        </div>
+      </div>
+
+      <!-- Q176 -->
+      <div class="q-block" data-top20="false" id="q176">
+        <h3 class="question-title"><span class="q-num">176</span> What is the default port of a Create React App dev server?</h3>
+        <div class="answer">
+          <p>**Port 3000** (Vite runs on Port 5173 by default).</p>
+        </div>
+      </div>
+
+      <!-- Q177 -->
+      <div class="q-block" data-top20="false" id="q177">
+        <h3 class="question-title"><span class="q-num">177</span> What does the spread operator `...` do in React?</h3>
+        <div class="answer">
+          <p>It creates copies of objects or arrays, allowing you to update state variables securely without direct mutation.</p>
+        </div>
+      </div>
+
+      <!-- Q178 -->
+      <div class="q-block" data-top20="false" id="q178">
+        <h3 class="question-title"><span class="q-num">178</span> Is React unidirectional or bidirectional in data flow?</h3>
+        <div class="answer">
+          <p>**Unidirectional** (data travels strictly in one direction: from parent down to child components).</p>
+        </div>
+      </div>
+
+      <!-- Q179 -->
+      <div class="q-block" data-top20="false" id="q179">
+        <h3 class="question-title"><span class="q-num">179</span> What is the use of `dangerouslySetInnerHTML`?</h3>
+        <div class="answer">
+          <p>It is React's equivalent to standard `innerHTML`, used to render raw HTML strings securely while warning you of XSS risks.</p>
+        </div>
+      </div>
+
+      <!-- Q180 -->
+      <div class="q-block" data-top20="false" id="q180">
+        <h3 class="question-title"><span class="q-num">180</span> Can Hooks be used inside conditional statements?</h3>
+        <div class="answer">
+          <p>No, calling Hooks inside conditional blocks violates the rules of Hooks and can trigger runtime errors.</p>
+        </div>
+      </div>
+
+      <!-- Q181 -->
+      <div class="q-block" data-top20="false" id="q181">
+        <h3 class="question-title"><span class="q-num">181</span> Name three React Hooks.</h3>
+        <div class="answer">
+          <p>**`useState`**, **`useEffect`**, and **`useContext`**.</p>
+        </div>
+      </div>
+
+      <!-- Q182 -->
+      <div class="q-block" data-top20="false" id="q182">
+        <h3 class="question-title"><span class="q-num">182</span> What file extension can React components use?</h3>
+        <div class="answer">
+          <p>React components can use **`.jsx`** or **`.tsx`** (for TypeScript type safety) file extensions.</p>
+        </div>
+      </div>
+
+      <!-- Q183 -->
+      <div class="q-block" data-top20="false" id="q183">
+        <h3 class="question-title"><span class="q-num">183</span> What does `npm start` do in a React project?</h3>
+        <div class="answer">
+          <p>It compiles your code and launches a local development server with active hot reload (HMR) support.</p>
+        </div>
+      </div>
+
+      <!-- Q184 -->
+      <div class="q-block" data-top20="false" id="q184">
+        <h3 class="question-title"><span class="q-num">184</span> Can you return `null` from a component? What happens?</h3>
+        <div class="answer">
+          <p>Yes, returning `null` prevents the component from rendering any markup on the screen, without throwing errors.</p>
+        </div>
+      </div>
+
+      <!-- Q185 -->
+      <div class="q-block" data-top20="false" id="q185">
+        <h3 class="question-title"><span class="q-num">185</span> What is the short syntax for React Fragments?</h3>
+        <div class="answer">
+          <p>The empty bracket shorthand **`<> ... </>`** is used to create React Fragments.</p>
+        </div>
+      </div>
+
+      <!-- Q186 -->
+      <div class="q-block" data-top20="false" id="q186">
+        <h3 class="question-title"><span class="q-num">186</span> What will happen if you call `useState` inside a loop?</h3>
+        <div class="answer">
+          <p>It breaks React's internal Hook execution indexing order, triggering unpredictable state bugs and compiler warnings.</p>
+        </div>
+      </div>
+
+      <!-- Q187 -->
+      <div class="q-block" data-top20="false" id="q187">
+        <h3 class="question-title"><span class="q-num">187</span> Is React SEO-friendly by default? Why or why not?</h3>
+        <div class="answer">
+          <p>No. Standard CSR apps send empty index boilerplate containers, making index crawls difficult. Implement SSR solutions (such as Next.js) to optimize SEO ranking.</p>
+        </div>
+      </div>
+
+      <!-- Q188 -->
+      <div class="q-block" data-top20="false" id="q188">
+        <h3 class="question-title"><span class="q-num">188</span> What does "mounting" mean in the React lifecycle?</h3>
+        <div class="answer">
+          <p>Mounting is the initial phase where a component is created and physically rendered on the browser page for the first time.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Final Stamp footer -->
+    <div style="text-align: center; margin-top: 4rem;">
+      <div style="display: inline-block; border: 3px dashed var(--marker-red); padding: 10px 20px; border-radius: 8px; transform: rotate(-2deg); font-family: 'Permanent Marker', cursive; color: var(--marker-red); font-size: 1.4rem;">
+        CHAA JAAO! ALL THE BEST FOR PLACEMENTS! 🚀🏆
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JavaScript live search & filtering engine -->
+  <script>
+    function liveSearch() {
+      const query = document.getElementById('keywordSearch').value.toLowerCase();
+      const blocks = document.querySelectorAll('.q-block');
+      
+      blocks.forEach(block => {
+        const title = block.querySelector('.question-title').innerText.toLowerCase();
+        const content = block.querySelector('.answer').innerText.toLowerCase();
+        
+        if (title.includes(query) || content.includes(query)) {
+          block.style.display = 'block';
+        } else {
+          block.style.display = 'none';
+        }
+      });
+    }
+
+    function filterList(mode) {
+      const blocks = document.querySelectorAll('.q-block');
+      
+      blocks.forEach(block => {
+        if (mode === 'top20') {
+          if (block.getAttribute('data-top20') === 'true') {
+            block.style.display = 'block';
+          } else {
+            block.style.display = 'none';
+          }
+        } else {
+          block.style.display = 'block';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

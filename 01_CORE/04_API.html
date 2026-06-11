@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Design - Topper's Digitized Study Notes</title>
+  
+  <!-- Google Fonts for Handwritten and Sketchy Style -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@400;700&family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --paper-bg: #fdfaf2;
+      --rule-color: rgba(173, 203, 255, 0.55);
+      --margin-color: rgba(255, 120, 110, 0.85);
+      --marker-red: #c92a2a;
+      --gel-blue: #1864ab;
+      --pencil-black: #343a40;
+      --highlighter-yellow: rgba(255, 230, 0, 0.45);
+      --highlighter-pink: rgba(255, 140, 180, 0.45);
+      --highlighter-blue: rgba(140, 220, 255, 0.45);
+      --shadow-color: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #d0ebff;
+      background-image: radial-gradient(#a5d8ff 1px, transparent 0), radial-gradient(#a5d8ff 1px, #d0ebff 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      font-family: 'Patrick Hand', cursive;
+      color: var(--gel-blue);
+      font-size: 20px;
+      line-height: 1.5;
+      padding: 20px 10px;
+    }
+
+    /* Top Floating Dashboard */
+    .dashboard {
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      background: white;
+      padding: 15px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px var(--shadow-color);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .dashboard h1 {
+      font-size: 1.35rem;
+      color: var(--pencil-black);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      padding: 8px 12px;
+      border: 2px solid #ced4da;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      background: #228be6;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: #1c7ed6;
+      transform: translateY(-1px);
+    }
+
+    .btn-red { background: #fa5252; }
+    .btn-red:hover { background: #e03131; }
+    .btn-green { background: #40c057; }
+    .btn-green:hover { background: #2f9e44; }
+
+    /* Quick navigation panel */
+    .quick-nav {
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      background: white;
+      border-radius: 12px;
+      padding: 15px 20px;
+      box-shadow: 0 4px 10px var(--shadow-color);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .quick-nav h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: var(--pencil-black);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      background: #f1f3f5;
+      color: #495057;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: var(--marker-red);
+      color: white;
+    }
+
+    /* Notebook Structure */
+    .notebook {
+      max-width: 950px;
+      margin: 0 auto;
+      background-color: var(--paper-bg);
+      background-image: linear-gradient(var(--rule-color) 1px, transparent 1px);
+      background-size: 100% 2.2rem;
+      position: relative;
+      box-shadow: 2px 8px 30px rgba(0,0,0,0.15), -2px 0 10px rgba(0,0,0,0.05);
+      border-radius: 4px;
+      padding: 3rem 1.5rem 3rem 4.5rem;
+      overflow: hidden;
+    }
+
+    /* Left Red Margin */
+    .notebook::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3.5rem;
+      width: 2px;
+      background-color: var(--margin-color);
+      z-index: 2;
+    }
+
+    /* Paper texture overlay */
+    .texture {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.04;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      z-index: 10;
+    }
+
+    /* Metal spiral ring holes */
+    .holes-container {
+      position: absolute;
+      top: 0;
+      left: 0.8rem;
+      width: 1.5rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 2rem 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .hole {
+      width: 18px;
+      height: 18px;
+      background: #1a1a2e;
+      border-radius: 50%;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.8), 2px 2px 2px rgba(255,255,255,0.4);
+    }
+
+    /* Typography & Headers */
+    h2.section-title {
+      font-family: 'Permanent Marker', cursive;
+      color: var(--marker-red);
+      font-size: 2.1rem;
+      margin-top: 2.5rem;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 3px dashed var(--marker-red);
+      padding-bottom: 5px;
+      transform: rotate(-0.5deg);
+      display: inline-block;
+    }
+
+    h3.question-title {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      color: var(--marker-red);
+      font-size: 1.75rem;
+      margin-top: 1.8rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.25;
+    }
+
+    .q-num {
+      background-color: var(--marker-red);
+      color: var(--paper-bg);
+      border-radius: 50% 40% 45% 50% / 40% 45% 50% 55%;
+      width: 32px;
+      height: 32px;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transform: rotate(-3deg);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .answer {
+      margin-bottom: 2.2rem;
+      padding-left: 0.5rem;
+      border-bottom: 1px dotted rgba(24, 100, 171, 0.15);
+      padding-bottom: 1.5rem;
+    }
+
+    .answer p {
+      margin-bottom: 0.6rem;
+    }
+
+    .hl {
+      background-color: var(--highlighter-yellow);
+      padding: 1px 6px;
+      border-radius: 15% 30% 12% 25% / 20% 12% 18% 15%;
+      display: inline;
+    }
+
+    .hl-pink {
+      background-color: var(--highlighter-pink);
+      padding: 1px 6px;
+      border-radius: 12% 25% 15% 20% / 15% 18% 12% 22%;
+      display: inline;
+    }
+
+    .hl-blue {
+      background-color: var(--highlighter-blue);
+      padding: 1px 6px;
+      border-radius: 20% 15% 25% 10% / 12% 20% 15% 18%;
+      display: inline;
+    }
+
+    .bullets {
+      list-style: none;
+      margin-left: 1.3rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .bullets li {
+      position: relative;
+      margin-bottom: 0.4rem;
+    }
+
+    .bullets li::before {
+      content: '👉';
+      position: absolute;
+      left: -1.3rem;
+      top: 1px;
+      font-size: 0.85rem;
+    }
+
+    /* Table styles */
+    .sketch-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2rem 0;
+      font-family: 'Patrick Hand', cursive;
+      background: rgba(255,255,255,0.4);
+      transform: rotate(-0.2deg);
+    }
+
+    .sketch-table th, .sketch-table td {
+      border: 2px solid var(--gel-blue);
+      padding: 6px 10px;
+      text-align: left;
+    }
+
+    .sketch-table th {
+      background-color: rgba(24, 100, 171, 0.1);
+      color: var(--marker-red);
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+    }
+
+    /* Code styling */
+    .code {
+      background: rgba(24, 100, 171, 0.05);
+      border: 1.5px dashed var(--gel-blue);
+      border-radius: 6px;
+      padding: 10px 15px;
+      margin: 1rem 0;
+      font-family: 'Architects Daughter', monospace;
+      font-size: 0.9rem;
+      color: #0f172a;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Callouts & Sticky Notes */
+    .callout {
+      margin: 1.5rem 0;
+      padding: 15px 18px;
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.06);
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      line-height: 1.3;
+    }
+
+    .callout-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tip {
+      background-color: #fef08a;
+      border-left: 5px solid #ca8a04;
+      transform: rotate(-1deg);
+    }
+
+    .mistake {
+      background-color: #fecaca;
+      border-left: 5px solid #dc2626;
+      transform: rotate(0.8deg);
+    }
+
+    .remember {
+      background-color: #bfdbfe;
+      border-left: 5px solid #2563eb;
+      transform: rotate(-0.5deg);
+    }
+
+    .asked {
+      background-color: #bbf7d0;
+      border-left: 5px solid #16a34a;
+      transform: rotate(1deg);
+    }
+
+    /* Diagrams Layout */
+    .diagram-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 1.5rem 0;
+    }
+
+    .sketch-svg {
+      max-width: 100%;
+      height: auto;
+      background: #fafaf6;
+      border: 1.5px dashed var(--pencil-black);
+      border-radius: 4px;
+      padding: 8px;
+    }
+
+    /* Margin Doodles */
+    .doodle {
+      position: absolute;
+      opacity: 0.35;
+      font-family: 'Caveat', cursive;
+      font-size: 2rem;
+      pointer-events: none;
+      color: var(--pencil-black);
+    }
+
+    .divider {
+      text-align: center;
+      margin: 2.5rem 0;
+      opacity: 0.45;
+      font-size: 1.3rem;
+    }
+
+    .priority-badge {
+      display: inline-block;
+      background: var(--marker-red);
+      color: white;
+      font-family: 'Architects Daughter', sans-serif;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+      transform: rotate(-1.5deg);
+    }
+
+    /* Print updates */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .dashboard, .quick-nav {
+        display: none !important;
+      }
+      .notebook {
+        box-shadow: none;
+        border: none;
+        padding: 1.5rem 1rem 1.5rem 3rem;
+        background-color: white;
+      }
+      .notebook::before {
+        left: 2.2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .notebook {
+        padding: 2.5rem 1rem 2.5rem 2.5rem;
+      }
+      .notebook::before {
+        left: 2rem;
+      }
+      .holes-container {
+        display: none;
+      }
+      body {
+        font-size: 18px;
+      }
+      h2.section-title {
+        font-size: 1.7rem;
+      }
+      h3.question-title {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Settings & Print Controls -->
+  <div class="dashboard">
+    <h1>📝 API Design Topper's Scanned Interview Notebook</h1>
+    <div class="controls">
+      <input type="text" class="search-box" id="keywordSearch" oninput="liveSearch()" placeholder="Type key terms (like REST, JWT, CORS, Stateless) to search notes instantly...">
+      <button class="btn btn-red" onclick="window.print()">🖨️ Export PDF / Print</button>
+      <button class="btn btn-green" onclick="filterList('top20')">Show ⭐ Top 20 Must-Knows</button>
+      <button class="btn" style="background:#4b5563;" onclick="filterList('all')">Show All 170 Notes</button>
+    </div>
+  </div>
+
+  <!-- Interactive Navigation Links -->
+  <div class="quick-nav">
+    <h3>📂 Quick Section Jump Links:</h3>
+    <div class="nav-links">
+      <a href="#top20-section">⭐ TOP 20 INDEX</a>
+      <a href="#sec1-http">📘 SECTION 1: HTTP / HTTPS Basics</a>
+      <a href="#sec1-api">📘 SECTION 1: API Basics</a>
+      <a href="#sec2-rest">📗 SECTION 2: REST API</a>
+      <a href="#sec2-state">📗 SECTION 2: Stateless vs Stateful</a>
+      <a href="#sec2-auth">📗 SECTION 2: Authentication vs Authorization</a>
+      <a href="#sec2-cookies">📗 SECTION 2: Cookies vs Sessions vs JWT</a>
+      <a href="#sec2-caching">📗 SECTION 2: Caching Basics</a>
+      <a href="#sec3">📙 SECTION 3: Comparisons</a>
+      <a href="#sec4">📕 SECTION 4: Practical & Scenario-Based</a>
+      <a href="#sec5">📒 SECTION 5: Design & Architecture</a>
+      <a href="#sec6">⚡ SECTION 6: Rapid Fire</a>
+    </div>
+  </div>
+
+  <!-- Main Realistic Notebook Container -->
+  <div class="notebook">
+    <div class="texture"></div>
+    <div class="holes-container">
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+    </div>
+
+    <!-- Random Hand-Drawn Margin Doodles -->
+    <div class="doodle" style="top: 2%; right: 5%; transform: rotate(15deg);">🔑</div>
+    <div class="doodle" style="top: 14%; right: 7%; transform: rotate(-10deg);">🔗</div>
+    <div class="doodle" style="top: 28%; right: 4%; transform: rotate(8deg);">🍪</div>
+    <div class="doodle" style="top: 48%; right: 6%; transform: rotate(-15deg);">🌐</div>
+    <div class="doodle" style="top: 68%; right: 3%; transform: rotate(12deg);">🚀</div>
+    <div class="doodle" style="top: 86%; right: 8%; transform: rotate(-8deg);">💾</div>
+
+    <!-- Header Block -->
+    <div style="text-align: center; margin-bottom: 3.5rem;">
+      <h1 style="font-family: 'Permanent Marker', cursive; font-size: 2.8rem; color: var(--marker-red); text-transform: uppercase; transform: rotate(-1.5deg);">
+        API Design Prep
+      </h1>
+      <p style="font-family: 'Caveat', cursive; font-size: 1.7rem; color: var(--gel-blue); font-weight: bold; margin-top: 5px;">
+        "Placement revision notes written in pure, casual Hinglish style! 🔥 Crack any tech round!"
+      </p>
+      <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+    </div>
+
+    <!-- TOP 20 TARGET SECTION -->
+    <div id="top20-section">
+      <h2 class="section-title">⭐ TOP 20 MUST-KNOWS INDEX</h2>
+      <p style="margin-bottom: 1rem;">Agar interview kal hai aur bilkul time nahi hai, toh pehle ye 20 questions achhe se chat lo!</p>
+      <table class="sketch-table">
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Question Name</th>
+            <th>Direct Jump</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>What is HTTP? (Q1)</td><td><a href="#q1" style="color:var(--marker-red);">Q1</a></td></tr>
+          <tr><td>2</td><td>GET vs POST core differences (Q6)</td><td><a href="#q6" style="color:var(--marker-red);">Q6</a></td></tr>
+          <tr><td>3</td><td>What is an API? (Q25)</td><td><a href="#q25" style="color:var(--marker-red);">Q25</a></td></tr>
+          <tr><td>4</td><td>What is REST? (Q36)</td><td><a href="#q36" style="color:var(--marker-red);">Q36</a></td></tr>
+          <tr><td>5</td><td>What is a REST API? (Q37)</td><td><a href="#q37" style="color:var(--marker-red);">Q37</a></td></tr>
+          <tr><td>6</td><td>What is CRUD and mapping? (Q52)</td><td><a href="#q52" style="color:var(--marker-red);">Q52</a></td></tr>
+          <tr><td>7</td><td>What does stateless mean in REST? (Q55)</td><td><a href="#q55" style="color:var(--marker-red);">Q55</a></td></tr>
+          <tr><td>8</td><td>Stateless vs Stateful differences (Q57)</td><td><a href="#q57" style="color:var(--marker-red);">Q57</a></td></tr>
+          <tr><td>9</td><td>Difference between AuthN and AuthZ (Q65)</td><td><a href="#q65" style="color:var(--marker-red);">Q65</a></td></tr>
+          <tr><td>10</td><td>What is JWT? (Q80)</td><td><a href="#q80" style="color:var(--marker-red);">Q80</a></td></tr>
+          <tr><td>11</td><td>Three parts of a JWT token (Q81)</td><td><a href="#q81" style="color:var(--marker-red);">Q81</a></td></tr>
+          <tr><td>12</td><td>How JWT authentication works step-by-step (Q84)</td><td><a href="#q84" style="color:var(--marker-red);">Q84</a></td></tr>
+          <tr><td>13</td><td>Cookie-based vs JWT authentication (Q87)</td><td><a href="#q87" style="color:var(--marker-red);">Q87</a></td></tr>
+          <tr><td>14</td><td>Why is JWT considered stateless? (Q88)</td><td><a href="#q88" style="color:var(--marker-red);">Q88</a></td></tr>
+          <tr><td>15</td><td>What is Caching and why important? (Q95)</td><td><a href="#q95" style="color:var(--marker-red);">Q95</a></td></tr>
+          <tr><td>16</td><td>GET vs POST - When to use which? (Q106)</td><td><a href="#q106" style="color:var(--marker-red);">Q106</a></td></tr>
+          <tr><td>17</td><td>Cookies vs JWT trade-offs (Q110)</td><td><a href="#q110" style="color:var(--marker-red);">Q110</a></td></tr>
+          <tr><td>18</td><td>Design endpoints for a Blog App (Q119)</td><td><a href="#q119" style="color:var(--marker-red);">Q119</a></td></tr>
+          <tr><td>19</td><td>Design login and signup flow with JWT (Q134)</td><td><a href="#q134" style="color:var(--marker-red);">Q134</a></td></tr>
+          <tr><td>20</td><td>Best practices for clean REST API design (Q136)</td><td><a href="#q136" style="color:var(--marker-red);">Q136</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 1: Basics / Fundamentals (HTTP/HTTPS)
+         ============================================== -->
+    <div id="sec1-http">
+      <h2 class="section-title">📘 SECTION 1: HTTP / HTTPS Basics</h2>
+
+      <!-- Q1 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q1">
+        <h3 class="question-title">
+          <span class="q-num">1</span> What is HTTP? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>HTTP (Hypertext Transfer Protocol) ek application-layer protocol hai jo web par data <span class="hl">request aur response</span> format mein transfer karne ke kaam aata hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Browser (client) jab bhi kisi server se website ya image mangwata hai, toh dono aapas mein isi protocol ke rules ke hisab se baat karte hain.</p>
+          <div class="code">Client: GET /index.html HTTP/1.1
+Server: HTTP/1.1 200 OK (Data fields)</div>
+          <p><strong>Yaad rakho:</strong> HTTP stateless aur plain-text protocol hai, jiska default port 80 hota hai.</p>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-block" data-top20="false" id="q2">
+        <h3 class="question-title"><span class="q-num">2</span> What is HTTPS and how is it different from HTTP?</h3>
+        <div class="answer">
+          <p>HTTPS (Hypertext Transfer Protocol Secure) basically HTTP ka secure aur encrypted version hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> HTTP mein data plain text mein jata hai jise koi bhi hacker beech mein read kar sakta hai (Man-in-the-middle attack). HTTPS isi plain-text data ko <span class="hl-pink">SSL/TLS encryption layers</span> se wrap karke bhejta hai.</p>
+          <p><strong>Difference:</strong> HTTP default port 80 use karta hai, jabki HTTPS default port 443 use karta hai.</p>
+          <p><strong>Yaad rakho:</strong> S stands for Secure, aur bina SSL/TLS certificate ke HTTPS kaam nahi karta.</p>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-block" data-top20="false" id="q3">
+        <h3 class="question-title"><span class="q-num">3</span> Why is HTTPS considered more secure than HTTP?</h3>
+        <div class="answer">
+          <p>HTTPS data transmission ko secure banane ke liye teen main pillars par kaam karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong></p>
+          <ul class="bullets">
+            <li><strong>Encryption:</strong> Data ko encrypt kar diya jata hai taaki koi sniffer use read na kar sake.</li>
+            <li><strong>Data Integrity:</strong> Beech raaste mein data ke sath koi chhed-chaad (tampering) nahi ho sakti.</li>
+            <li><strong>Authentication:</strong> Yeh proof milta hai ki aap sahi website server se connected ho, na ki kisi fake clones se.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Encryption humare data (passwords, cards) ko public networks par read-proof bana deta hai.</p>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-block" data-top20="false" id="q4">
+        <h3 class="question-title"><span class="q-num">4</span> What is SSL/TLS and what role does it play in HTTPS?</h3>
+        <div class="answer">
+          <p>SSL/TLS (Secure Sockets Layer / Transport Layer Security) ek cryptographic security protocol hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Yeh client aur server ke beech ek <span class="hl-blue">secure encrypted tunnel</span> generate karta hai. HTTPS isi tunnel ke andar apna HTTP raw data safely flow karta hai.</p>
+          
+          <div class="diagram-wrapper">
+            <svg class="sketch-svg" width="340" height="110" viewBox="0 0 340 110">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Client & Server Boxes -->
+                <rect x="20" y="35" width="70" height="40" rx="4" />
+                <rect x="250" y="35" width="70" height="40" rx="4" />
+                <!-- Secure Tunnel -->
+                <path d="M 90 40 L 250 40" stroke="blue" stroke-width="2" />
+                <path d="M 90 70 L 250 70" stroke="blue" stroke-width="2" />
+                <path d="M 90 55 L 250 55" stroke="red" stroke-dasharray="5,5" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="35" y="60">Client</text>
+                <text x="265" y="60">Server</text>
+                <text x="120" y="30" fill="blue">Secure SSL/TLS Tunnel</text>
+                <text x="130" y="85" fill="red">Encrypted Data</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Yaad rakho:</strong> TLS modern standard hai jo purane, less secure SSL standard ko replace kar chuka hai.</p>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q-block" data-top20="false" id="q5">
+        <h3 class="question-title"><span class="q-num">5</span> What are HTTP methods? List the most commonly used ones.</h3>
+        <div class="answer">
+          <p>HTTP Methods (verbs) batate hain ki client target resource par kya action perform karna chahta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Server ko clear instructions milti hain ki data retrieve karna hai, insert karna hai ya delete karna hai.</p>
+          <ul class="bullets">
+            <li><strong>GET:</strong> Server se existing data retrieve/fetch karne ke liye.</li>
+            <li><strong>POST:</strong> Server par naya data insert/create karne ke liye.</li>
+            <li><strong>PUT:</strong> Server par existing resource ko completely replace/update karne ke liye.</li>
+            <li><strong>PATCH:</strong> Existing resource ko partially (sirf kuch fields) update karne ke liye.</li>
+            <li><strong>DELETE:</strong> Data ko permanently server se delete karne ke liye.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> API standard design rules in correct methods ke use par depend karte hain.</p>
+        </div>
+      </div>
+
+      <!-- Q6 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q6">
+        <h3 class="question-title">
+          <span class="q-num">6</span> What is the difference between GET and POST? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>GET aur POST dono sabse zyada use hone wale HTTP methods hain jo different data routing rules follow karte hain.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>GET Method</th>
+                <th>POST Method</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Purpose</td>
+                <td>Server se data read/fetch karna.</td>
+                <td>Server par naya data bhej kar insert karna.</td>
+              </tr>
+              <tr>
+                <td>Data Passing</td>
+                <td>Data URL query strings mein dikhta hai.</td>
+                <td>Data Request Body mein hidden jata hai.</td>
+              </tr>
+              <tr>
+                <td>Caching & History</td>
+                <td>Browser ise cache aur history mein save karta hai.</td>
+                <td>Ye kabhi cache ya history mein save nahi hota.</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            GET request ke sath sensitive data (passwords/API keys) kabhi mat bhejo, kyunki URL parameters browser history aur server access logs mein clear-text save ho jate hain!
+          </div>
+          <p><strong>Yaad rakho:</strong> GET retrieval ke liye hota hai, POST creation ke liye.</p>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q-block" data-top20="false" id="q7">
+        <h3 class="question-title"><span class="q-num">7</span> What is the difference between PUT and PATCH?</h3>
+        <div class="answer">
+          <p>Dono existing database elements ko modify karte hain par dono ka operation scope different hota hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> `PUT` pooray object payload ko complete replace karta hai, jabki `PATCH` partial fields (selective keys) update karta hai.</p>
+          <div class="code">// PUT pays off complete payload
+PUT /users/5  Payload: { "name": "Raj", "age": 22, "city": "Delhi" }
+
+// PATCH partial change
+PATCH /users/5  Payload: { "age": 23 } -- remaining fields remain same</div>
+          <p><strong>Yaad rakho:</strong> PUT acts as a full rewrite, while PATCH edits only specific fields.</p>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="q-block" data-top20="false" id="q8">
+        <h3 class="question-title"><span class="q-num">8</span> What is the DELETE HTTP method used for?</h3>
+        <div class="answer">
+          <p>DELETE method database ya target storage se specified resource ko remove karne ke kaam aata hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab user dashboard pe "Delete Account" ya "Remove Cart Item" click karta hai, toh background mein yahi method trigger hota hai.</p>
+          <div class="code">DELETE /products/105 -- deletes the product having ID 105</div>
+          <p><strong>Yaad rakho:</strong> DELETE idempotent method hai. Ek hi path par baar-baar hit karne se response state delete target change nahi karti.</p>
+        </div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="q-block" data-top20="false" id="q9">
+        <h3 class="question-title"><span class="q-num">9</span> What are HTTP status codes? Name a few important ones.</h3>
+        <div class="answer">
+          <p>HTTP Status Codes server se aane wale standardized numeric response messages hain jo request ka outcome batate hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Client ko bina pure logs read kiye turant pta chal jata hai ki request successfully complete hui, redirect hui, client-side mistake thi, ya server-side error.</p>
+          <ul class="bullets">
+            <li><strong>1xx (Informational):</strong> Request received, processing continue (eg. 100).</li>
+            <li><strong>2xx (Success):</strong> Request successfully processed (eg. 200, 201, 204).</li>
+            <li><strong>3xx (Redirection):</strong> Resource shift, browser redirection needed (eg. 301, 302).</li>
+            <li><strong>4xx (Client Error):</strong> Client ki taraf se galti (eg. 400, 401, 403, 404).</li>
+            <li><strong>5xx (Server Error):</strong> Server-side logic crash ya breakdown (eg. 500, 502, 503).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Status codes ke sahi use se clean, standardize communication API debug rules follow hote hain.</p>
+        </div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="q-block" data-top20="false" id="q10">
+        <h3 class="question-title"><span class="q-num">10</span> What does a 200 status code mean?</h3>
+        <div class="answer">
+          <p>`200 OK` standard success response code hota hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jo data ya action client ne manga tha, server ne bina kisi error ke use process karke target payload client ko return kar diya hai.</p>
+          <p><strong>Yaad rakho:</strong> Default success response for GET, PUT, and DELETE hits is generally 200.</p>
+        </div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="q-block" data-top20="false" id="q11">
+        <h3 class="question-title"><span class="q-num">11</span> What does a 201 status code mean?</h3>
+        <div class="answer">
+          <p>`201 Created` status code tab return hota hai jab POST request se server par naya data resource <span class="hl">successfully generate</span> ho jata hai.</p>
+          <p><strong>Example:</strong> Signup karne par user table mein naya row add hua ya new blog creation complete hone par 201 Created bhejte hain.</p>
+          <p><strong>Yaad rakho:</strong> Naya resource create hone par standard status output 201 hi hona chahiye, plain 200 nahi.</p>
+        </div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="q-block" data-top20="false" id="q12">
+        <h3 class="question-title"><span class="q-num">12</span> What does a 204 status code mean?</h3>
+        <div class="answer">
+          <p>`204 No Content` bhejkar server successful execution batata hai par response body mein kuch data return nahi karta.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Request successful thi, par client ko aage kuch update karne ya dikhane ke liye data payload bhejna zaruri nahi hai (e.g. DELETE record processing complete hone par empty state return karna).</p>
+          <p><strong>Yaad rakho:</strong> 204 means: "Kaam ho gaya hai, par dikhane ko kuch extra data nahi hai."</p>
+        </div>
+      </div>
+
+      <!-- Q13 -->
+      <div class="q-block" data-top20="false" id="q13">
+        <h3 class="question-title"><span class="q-num">13</span> What does a 400 status code mean?</h3>
+        <div class="answer">
+          <p>`400 Bad Request` client-side design errors ke liye standardized code hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Client ne jo request bheji hai usme syntax wrong hai, required input parameters missing hain, ya fields JSON formats mismatch hain.</p>
+          <p><strong>Yaad rakho:</strong> 400 bad requests are direct syntax validation rejects on Server validation barriers.</p>
+        </div>
+      </div>
+
+      <!-- Q14 -->
+      <div class="q-block" data-top20="false" id="q14">
+        <h3 class="question-title"><span class="q-num">14</span> What does a 401 status code mean?</h3>
+        <div class="answer">
+          <p>`401 Unauthorized` response code tab return kiya jata hai jab client ka authentication credentials check pass nahi hota.</p>
+          <p><strong>Matlab yeh hai ki:</strong> App ko access chahiye toh pehle valid login tokens ya auth keys pass karo. Server aapki identity verify nahi kar paya.</p>
+          <p><strong>Yaad rakho:</strong> 401 ka direct matlab hota hai -> Identity is currently unknown or unverified.</p>
+        </div>
+      </div>
+
+      <!-- Q15 -->
+      <div class="q-block" data-top20="false" id="q15">
+        <h3 class="question-title"><span class="q-num">15</span> What is the difference between 401 and 403 status codes?</h3>
+        <div class="answer">
+          <p>Dono authentication vs authorization errors boundaries standard check codes hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong></p>
+          <ul class="bullets">
+            <li><strong>401 Unauthorized:</strong> Tum logged-in nahi ho. Identity unknown hai. Pehle sign-in karo.</li>
+            <li><strong>403 Forbidden:</strong> Tum logged-in toh ho par tumhare paas us feature ko access karne ka <span class="hl">right/permission nahi hai</span>. (e.g. customer user panel se Admin routes page view request karna).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> 401 means "Who are you?", 403 means "You don't have access permissions."</p>
+        </div>
+      </div>
+
+      <!-- Q16 -->
+      <div class="q-block" data-top20="false" id="q16">
+        <h3 class="question-title"><span class="q-num">16</span> What does a 404 status code mean?</h3>
+        <div class="answer">
+          <p>`404 Not Found` response indicates that the requested API path or resource does not exist on the server.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Path typo error ho sakti hai, ya database se specific ID dynamically remove ho chuki hai.</p>
+          <p><strong>Yaad rakho:</strong> Browser displays 404 whenever endpoints query parameters fail to hit matching resource maps.</p>
+        </div>
+      </div>
+
+      <!-- Q17 -->
+      <div class="q-block" data-top20="false" id="q17">
+        <h3 class="question-title"><span class="q-num">17</span> What does a 500 status code mean?</h3>
+        <div class="answer">
+          <p>`500 Internal Server Error` indicates that the server's backend database driver, controllers logic, or server machine itself crashed.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Backend coding lines mein un-handled exceptions ya exceptions crash setup throw hua hai jis se routing handler break ho gaya.</p>
+          <p><strong>Yaad rakho:</strong> Users ko detailed error tracing showing parameters response logs hide rakhne chahiye for secure architectures.</p>
+        </div>
+      </div>
+
+      <!-- Q18 -->
+      <div class="q-block" data-top20="false" id="q18">
+        <h3 class="question-title"><span class="q-num">18</span> What are HTTP headers? Give a few examples.</h3>
+        <div class="answer">
+          <p>HTTP Headers key-value pairs hote hain jo request aur response ke sath extra <span class="hl-blue">metadata information</span> bhejte hain.</p>
+          <p><strong>Examples:</strong></p>
+          <ul class="bullets">
+            <li>`Content-Type`: Response/Request formats descriptors.</li>
+            <li>`Authorization`: Bearer Auth token tracking keys.</li>
+            <li>`User-Agent`: Client browser details parameters.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Headers payload context, cache structures aur authentication credentials parameters transfer karne ke global markers hote hain.</p>
+        </div>
+      </div>
+
+      <!-- Q19 -->
+      <div class="q-block" data-top20="false" id="q19">
+        <h3 class="question-title"><span class="q-num">19</span> What is the purpose of the Content-Type header?</h3>
+        <div class="answer">
+          <p>Content-Type tells the target interpreter how to parse the payload bytes stream correctly.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Server sends `application/json` value tab client automatically JSON parser runs, if `text/html` browser parses visual elements components directly.</p>
+          <p><strong>Yaad rakho:</strong> Without proper Content-Type mapping headers, target interfaces might fail to render complex payloads structures.</p>
+        </div>
+      </div>
+
+      <!-- Q20 -->
+      <div class="q-block" data-top20="false" id="q20">
+        <h3 class="question-title"><span class="q-num">20</span> What is the purpose of the Authorization header?</h3>
+        <div class="answer">
+          <p>Authorization header secures server endpoints, passing user access credentials on each single request.</p>
+          <div class="code">Authorization: Bearer &lt;JWT_Token_Value_Here&gt; -- Standard layout headers</div>
+          <p><strong>Yaad rakho:</strong> Secure authorization payloads standard values are packed in this single metadata header cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q21 -->
+      <div class="q-block" data-top20="false" id="q21">
+        <h3 class="question-title"><span class="q-num">21</span> What is a query parameter in a URL?</h3>
+        <div class="answer">
+          <p>Query parameters are key-value string variables attached to the terminal end of the URL starting after the `?` question mark symbol.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Use query parameters to sort, filter, or paginate listed resources dynamically.</p>
+          <div class="code">GET /products?category=electronics&amp;sort=price_desc -- filters electronics sorting desc</div>
+          <p><strong>Yaad rakho:</strong> Multiple query parameters are chained together using the `&` ampersand symbol.</p>
+        </div>
+      </div>
+
+      <!-- Q22 -->
+      <div class="q-block" data-top20="false" id="q22">
+        <h3 class="question-title"><span class="q-num">22</span> What is the difference between query parameters and path parameters?</h3>
+        <div class="answer">
+          <p>Dono routing strings values represent karte hain par dono ka usage scope separate defined rehta hai.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Path Parameter</th>
+                <th>Query Parameter</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Definition</td>
+                <td>Part of the main URL path (e.g. <code>/users/:id</code>)</td>
+                <td>Appended string parameters after "?" (e.g. <code>/users?sort=asc</code>)</td>
+              </tr>
+              <tr>
+                <td>Purpose</td>
+                <td>Specific single resource target locations define.</td>
+                <td>Filter, search, page lists configurations maps.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use path parameters to identify resources, and query parameters to sort or filter those resources.</p>
+        </div>
+      </div>
+
+      <!-- Q23 -->
+      <div class="q-block" data-top20="false" id="q23">
+        <h3 class="question-title"><span class="q-num">23</span> What is an HTTP request body? When do you use it?</h3>
+        <div class="answer">
+          <p>Request body is the actual raw data payload block transmitted inside an HTTP request (independent of headers and URL parameters).</p>
+          <p><strong>When to use:</strong> Use request bodies during `POST`, `PUT`, or `PATCH` updates to transfer complex JSON payloads safely to the server.</p>
+          <p><strong>Yaad rakho:</strong> GET requests do not contain a request body, as their data is passed entirely in URL query parameters.</p>
+        </div>
+      </div>
+
+      <!-- Q24 -->
+      <div class="q-block" data-top20="false" id="q24">
+        <h3 class="question-title"><span class="q-num">24</span> What is the difference between a request header and a request body?</h3>
+        <div class="answer">
+          <p>Headers pack structural operational parameters descriptors, while the body represents the actual data payload.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Header contains metadata (Content-Type, browser types, auth keys), while body contains real database entry elements data values (e.g., signup payloads).</p>
+          <p><strong>Yaad rakho:</strong> Both work together on the network to complete data transitions securely.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 1: Basics / Fundamentals (API Basics)
+         ============================================== -->
+    <div id="sec1-api">
+      <h2 class="section-title">📘 SECTION 1: API Basics</h2>
+
+      <!-- Q25 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q25">
+        <h3 class="question-title">
+          <span class="q-num">25</span> What is an API? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>API (Application Programming Interface) ek software intermediary hai jo <span class="hl">do alag applications ko aapas mein data share aur communicate</span> karne ki permission deta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Socho ek restaurant ka waiter hai. Tum (client) use order dete ho -> waiter kitchen (server) ko batata hai -> kitchen se khana banta hai -> waiter tumhe delivery deta hai. Waiter hi actual API ka physical real analogy hai.</p>
+          <ul class="bullets">
+            <li>Integrations dynamic templates setup speed and ease increases.</li>
+            <li>Enables cross platform data sync natively.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> APIs abstract internal system logic complexities from outside applications.</p>
+        </div>
+      </div>
+
+      <!-- Q26 -->
+      <div class="q-block" data-top20="false" id="q26">
+        <h3 class="question-title"><span class="q-num">26</span> What does API stand for, and explain it in simple terms?</h3>
+        <div class="answer">
+          <p>API stands for Application Programming Interface.</p>
+          <p><strong>Simple terms:</strong> It acts as a programmatic bridge connecting different services (e.g., a weather application fetching real-time temp data from a specialized meteorology department server).</p>
+          <p><strong>Yaad rakho:</strong> Developers do not rewrite complex algorithms from scratch; they simply integrate third-party APIs to access services.</p>
+        </div>
+      </div>
+
+      <!-- Q27 -->
+      <div class="q-block" data-top20="false" id="q27">
+        <h3 class="question-title"><span class="q-num">27</span> Why do we need APIs in software development?</h3>
+        <div class="answer">
+          <p>APIs enable developers to reuse features and access complex services without building them from scratch.</p>
+          <p><strong>Why is it needed?</strong></p>
+          <ul class="bullets">
+            <li><strong>Reusability:</strong> Access ready-made services like payment portals (Stripe, Paypal) or maps (Google Maps) in seconds.</li>
+            <li><strong>Decoupling:</strong> Isolates the frontend interface from backend database engines entirely.</li>
+            <li><strong>Cross-Platform Consistency:</strong> Android, iOS, and Web clients can all query the same centralized API server to sync data.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> APIs eliminate redundant development, allowing you to build features faster.</p>
+        </div>
+      </div>
+
+      <!-- Q28 -->
+      <div class="q-block" data-top20="false" id="q28">
+        <h3 class="question-title"><span class="q-num">28</span> What is a Web API?</h3>
+        <div class="answer">
+          <p>A Web API is an interface exposed over the internet, accessible via standard web protocols (HTTP/HTTPS).</p>
+          <p><strong>Matlab yeh hai ki:</strong> Unlike system-level DLL assemblies APIs, Web APIs communicate across remote servers over web sockets, returning standard JSON or XML payloads.</p>
+          <p><strong>Yaad rakho:</strong> Modern cloud services depend entirely on Web APIs to scale. </p>
+        </div>
+      </div>
+
+      <!-- Q29 -->
+      <div class="q-block" data-top20="false" id="q29">
+        <h3 class="question-title"><span class="q-num">29</span> What is an API endpoint?</h3>
+        <div class="answer">
+          <p>An API endpoint is a specific URL path where a client accesses target database records and services on the server.</p>
+          <div class="code">Endpoint: https://api.com/v1/users -- targets users resource endpoint</div>
+          <p><strong>Yaad rakho:</strong> Each endpoint is designed to handle specific HTTP methods to process requests cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q30 -->
+      <div class="q-block" data-top20="false" id="q30">
+        <h3 class="question-title"><span class="q-num">30</span> What is the difference between an API and a web application?</h3>
+        <div class="answer">
+          <p>API manages data streams without rendering layouts, while a Web Application renders complete visual templates for user interaction.</p>
+          <p><strong>Matlab yeh hai ki:</strong> An API returns raw data strings (like JSON), whereas a Web Application returns fully formed HTML/CSS pages for direct rendering.</p>
+          <p><strong>Yaad rakho:</strong> Modern single-page applications query raw API data streams to build the user interface dynamically on the client side.</p>
+        </div>
+      </div>
+
+      <!-- Q31 -->
+      <div class="q-block" data-top20="false" id="q31">
+        <h3 class="question-title"><span class="q-num">31</span> What is an API client? Give an example.</h3>
+        <div class="answer">
+          <p>An API client is any application or tool used to send requests to an API endpoint and capture the returned payload.</p>
+          <p><strong>Examples:</strong> Web browsers (Chrome running `fetch`), programmatic clients (like Axios), or testing tools (like Postman or Curl).</p>
+          <p><strong>Yaad rakho:</strong> API clients construct and send headers and payloads to test backend responses.</p>
+        </div>
+      </div>
+
+      <!-- Q32 -->
+      <div class="q-block" data-top20="false" id="q32">
+        <h3 class="question-title"><span class="q-num">32</span> What is Postman and why is it used?</h3>
+        <div class="answer">
+          <p>Postman is a popular API development and testing tool.</p>
+          <p><strong>Why is it used?</strong> It provides a simple graphical interface to construct request parameters, test headers, automate test runs, and mock responses quickly during development.</p>
+          <p><strong>Yaad rakho:</strong> Postman simplifies API development by making it easy to test backend endpoints without writing custom frontend code.</p>
+        </div>
+      </div>
+
+      <!-- Q33 -->
+      <div class="q-block" data-top20="false" id="q33">
+        <h3 class="question-title"><span class="q-num">33</span> What is the difference between a public API and a private API?</h3>
+        <div class="answer">
+          <p>Public APIs are accessible to anyone on the internet, while Private APIs are secured inside internal organizational boundaries.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Public APIs (like Twitter or weather APIs) encourage external developers to build integrations, while Private APIs are kept secure to connect internal microservices.</p>
+          <p><strong>Yaad rakho:</strong> Private APIs use strict network firewalls to block unauthorized external access.</p>
+        </div>
+      </div>
+
+      <!-- Q34 -->
+      <div class="q-block" data-top20="false" id="q34">
+        <h3 class="question-title"><span class="q-num">34</span> What is an API key? What is it used for?</h3>
+        <div class="answer">
+          <p>An API key is a unique, long token string passed by client applications to authenticate their request sessions.</p>
+          <p><strong>Why is it used?</strong> It identifies the calling application, tracks usage quotas, and authorizes endpoint access limits.</p>
+          <p><strong>Yaad rakho:</strong> Keep your API keys secure to prevent billing spikes or unauthorized quota usage.</p>
+        </div>
+      </div>
+
+      <!-- Q35 -->
+      <div class="q-block" data-top20="false" id="q35">
+        <h3 class="question-title"><span class="q-num">35</span> What is rate limiting in APIs? Why is it important?</h3>
+        <div class="answer">
+          <p>Rate limiting is a security configuration that restricts how many API requests a client can send within a specific time window.</p>
+          <p><strong>Why is it important?</strong> It protects database engines from crashing during high-frequency traffic spikes, blocks Denial of Service (DoS) attacks, and prevents scrapers from scraping your data.</p>
+          <p><strong>Yaad rakho:</strong> Exceeding rate limits typically returns a `429 Too Many Requests` status code.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (REST API)
+         ============================================== -->
+    <div id="sec2-rest">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — REST API</h2>
+
+      <!-- Q36 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q36">
+        <h3 class="question-title">
+          <span class="q-num">36</span> What is REST? What does it stand for? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>REST stands for <span class="hl">REpresentational State Transfer</span>.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Yeh koi software ya library nahi hai, balki ek software architectural style hai jo distributed hypermedia web service designs ke liye rules aur guidelines define karta hai.</p>
+          <p><strong>Yaad rakho:</strong> Dr. Roy Fielding ne 2000 mein apne doctoral dissertation mein REST standard rules define kiye the.</p>
+        </div>
+      </div>
+
+      <!-- Q37 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q37">
+        <h3 class="question-title">
+          <span class="q-num">37</span> What is a REST API (or RESTful API)? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>RESTful API ek aisi Web API hai jo strictly <span class="hl">REST design principles aur constraints</span> ko follow karte hue design ki jati hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Data tables ya resources ko URIs ke throw point kiya jata hai, standard HTTP methods (GET, POST etc.) use hote hain, aur client-server comms completely stateless and decoupled rehte hain.</p>
+          <p><strong>Yaad rakho:</strong> Industry mein REST APIs standard practices default formats benchmarks run karti hain.</p>
+        </div>
+      </div>
+
+      <!-- Q38 -->
+      <div class="q-block" data-top20="false" id="q38">
+        <h3 class="question-title"><span class="q-num">38</span> What are the key principles/constraints of REST?</h3>
+        <div class="answer">
+          <p>Roy Fielding ne REST systems validate karne ke liye **6 core constraints** define kiye the:</p>
+          <ul class="bullets">
+            <li><strong>Client-Server:</strong> Client UI aur Server backend storage decoupled hone chahiye.</li>
+            <li><strong>Stateless:</strong> Server request context sessions store nahi karega, each request is atomic.</li>
+            <li><strong>Cacheable:</strong> Responses specify target keys indicating if clients can cache payloads locally.</li>
+            <li><strong>Uniform Interface:</strong> Uniform URIs representation, standards methods, self-descriptive messages.</li>
+            <li><strong>Layered System:</strong> Scalability ke liye intermediate routers/gateways load balancer placements maps are invisible to client.</li>
+            <li><strong>Code on Demand (Optional):</strong> Executable app scripts push support natively.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> In constraints ko complete map karne se scalability high performance support benchmarks clear hote hain.</p>
+        </div>
+      </div>
+
+      <!-- Q39 -->
+      <div class="q-block" data-top20="false" id="q39">
+        <h3 class="question-title"><span class="q-num">39</span> What makes an API "RESTful"?</h3>
+        <div class="answer">
+          <p>An API is classified as "RESTful" if it strictly implements all 6 core REST architectural constraints.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It uses uniform, resource-oriented endpoint paths, supports standard HTTP methods cleanly, manages communication statelessly, and returns clean, parseable JSON payloads.</p>
+          <p><strong>Yaad rakho:</strong> Following REST constraints is essential to keep your web services clean, robust, and scalable.</p>
+        </div>
+      </div>
+
+      <!-- Q40 -->
+      <div class="q-block" data-top20="false" id="q40">
+        <h3 class="question-title"><span class="q-num">40</span> What is a resource in REST?</h3>
+        <div class="answer">
+          <p>A Resource in REST is any object, data piece, or service that can be named and exposed via an API endpoint.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It can be a database record (e.g., `Users`), an action (e.g., `Payment`), or a digital file (e.g., `Image`).</p>
+          <p><strong>Yaad rakho:</strong> Resources are identified globally using unique, uniform endpoint paths (URIs).</p>
+        </div>
+      </div>
+
+      <!-- Q41 -->
+      <div class="q-block" data-top20="false" id="q41">
+        <h3 class="question-title"><span class="q-num">41</span> How are resources represented in a REST API?</h3>
+        <div class="answer">
+          <p>Resources are represented as structural text states, decoupled from their database storage schemas.</p>
+          <p><strong>Matlab yeh hai ki:</strong> A SQL table record is converted and sent to the client as a clean, parseable JSON or XML string.</p>
+          <p><strong>Yaad rakho:</strong> JSON has become the industry standard resource representation format in modern REST APIs.</p>
+        </div>
+      </div>
+
+      <!-- Q42 -->
+      <div class="q-block" data-top20="false" id="q42">
+        <h3 class="question-title"><span class="q-num">42</span> What is the role of URIs in REST API design?</h3>
+        <div class="answer">
+          <p>URIs (Uniform Resource Identifiers) act as unique, stable addresses that map directly to specific database resources on the server.</p>
+          <div class="code">URI: https://api.com/v1/orders/105 -- uniquely identifies order #105</div>
+          <p><strong>Yaad rakho:</strong> Clean, descriptive URIs are essential to keep your API structure intuitive and easy to navigate.</p>
+        </div>
+      </div>
+
+      <!-- Q43 -->
+      <div class="q-block" data-top20="false" id="q43">
+        <h3 class="question-title"><span class="q-num">43</span> What is the correct way to name REST API endpoints? Give examples of good and bad naming.</h3>
+        <div class="answer">
+          <p>Endpoints should be named cleanly based on the resources they represent, using plural nouns instead of action verbs.</p>
+          <p><strong>Naming Rules:</strong></p>
+          <ul class="bullets">
+            <li><strong>Bad Naming (Verb driven):</strong> `GET /getAllUsers`, `POST /deleteUser`, `POST /createProduct`.</li>
+            <li><strong>Good Naming (Noun driven):</strong> `GET /users`, `DELETE /users/5`, `POST /products`.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Keep your endpoint paths clean, descriptive, and resource-oriented.</p>
+        </div>
+      </div>
+
+      <!-- Q44 -->
+      <div class="q-block" data-top20="false" id="q44">
+        <h3 class="question-title"><span class="q-num">44</span> Should REST API endpoint names use nouns or verbs? Why?</h3>
+        <div class="answer">
+          <p>Endpoint names should strictly use **nouns** rather than verbs.</p>
+          <p><strong>Why?</strong> The action is already defined by the HTTP method (GET, POST, etc.) used in the request. Redundant verbs in the URL path (such as `/getProducts`) create confusion and violate clean REST design guidelines.</p>
+          <p><strong>Yaad rakho:</strong> Combine standard HTTP methods with plural resource nouns to design clean, consistent endpoints.</p>
+        </div>
+      </div>
+
+      <!-- Q45 -->
+      <div class="q-block" data-top20="false" id="q45">
+        <h3 class="question-title"><span class="q-num">45</span> How do you design an endpoint to get all users? And a single user by ID?</h3>
+        <div class="answer">
+          <p>Standard REST design rules map these queries using plural nouns and path parameters cleanly.</p>
+          <ul class="bullets">
+            <li><strong>Get All Users:</strong> `GET /users` (returns a list of all user records).</li>
+            <li><strong>Get Single User:</strong> `GET /users/12` (returns user profile #12).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Combine plural nouns with dynamic path parameters to design intuitive endpoints.</p>
+        </div>
+      </div>
+
+      <!-- Q46 -->
+      <div class="q-block" data-top20="false" id="q46">
+        <h3 class="question-title"><span class="q-num">46</span> How do you handle nested resources in REST API URLs?</h3>
+        <div class="answer">
+          <p>Nested resources represent relationships between entities, mapped sequentially from parent to child in the URL path.</p>
+          <div class="code">GET /users/5/posts -- fetches all posts created by user #5</div>
+          <p><strong>Yaad rakho:</strong> Limit nested paths to two levels (e.g., `/parent/id/child`) to prevent URLs from becoming overly complex.</p>
+        </div>
+      </div>
+
+      <!-- Q47 -->
+      <div class="q-block" data-top20="false" id="q47">
+        <h3 class="question-title"><span class="q-num">47</span> What is the difference between REST API and SOAP API?</h3>
+        <div class="answer">
+          <p>Both are web service communication protocols but differ in rules, formats, and design constraints.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>REST API Design</th>
+                <th>SOAP Protocol</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Definition Style</td>
+                <td>Flexible architectural guidelines and constraints.</td>
+                <td>A strict, rule-based communication protocol.</td>
+              </tr>
+              <tr>
+                <td>Data Formats</td>
+                <td>Highly flexible; supports JSON, XML, or HTML.</td>
+                <td>Strictly limited to XML formatting only.</td>
+              </tr>
+              <tr>
+                <td>Performance</td>
+                <td>Lightweight and fast, optimized for mobile clients.</td>
+                <td>Heavier, with XML serialization parsing overhead.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use REST for lightweight web and mobile apps, and SOAP for legacy systems requiring strict WS-Security standards.</p>
+        </div>
+      </div>
+
+      <!-- Q48 -->
+      <div class="q-block" data-top20="false" id="q48">
+        <h3 class="question-title"><span class="q-num">48</span> What data formats does a REST API commonly use?</h3>
+        <div class="answer">
+          <p>While REST is format-independent, it commonly uses **JSON** or **XML** to represent resources.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Server responses convert database records into raw strings (like JSON or XML) and send them to the client with matching Content-Type descriptors.</p>
+          <p><strong>Yaad rakho:</strong> JSON has become the default data format in modern REST APIs due to its lightweight design and native JS compatibility.</p>
+        </div>
+      </div>
+
+      <!-- Q49 -->
+      <div class="q-block" data-top20="false" id="q49">
+        <h3 class="question-title"><span class="q-num">49</span> Why is JSON the most popular data format in REST APIs?</h3>
+        <div class="answer">
+          <p>JSON (JavaScript Object Notation) has become the industry standard data format for several key reasons:</p>
+          <ul class="bullets">
+            <li><strong>Lightweight:</strong> Simple, compact syntax reduces network bandwidth consumption.</li>
+            <li><strong>Highly Readable:</strong> Human-friendly syntax makes debugging and development simple.</li>
+            <li><strong>Native JS Integration:</strong> Browsers and JavaScript engines can parse JSON payloads natively without heavy parsing libraries.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> JSON's efficiency and simplicity make it the perfect format for web and mobile APIs.</p>
+        </div>
+      </div>
+
+      <!-- Q50 -->
+      <div class="q-block" data-top20="false" id="q50">
+        <h3 class="question-title"><span class="q-num">50</span> What is idempotency? Which HTTP methods are idempotent?</h3>
+        <div class="answer">
+          <p>An operation is **Idempotent** if sending the same request multiple times produces the exact same state results as a single call.</p>
+          <p><strong>Idempotent Methods:</strong></p>
+          <ul class="bullets">
+            <li>`GET`: Querying a resource repeatedly returns the same data without modifying it.</li>
+            <li>`PUT`: Updating a resource repeatedly with the same payload results in the exact same database state.</li>
+            <li>`DELETE`: Deleting a resource repeatedly leaves the database in the exact same state (deleted) after the first call.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> `POST` is **not** idempotent, as sending duplicate requests will create multiple duplicate entries.</p>
+        </div>
+      </div>
+
+      <!-- Q51 -->
+      <div class="q-block" data-top20="false" id="q51">
+        <h3 class="question-title"><span class="q-num">51</span> Is the POST method idempotent? Why or why not?</h3>
+        <div class="answer">
+          <p>No, the `POST` method is strictly **not** idempotent.</p>
+          <p><strong>Why?</strong> Each `POST` request instructs the server to create a new resource. If a user clicks "Order Now" three times and the browser sends three duplicate `POST` requests, the server will process three separate transactions, creating duplicate orders.</p>
+          <p><strong>Yaad rakho:</strong> Always prevent duplicate submissions on your frontends to avoid duplicate resource creation.</p>
+        </div>
+      </div>
+
+      <!-- Q52 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q52">
+        <h3 class="question-title">
+          <span class="q-num">52</span> What is CRUD and how does it map to HTTP methods? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>CRUD represents the four foundational operations used to manage data storage, mapped cleanly to standard HTTP methods.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>CRUD Operation</th>
+                <th>Database Action</th>
+                <th>Mapping HTTP Method</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Create</strong></td>
+                <td>Insert new records</td>
+                <td><code>POST</code></td>
+              </tr>
+              <tr>
+                <td><strong>Read</strong></td>
+                <td>Retrieve existing records</td>
+                <td><code>GET</code></td>
+              </tr>
+              <tr>
+                <td><strong>Update</strong></td>
+                <td>Modify existing records</td>
+                <td><code>PUT</code> or <code>PATCH</code></td>
+              </tr>
+              <tr>
+                <td><strong>Delete</strong></td>
+                <td>Remove records permanently</td>
+                <td><code>DELETE</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Mapping CRUD operations to standard HTTP methods keeps your API clean, consistent, and RESTful.</p>
+        </div>
+      </div>
+
+      <!-- Q53 -->
+      <div class="q-block" data-top20="false" id="q53">
+        <h3 class="question-title"><span class="q-num">53</span> What is CORS? Why does it matter in API development?</h3>
+        <div class="answer">
+          <p>CORS (Cross-Origin Resource Sharing) is a browser security mechanism that restricts web applications from querying APIs hosted on different domains.</p>
+          <p><strong>Why does it matter?</strong> By default, browsers block scripts from making cross-origin requests to prevent unauthorized access. For your frontend app (e.g., `app.com`) to query your backend API (e.g., `api.com`), the server must explicitly return headers permitting cross-origin access.</p>
+          <div class="code">Access-Control-Allow-Origin: * -- explicitly permits cross-origin requests</div>
+          <p><strong>Yaad rakho:</strong> Configure proper CORS origin headers on your backend servers to authorize frontend access safely.</p>
+        </div>
+      </div>
+
+      <!-- Q54 -->
+      <div class="q-block" data-top20="false" id="q54">
+        <h3 class="question-title"><span class="q-num">54</span> What is a CORS preflight request?</h3>
+        <div class="answer">
+          <p>A CORS Preflight Request is an automatic security check the browser sends before executing complex cross-origin requests.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The browser sends an initial `OPTIONS` request to the API server, asking if the domain, method, and headers are authorized. If the server approves, the browser sends the actual request.</p>
+          <p><strong>Yaad rakho:</strong> Ensure your API server is configured to handle `OPTIONS` requests to support CORS preflight checks smoothly.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (Stateless vs Stateful)
+         ============================================== -->
+    <div id="sec2-state">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — Stateless vs Stateful</h2>
+
+      <!-- Q55 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q55">
+        <h3 class="question-title">
+          <span class="q-num">55</span> What does "stateless" mean in the context of REST APIs? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Statelessness means that the server <span class="hl">does not store any client context or session data</span> between requests.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Each request sent to the server must be completely self-contained, containing all the information (including credentials and tokens) needed to authorize and process the request.</p>
+          <p><strong>Yaad rakho:</strong> The server processes each request as a completely new transaction, with no memory of previous requests.</p>
+        </div>
+      </div>
+
+      <!-- Q56 -->
+      <div class="q-block" data-top20="false" id="q56">
+        <h3 class="question-title"><span class="q-num">56</span> What does it mean for HTTP to be a stateless protocol?</h3>
+        <div class="answer">
+          <p>HTTP being stateless means the protocol itself does not preserve the connection or transaction states between requests.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Once the server sends a response, the connection is closed, and the server retains no memory of that client. If the client makes another request immediately after, the server treats it as a completely new transaction.</p>
+          <p><strong>Yaad rakho:</strong> We use cookies, sessions, and tokens to build persistent user sessions on top of stateless HTTP communications.</p>
+        </div>
+      </div>
+
+      <!-- Q57 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q57">
+        <h3 class="question-title">
+          <span class="q-num">57</span> What is the difference between a stateless and a stateful API? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Dono architecture styles client connection and session state details manage karte hain par dono ka scaling behavior completely different hai.</p>
+          
+          <div class="diagram-wrapper">
+            <svg class="sketch-svg" width="340" height="120" viewBox="0 0 340 120">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Stateful loop: stores in session database -->
+                <rect x="20" y="30" width="100" height="50" rx="3" />
+                <path d="M 120 55 C 135 30, 185 30, 200 55" stroke="red" marker-end="arrow" />
+                <rect x="220" y="30" width="100" height="50" rx="3" fill="#fbc5c5" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="35" y="60">Client</text>
+                <text x="235" y="60">Server Memory</text>
+                <text x="135" y="25" fill="red">Session ID</text>
+              </g>
+            </svg>
+          </div>
+
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>Stateless API Design</th>
+                <th>Stateful API Design</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Session Data</td>
+                <td>Stored entirely on the client (e.g., inside JWT tokens).</td>
+                <td>Stored on the server memory database (e.g., inside sessions).</td>
+              </tr>
+              <tr>
+                <td>Scaling</td>
+                <td>Easy; any server can process any incoming request.</td>
+                <td>Complex; requires shared session storage or sticky sessions.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Stateless APIs are highly scalable, while stateful designs are easier to implement for simple monolithic systems.</p>
+        </div>
+      </div>
+
+      <!-- Q58 -->
+      <div class="q-block" data-top20="false" id="q58">
+        <h3 class="question-title"><span class="q-num">58</span> Why is statelessness a key principle of REST?</h3>
+        <div class="answer">
+          <p>Statelessness is essential to ensure REST web services remain highly scalable and reliable.</p>
+          <p><strong>Why?</strong> Since the server does not store active session data, requests can be routed to any available server in a load-balancer pool. This simplifies horizontal scaling and ensures server crashes do not disrupt user sessions.</p>
+          <p><strong>Yaad rakho:</strong> Stateless designs maximize reliability and throughput for high-traffic APIs.</p>
+        </div>
+      </div>
+
+      <!-- Q59 -->
+      <div class="q-block" data-top20="false" id="q59">
+        <h3 class="question-title"><span class="q-num">59</span> If REST is stateless, how does the server know who the user is on each request?</h3>
+        <div class="answer">
+          <p>The server identifies users by requiring clients to send their credentials with **every single request**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The client stores its authentication credentials (such as a JWT token) locally. When making a request, the client appends this token to the Authorization header, allowing the server to authorize the request on the fly.</p>
+          <div class="code">Authorization: Bearer &lt;token&gt; -- validated statelessly by the server</div>
+          <p><strong>Yaad rakho:</strong> The client assumes the responsibility of storing and sending active session details on every request.</p>
+        </div>
+      </div>
+
+      <!-- Q60 -->
+      <div class="q-block" data-top20="false" id="q60">
+        <h3 class="question-title"><span class="q-num">60</span> Give a real-world analogy for stateless vs stateful communication.</h3>
+        <div class="answer">
+          <p>This analogy simplifies how both architectures manage communication history:</p>
+          <ul class="bullets">
+            <li><strong>Stateful Analogy (A personal doctor):</strong> The doctor remembers your complete medical history and treatment plans. When you visit, they simply ask, "How are you feeling today?", adjusting your treatment based on past sessions.</li>
+            <li><strong>Stateless Analogy (Vending Machine):</strong> The vending machine has no memory of past transactions. To buy a drink, you must insert coins and select your choice every time. It processes each transaction as a completely new, independent action.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Stateless communications require clients to present all required details on every transaction.</p>
+        </div>
+      </div>
+
+      <!-- Q61 -->
+      <div class="q-block" data-top20="false" id="q61">
+        <h3 class="question-title"><span class="q-num">61</span> What are the advantages of stateless APIs over stateful APIs?</h3>
+        <div class="answer">
+          <p>Stateless APIs offer several key advantages over stateful alternatives:</p>
+          <ul class="bullets">
+            <li><strong>High Scalability:</strong> Simplified horizontal scaling, as any server can process any incoming request without sharing session stores.</li>
+            <li><strong>Resilience:</strong> Server crashes do not disrupt user sessions since state data is stored entirely on the client.</li>
+            <li><strong>Simplified Caching:</strong> Independent, stateless requests are much easier to cache at the CDN level.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Statelessness keeps modern cloud architectures lightweight and scalable.</p>
+        </div>
+      </div>
+
+      <!-- Q62 -->
+      <div class="q-block" data-top20="false" id="q62">
+        <h3 class="question-title"><span class="q-num">62</span> What are scenarios where a stateful approach might still be used?</h3>
+        <div class="answer">
+          <p>Stateful architectures are still preferred in specific scenarios requiring real-time state tracking:</p>
+          <ul class="bullets">
+            <li>Real-time collaborative applications (such as Google Docs or multiplayer game sessions).</li>
+            <li>Applications that require active, stateful web-sockets connections to stream live updates.</li>
+            <li>Simple monolithic legacy applications where managing centralized session databases is simple.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Use stateful designs only when real-time, bi-directional state synchronization is required.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (AuthN vs AuthZ)
+         ============================================== -->
+    <div id="sec2-auth">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — Authentication vs Authorization</h2>
+
+      <!-- Q63 -->
+      <div class="q-block" data-top20="false" id="q63">
+        <h3 class="question-title"><span class="q-num">63</span> What is authentication?</h3>
+        <div class="answer">
+          <p>Authentication is the security process of <span class="hl">verifying who a user is</span> (identifying their identity).</p>
+          <p><strong>Matlab yeh hai ki:</strong> It verifies that you are indeed the user you claim to be, typically by validating credentials like username/password, OTPs, or biometric scans.</p>
+          <p><strong>Yaad rakho:</strong> Authentication answers the question: "Who are you?"</p>
+        </div>
+      </div>
+
+      <!-- Q64 -->
+      <div class="q-block" data-top20="false" id="q64">
+        <h3 class="question-title"><span class="q-num">64</span> What is authorization?</h3>
+        <div class="answer">
+          <p>Authorization is the security process of <span class="hl-pink">verifying what permissions and resources a verified user can access</span>.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Once your identity is authenticated, the system checks your role to see if you have permission to view or modify specific resources.</p>
+          <p><strong>Yaad rakho:</strong> Authorization answers the question: "What are you allowed to do?"</p>
+        </div>
+      </div>
+
+      <!-- Q65 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q65">
+        <h3 class="question-title">
+          <span class="q-num">65</span> What is the difference between authentication and authorization? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Both are critical security gates but focus on verifying completely different things.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>Authentication (AuthN)</th>
+                <th>Authorization (AuthZ)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Core Focus</td>
+                <td>Verifying the user's identity.</td>
+                <td>Verifying the user's access permissions.</td>
+              </tr>
+              <tr>
+                <td>Challenge</td>
+                <td>"Who are you?"</td>
+                <td>"What are you allowed to do?"</td>
+              </tr>
+              <tr>
+                <td>Input checks</td>
+                <td>Passwords, OTPs, biometric checks.</td>
+                <td>User roles, access policies, permissions.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> You must always be authenticated before the system can authorize your permissions.</p>
+        </div>
+      </div>
+
+      <!-- Q66 -->
+      <div class="q-block" data-top20="false" id="q66">
+        <h3 class="question-title"><span class="q-num">66</span> Does authentication come before or after authorization? Why?</h3>
+        <div class="answer">
+          <p>Authentication strictly **comes before** authorization.</p>
+          <p><strong>Why?</strong> The system must identify *who* you are before it can look up and authorize your specific roles and access permissions.</p>
+          <p><strong>Yaad rakho:</strong> Identifying the user first is the foundation of any secure authorization system.</p>
+        </div>
+      </div>
+
+      <!-- Q67 -->
+      <div class="q-block" data-top20="false" id="q67">
+        <h3 class="question-title"><span class="q-num">67</span> Give a real-world example to explain authentication vs authorization.</h3>
+        <div class="answer">
+          <p>This airport analogy simplifies how both security checks operate:</p>
+          <p><strong>Airport Analogy:</strong></p>
+          <ul class="bullets">
+            <li><strong>Authentication:</strong> You present your passport at the security gate. The guard verifies your identity against your passport photo. (Identity verified!).</li>
+            <li><strong>Authorization:</strong> Once past security, you attempt to board a flight. The gate agent checks your boarding pass to see if you have a valid seat on that specific flight. If you try to enter the cockpit, they block you because your role (passenger) does not permit access.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Identity verification gets you in the building; authorization determines which rooms you can enter.</p>
+        </div>
+      </div>
+
+      <!-- Q68 -->
+      <div class="q-block" data-top20="false" id="q68">
+        <h3 class="question-title"><span class="q-num">68</span> What is the role of the 401 status code in authentication?</h3>
+        <div class="answer">
+          <p>The `401 Unauthorized` status code indicates that the client has failed to provide valid authentication credentials.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The server cannot identify the user's identity; you must provide a valid password or authentication token to proceed.</p>
+          <p><strong>Yaad rakho:</strong> A 401 response means: "Your identity is unknown; please sign in."</p>
+        </div>
+      </div>
+
+      <!-- Q69 -->
+      <div class="q-block" data-top20="false" id="q69">
+        <h3 class="question-title"><span class="q-num">69</span> What is the role of the 403 status code in authorization?</h3>
+        <div class="answer">
+          <p>The `403 Forbidden` status code indicates that the authenticated user lacks the required permissions to access the resource.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The server knows exactly who you are, but your user role does not authorize access to this specific endpoint.</p>
+          <p><strong>Yaad rakho:</strong> A 403 response means: "We know who you are, but you are not allowed to access this resource."</p>
+        </div>
+      </div>
+
+      <!-- Q70 -->
+      <div class="q-block" data-top20="false" id="q70">
+        <h3 class="question-title"><span class="q-num">70</span> What are common methods of authentication in APIs?</h3>
+        <div class="answer">
+          <p>APIs secure endpoints using several standard authentication methods:</p>
+          <ul class="bullets">
+            <li><strong>Basic Auth:</strong> Sending raw usernames and passwords encoded in Base64 strings.</li>
+            <li><strong>API Keys:</strong> Unique token strings passed in request headers or URL query parameters.</li>
+            <li><strong>Token-Based (JWT):</strong> Passing cryptographically signed tokens containing secure user scopes.</li>
+            <li><strong>OAuth 2.0:</strong> Secure delegation standards permitting third-party apps to access services safely.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Token-based (JWT) and OAuth 2.0 are the standards for securing modern APIs.</p>
+        </div>
+      </div>
+
+      <!-- Q71 -->
+      <div class="q-block" data-top20="false" id="q71">
+        <h3 class="question-title"><span class="q-num">71</span> What is Basic Authentication? Is it secure?</h3>
+        <div class="answer">
+          <p>Basic Authentication is a legacy method that sends encoded usernames and passwords in the request header.</p>
+          <div class="code">Authorization: Basic dXNlcjpwYXNz -- Base64 encoded string</div>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Basic Auth is **not** secure on its own. Base64 encoding is easily decoded back into plain text. Never use Basic Auth without wrapping your connections in secure HTTPS encryption.
+          </div>
+          <p><strong>Yaad rakho:</strong> Basic Auth lacks security wrappers and should be avoided in modern production APIs.</p>
+        </div>
+      </div>
+
+      <!-- Q72 -->
+      <div class="q-block" data-top20="false" id="q72">
+        <h3 class="question-title"><span class="q-num">72</span> What is token-based authentication?</h3>
+        <div class="answer">
+          <p>Token-based authentication is a stateless process where the server issues a secure token after validating user credentials.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The client stores this token locally (such as in cookies or localStorage), appending it to the Authorization header of subsequent requests to authenticate statelessly.</p>
+          <p><strong>Yaad rakho:</strong> Token-based authentication eliminates the need for the server to maintain session databases, making scaling simple.</p>
+        </div>
+      </div>
+
+      <!-- Q73 -->
+      <div class="q-block" data-top20="false" id="q73">
+        <h3 class="question-title"><span class="q-num">73</span> What is OAuth? At a high level, how does it work?</h3>
+        <div class="answer">
+          <p>OAuth is an open-standard delegation framework that lets users authorize third-party applications to access resources on their behalf without sharing their passwords.</p>
+          <p><strong>How it works:</strong> The user authenticates with an identity provider (e.g., Google) -> the provider issues an access token to the third-party application -> the app presents this token to access the services safely.</p>
+          <p><strong>Yaad rakho:</strong> OAuth acts as a secure key card, granting limited access to specific resources without sharing your master keys.</p>
+        </div>
+      </div>
+
+      <!-- Q74 -->
+      <div class="q-block" data-top20="false" id="q74">
+        <h3 class="question-title"><span class="q-num">74</span> What is the difference between OAuth and JWT?</h3>
+        <div class="answer">
+          <p>Both manage token-based security but represent completely different concepts in system design.</p>
+          <ul class="bullets">
+            <li><strong>OAuth 2.0:</strong> A security delegation framework defining how authorization is managed across different platforms.</li>
+            <li><strong>JWT (JSON Web Token):</strong> A secure, encoded payload token format used to transmit user identity data.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> OAuth defines *how* access is delegated, while JWT is a *token format* commonly used to transmit those access credentials.</p>
+        </div>
+      </div>
+
+      <!-- Q75 -->
+      <div class="q-block" data-top20="false" id="q75">
+        <h3 class="question-title"><span class="q-num">75</span> What is role-based access control (RBAC)?</h3>
+        <div class="answer">
+          <p>Role-Based Access Control (RBAC) is an authorization model that grants access permissions to users based on their defined organizational roles (such as Admin, Editor, or Guest).</p>
+          <p><strong>Matlab yeh hai ki:</strong> You define access permissions for specific roles, then assign users to those roles to manage access controls cleanly.</p>
+          <p><strong>Yaad rakho:</strong> RBAC simplifies security administration for large organizations scaling their user bases.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (Cookies vs Sessions vs JWT)
+         ============================================== -->
+    <div id="sec2-cookies">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — Cookies vs Sessions vs JWT</h2>
+
+      <!-- Q76 -->
+      <div class="q-block" data-top20="false" id="q76">
+        <h3 class="question-title"><span class="q-num">76</span> What is a cookie? How does it work?</h3>
+        <div class="answer">
+          <p>A Cookie is a tiny <span class="hl">text file saved locally in the browser</span>, sent automatically in request headers to matching domain servers.</p>
+          <p><strong>Matlab yeh hai ki:</strong> When a server returns a `Set-Cookie` header, the browser saves that cookie. For all subsequent requests to that domain, the browser appends this cookie automatically, allowing the server to track sessions.</p>
+          <p><strong>Yaad rakho:</strong> Browsers handle cookie storage and transmission automatically without requiring custom frontend code.</p>
+        </div>
+      </div>
+
+      <!-- Q77 -->
+      <div class="q-block" data-top20="false" id="q77">
+        <h3 class="question-title"><span class="q-num">77</span> What is a session? How is it maintained on the server?</h3>
+        <div class="answer">
+          <p>A Session is a stateful user tracking mechanism that <span class="hl-pink">saves active user data directly in the server's memory</span>.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The server generates a unique session record in memory, returning a corresponding Session ID to the client. The client sends this ID with each request, allowing the server to look up their active session data.</p>
+          <p><strong>Yaad rakho:</strong> Session data is stored on the server, while the client stores only the reference Session ID.</p>
+        </div>
+      </div>
+
+      <!-- Q78 -->
+      <div class="q-block" data-top20="false" id="q78">
+        <h3 class="question-title"><span class="q-num">78</span> What is a session ID and where is it usually stored?</h3>
+        <div class="answer">
+          <p>A Session ID is a unique, long identifier string pointing to a specific user's session record stored on the server.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The browser typically stores this ID inside an HTTP-only Cookie, transmitting it automatically with each request to identify the session.</p>
+          <p><strong>Yaad rakho:</strong> If the session cookie is deleted, the link to your active session is broken, logging you out.</p>
+        </div>
+      </div>
+
+      <!-- Q79 -->
+      <div class="q-block" data-top20="false" id="q79">
+        <h3 class="question-title"><span class="q-num">79</span> How do cookies and sessions work together in traditional web authentication?</h3>
+        <div class="answer">
+          <p>Both work together to maintain a stateful connection between the browser and the server.</p>
+          <p><strong>The Stateful Loop:</strong> The user logs in -> the server creates a session record in memory, returning a unique Session ID -> the browser saves this ID in a Cookie -> the browser appends this cookie automatically on every request -> the server reads the ID to authenticate the session.</p>
+          <p><strong>Yaad rakho:</strong> This traditional loop is stateful, requiring the server to maintain session databases to track active users.</p>
+        </div>
+      </div>
+
+      <!-- Q80 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q80">
+        <h3 class="question-title">
+          <span class="q-num">80</span> What is JWT? What does it stand for? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>JWT stands for <span class="hl">JSON Web Token</span>.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Yeh ek compact, URL-safe container format hai jo client aur server ke beech JSON format mein data safely transmit karne ke kaam aata hai. Yeh data cryptographically signed hota hai, jis se iski integrity secure rehti hai.</p>
+          <div class="code">JWT: xxxxx.yyyyy.zzzzz -- three distinct dotted segments</div>
+          <p><strong>Yaad rakho:</strong> JWT provides a stateless, secure way to share user authentication data across servers.</p>
+        </div>
+      </div>
+
+      <!-- Q81 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q81">
+        <h3 class="question-title">
+          <span class="q-num">81</span> What are the three parts of a JWT token? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>A JWT token is divided into **three distinct segments** separated by dots.</p>
+          
+          <div class="diagram-wrapper">
+            <svg class="sketch-svg" width="340" height="110" viewBox="0 0 340 110">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- JWT Split boxes -->
+                <rect x="15" y="35" width="90" height="40" rx="3" fill="var(--highlighter-yellow)" opacity="0.3"/>
+                <rect x="125" y="35" width="90" height="40" rx="3" fill="var(--highlighter-blue)" opacity="0.3"/>
+                <rect x="235" y="35" width="90" height="40" rx="3" fill="var(--highlighter-pink)" opacity="0.3"/>
+                <!-- Dot separators -->
+                <circle cx="115" cy="55" r="3" fill="black" />
+                <circle cx="225" cy="55" r="3" fill="black" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="35" y="60">Header</text>
+                <text x="145" y="60">Payload</text>
+                <text x="245" y="60">Signature</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>The Three Segments:</strong></p>
+          <ul class="bullets">
+            <li><strong>Header:</strong> Specifies the token type (JWT) and the signing algorithm used (such as HS256).</li>
+            <li><strong>Payload:</strong> Contains secure user claims (such as `user_id`, `role`, and expiration timestamps).</li>
+            <li><strong>Signature:</strong> The cryptographic signature generated by hashing the header, payload, and a secret server key together to prevent tampering.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Any modification to the header or payload will invalidate the token's cryptographic signature.</p>
+        </div>
+      </div>
+
+      <!-- Q82 -->
+      <div class="q-block" data-top20="false" id="q82">
+        <h3 class="question-title"><span class="q-num">82</span> What information does the JWT payload contain?</h3>
+        <div class="answer">
+          <p>The JWT payload stores **Claims** — key-value statements describing the user's identity and permissions.</p>
+          <div class="code">// Standard payload structure
+{
+    "sub": "1234567890", -- unique user subject identifier
+    "name": "Arjun",
+    "role": "admin",
+    "exp": 1718131200 -- expiration timestamp
+}</div>
+          <p><strong>Yaad rakho:</strong> Since payload variables are merely encoded (not encrypted), never store sensitive data (like passwords) inside the payload.</p>
+        </div>
+      </div>
+
+      <!-- Q83 -->
+      <div class="q-block" data-top20="false" id="q83">
+        <h3 class="question-title"><span class="q-num">83</span> Is a JWT token encrypted or encoded? What is the difference?</h3>
+        <div class="answer">
+          <p>Standard JWT tokens are **encoded**, not encrypted.</p>
+          <p><strong>The Difference:</strong></p>
+          <ul class="bullets">
+            <li><strong>Encoding (Base64URL):</strong> Converts binary data into URL-safe text formats. Anyone can decode and read the content instantly.</li>
+            <li><strong>Encryption:</strong> Scrambles the data completely so it remains unreadable without a private decryption key.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Standard JWT tokens are designed to verify integrity and prevent tampering, not to hide data.</p>
+        </div>
+      </div>
+
+      <!-- Q84 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q84">
+        <h3 class="question-title">
+          <span class="q-num">84</span> How does JWT-based authentication work step by step? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>JWT authentication utilizes a secure, stateless verification loop to authorize users.</p>
+          <p><strong>The Stateless Loop:</strong></p>
+          <ul class="bullets">
+            <li><strong>Step 1: User Login:</strong> The client sends credentials (username/password) to the server.</li>
+            <li><strong>Step 2: Token Creation:</strong> The server validates credentials, generates a JWT token containing user details, signs it with a secret server key, and returns the token.</li>
+            <li><strong>Step 3: Local Storage:</strong> The client saves this token locally (such as in cookies or localStorage).</li>
+            <li><strong>Step 4: Endpoint Queries:</strong> The client appends the token to the `Authorization` header on subsequent requests.</li>
+            <li><strong>Step 5: Stateless Validation:</strong> The server extracts the token, verifies the cryptographic signature with its secret key, and processes the request.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> The server does not store active tokens; it simply validates signatures on the fly.</p>
+        </div>
+      </div>
+
+      <!-- Q85 -->
+      <div class="q-block" data-top20="false" id="q85">
+        <h3 class="question-title"><span class="q-num">85</span> Where should you store a JWT token on the client side?</h3>
+        <div class="answer">
+          <p>Client applications typically store tokens in **localStorage** or secure **httpOnly Cookies**.</p>
+          <p><strong>Storage Options:</strong></p>
+          <ul class="bullets">
+            <li><strong>localStorage:</strong> Simple to access via JavaScript, but vulnerable to Cross-Site Scripting (XSS) attacks.</li>
+            <li><strong>httpOnly Cookies:</strong> JavaScript cannot read these cookies, securing them from XSS attacks, but they are vulnerable to Cross-Site Request Forgery (CSRF).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Secure httpOnly cookies are the industry standard for storing tokens safely.</p>
+        </div>
+      </div>
+
+      <!-- Q86 -->
+      <div class="q-block" data-top20="false" id="q86">
+        <h3 class="question-title"><span class="q-num">86</span> What is the difference between storing JWT in localStorage vs cookies?</h3>
+        <div class="answer">
+          <p>Both secure tokens but vary in their exposure to different security vulnerabilities.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>localStorage Storage</th>
+                <th>httpOnly Cookies</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>JS Access</td>
+                <td>Yes, readable via client JavaScript.</td>
+                <td>No, blocked from client JS access.</td>
+              </tr>
+              <tr>
+                <td>Security Risk</td>
+                <td>Vulnerable to Cross-Site Scripting (XSS).</td>
+                <td>Vulnerable to Cross-Site Request Forgery (CSRF).</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use httpOnly cookies with anti-CSRF tokens to maximize token security.</p>
+        </div>
+      </div>
+
+      <!-- Q87 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q87">
+        <h3 class="question-title">
+          <span class="q-num">87</span> What is the difference between cookie/session-based authentication and JWT-based authentication? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Dono authentication systems scale aur data storage patterns ko alag tarike se handle karte hain.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Stateful Sessions</th>
+                <th>Stateless JWT Tokens</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Storage Place</td>
+                <td>Stored inside the server memory database.</td>
+                <td>Stored entirely on the client side.</td>
+              </tr>
+              <tr>
+                <td>Verification</td>
+                <td>Server runs lookup checks in session DB.</td>
+                <td>Server validates the signature on the fly.</td>
+              </tr>
+              <tr>
+                <td>Scalability</td>
+                <td>Complex; requires centralized session databases.</td>
+                <td>Simple; any server instance can validate signatures.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Sessions are stateful and secure, while JWT tokens are stateless and highly scalable.</p>
+        </div>
+      </div>
+
+      <!-- Q88 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q88">
+        <h3 class="question-title">
+          <span class="q-num">88</span> Why is JWT considered stateless? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>JWT is considered stateless because <span class="hl">all user session details are stored inside the token payload</span> on the client.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The server does not store active user session records in its memory database. It simply validates the token's cryptographic signature, extracting user details and authorizing requests statelessly on the fly.</p>
+          <p><strong>Yaad rakho:</strong> The client assumes the responsibility of storing and sending active session details on every request.</p>
+        </div>
+      </div>
+
+      <!-- Q89 -->
+      <div class="q-block" data-top20="false" id="q89">
+        <h3 class="question-title"><span class="q-num">89</span> How do you invalidate or revoke a JWT token?</h3>
+        <div class="answer">
+          <p>Revoking stateless tokens is difficult because the server does not manage an active token database.</p>
+          <p><strong>Revocation Strategies:</strong></p>
+          <ul class="bullets">
+            <li><strong>Short Expiration:</strong> Configure tokens with short lifespans (e.g., 15 minutes) to limit exposure.</li>
+            <li><strong>Token Blacklisting:</strong> Store revoked tokens in a fast, in-memory cache (like Redis) until they expire. The server checks incoming tokens against this blacklist.</li>
+            <li><strong>Secret Key Rotation:</strong> Changing the secret server key will instantly invalidate all active user tokens globally.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Use short expirations with blacklist caches to manage token revocations safely.</p>
+        </div>
+      </div>
+
+      <!-- Q90 -->
+      <div class="q-block" data-top20="false" id="q90">
+        <h3 class="question-title"><span class="q-num">90</span> What is a refresh token? Why is it needed alongside an access token?</h3>
+        <div class="answer">
+          <p>A Refresh Token is a long-lived credentials token used to request fresh access tokens once they expire.</p>
+          <p><strong>Why is it needed?</strong> To maximize security, access tokens have short lifespans (e.g., 15 minutes). Instead of forcing users to log in again when their access token expires, the client sends a secure refresh token to request a new access token in the background.</p>
+          <p><strong>Yaad rakho:</strong> Store refresh tokens in highly secure, httpOnly cookies to prevent session hijacking.</p>
+        </div>
+      </div>
+
+      <!-- Q91 -->
+      <div class="q-block" data-top20="false" id="q91">
+        <h3 class="question-title"><span class="q-num">91</span> What is the difference between an access token and a refresh token?</h3>
+        <div class="answer">
+          <p>Both manage token-based security but have different lifespans and security configurations.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Access Token</th>
+                <th>Refresh Token</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Lifespan</td>
+                <td>Short (e.g., 15 minutes)</td>
+                <td>Long (e.g., 7 days)</td>
+              </tr>
+              <tr>
+                <td>Purpose</td>
+                <td>Sent in headers to authorize active requests.</td>
+                <td>Sent to requests fresh access tokens.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Access tokens secure endpoint traffic, while refresh tokens extend active user sessions securely.</p>
+        </div>
+      </div>
+
+      <!-- Q92 -->
+      <div class="q-block" data-top20="false" id="q92">
+        <h3 class="question-title"><span class="q-num">92</span> What happens when a JWT token expires?</h3>
+        <div class="answer">
+          <p>Once a token expires, validation checks will fail, prompting the server to return a `419 Token Expired` or `401 Unauthorized` response.</p>
+          <p><strong>The Recovery:</strong> The client interceptor catches the 401, sends a secure refresh token to the token endpoint to request a fresh access token, and retries the original request seamlessly.</p>
+          <p><strong>Yaad rakho:</strong> Intercepting and renewing expired tokens keeps user experiences smooth.</p>
+        </div>
+      </div>
+
+      <!-- Q93 -->
+      <div class="q-block" data-top20="false" id="q93">
+        <h3 class="question-title"><span class="q-num">93</span> What are the security risks of using JWT?</h3>
+        <div class="answer">
+          <p>Using stateless JWT tokens introduces several specific security risks:</p>
+          <ul class="bullets">
+            <li><strong>XSS Theft:</strong> Tokens saved in localStorage can be stolen via Cross-Site Scripting (XSS) scripts.</li>
+            <li><strong>No Instant Revocation:</strong> Revoking compromise tokens is difficult because the server does not manage a central database.</li>
+            <li><strong>Payload Exposure:</strong> Since payloads are merely encoded, storing sensitive data inside the payload can expose information.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Store tokens in secure cookies and keep payloads small to minimize security risks.</p>
+        </div>
+      </div>
+
+      <!-- Q94 -->
+      <div class="q-block" data-top20="false" id="q94">
+        <h3 class="question-title"><span class="q-num">94</span> Can someone tamper with a JWT token? How does the server prevent this?</h3>
+        <div class="answer">
+          <p>A client can modify the encoded payload, but doing so will invalidate the token's **cryptographic signature**.</p>
+          <p><strong>How the server prevents this:</strong> The server regenerates and verifies the token's signature using its secret server key. If any part of the header or payload was modified, the generated signature will not match, prompting the server to reject the request.</p>
+          <p><strong>Yaad rakho:</strong> Cryptographic signatures guarantee the integrity of incoming tokens, preventing tampering.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts (Caching Basics)
+         ============================================== -->
+    <div id="sec2-caching">
+      <h2 class="section-title">📗 SECTION 2: Core Concepts — Caching Basics</h2>
+
+      <!-- Q95 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q95">
+        <h3 class="question-title">
+          <span class="q-num">95</span> What is caching? Why is it important in APIs? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Caching is the performance optimization practice of <span class="hl">storing frequently requested data in temporary memory</span> (like RAM) to answer repeat queries instantly.</p>
+          <p><strong>Why is it important?</strong> It prevents your primary database from executing redundant queries repeatedly, reduces network latency, and speeds up API response times.</p>
+          <p><strong>Yaad rakho:</strong> Caching minimizes system load and speeds up API performance significantly.</p>
+        </div>
+      </div>
+
+      <!-- Q96 -->
+      <div class="q-block" data-top20="false" id="q96">
+        <h3 class="question-title"><span class="q-num">96</span> What are the benefits of caching API responses?</h3>
+        <div class="answer">
+          <p>Caching API responses offers several key benefits for web services:</p>
+          <ul class="bullets">
+            <li><strong>Faster Response Times:</strong> Delivers pre-calculated data instantly, reducing network latency.</li>
+            <li><strong>Reduced Server Load:</strong> Keeps redundant requests from hitting and overloading your primary database.</li>
+            <li><strong>Cost Savings:</strong> Reduces server resource consumption and bandwidth costs.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Caching is the simplest way to scale high-traffic APIs efficiently.</p>
+        </div>
+      </div>
+
+      <!-- Q97 -->
+      <div class="q-block" data-top20="false" id="q97">
+        <h3 class="question-title"><span class="q-num">97</span> What is the Cache-Control HTTP header?</h3>
+        <div class="answer">
+          <p>The `Cache-Control` header defines cache policies, instructing browsers and CDNs how and when to cache API responses.</p>
+          <div class="code">Cache-Control: public, max-age=3600 -- caches response publically for 1 hour</div>
+          <p><strong>Yaad rakho:</strong> Use `Cache-Control` to manage and optimize caching behaviors cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q98 -->
+      <div class="q-block" data-top20="false" id="q98">
+        <h3 class="question-title"><span class="q-num">98</span> What is the difference between Cache-Control: no-cache and no-store?</h3>
+        <div class="answer">
+          <p>Both headers restrict caching but enforce different security policies.</p>
+          <ul class="bullets">
+            <li><strong>no-cache:</strong> Permits caching but forces clients to validate the cached response with the origin server before displaying it.</li>
+            <li><strong>no-store:</strong> Strictly prohibits caching entirely; clients must never save the response in local memory. Perfect for sensitive, private data (like bank account balances).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Use `no-store` for private, sensitive endpoints to protect user data.</p>
+        </div>
+      </div>
+
+      <!-- Q99 -->
+      <div class="q-block" data-top20="false" id="q99">
+        <h3 class="question-title"><span class="q-num">99</span> What is the ETag header and how does it help with caching?</h3>
+        <div class="answer">
+          <p>An ETag (Entity Tag) is a unique string hash generated by the server to identify the exact state of a resource.</p>
+          <p><strong>How it helps:</strong> Before loading a cached resource, the client sends its ETag to the server. If the resource hasn't changed, the server returns a `304 Not Modified` status code, instructing the client to use its cached version safely.</p>
+          <p><strong>Yaad rakho:</strong> ETags prevent clients from downloading duplicate, unmodified data payloads unnecessarily.</p>
+        </div>
+      </div>
+
+      <!-- Q100 -->
+      <div class="q-block" data-top20="false" id="q100">
+        <h3 class="question-title"><span class="q-num">100</span> What is the difference between client-side caching and server-side caching?</h3>
+        <div class="answer">
+          <p>Both improve performance but store cached data on opposite ends of the network.</p>
+          <table class="sketch-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>Client-Side Caching</th>
+                <th>Server-Side Caching</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Storage Place</td>
+                <td>Saved locally in browser cache memory.</td>
+                <td>Saved on the server's cache (e.g., Redis).</td>
+              </tr>
+              <tr>
+                <td>Benefit</td>
+                <td>Eliminates network latency entirely for repeat queries.</td>
+                <td>Reduces load on primary databases across all users.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use client caching to speed up local sessions, and server caching to scale backend capacity.</p>
+        </div>
+      </div>
+
+      <!-- Q101 -->
+      <div class="q-block" data-top20="false" id="q101">
+        <h3 class="question-title"><span class="q-num">101</span> What are common caching strategies used in APIs?</h3>
+        <div class="answer">
+          <p>APIs manage cache data using several standard strategies:</p>
+          <ul class="bullets">
+            <li><strong>Cache-Aside (Lazy Loading):</strong> The application checks the cache first; if missing, it queries the database, saves the result in the cache, and returns it.</li>
+            <li><strong>Write-Through:</strong> The application writes updates to the cache and the database simultaneously, keeping them perfectly in sync.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Cache-aside is highly popular for standard, read-heavy web APIs.</p>
+        </div>
+      </div>
+
+      <!-- Q102 -->
+      <div class="q-block" data-top20="false" id="q102">
+        <h3 class="question-title"><span class="q-num">102</span> What does the Expires header do?</h3>
+        <div class="answer">
+          <p>The `Expires` header specifies a strict calendar date and time when the cached response becomes outdated.</p>
+          <div class="code">Expires: Thu, 01 Dec 2026 16:00:00 GMT</div>
+          <p><strong>Yaad rakho:</strong> The `Cache-Control` max-age directive is preferred over `Expires` in modern API designs because it uses relative timelines.</p>
+        </div>
+      </div>
+
+      <!-- Q103 -->
+      <div class="q-block" data-top20="false" id="q103">
+        <h3 class="question-title"><span class="q-num">103</span> When should you NOT cache an API response?</h3>
+        <div class="answer">
+          <p>Avoid caching API responses in the following scenarios:</p>
+          <ul class="bullets">
+            <li>On endpoints that manage highly dynamic, real-time data (like live stock prices or chat streams).</li>
+            <li>On private, secure endpoints containing sensitive user data (like bank ledger transactions).</li>
+            <li>On write operations (`POST`, `PUT`, `DELETE`) where data states are actively modified.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Cache static, read-heavy data, and keep dynamic, sensitive data fresh.</p>
+        </div>
+      </div>
+
+      <!-- Q104 -->
+      <div class="q-block" data-top20="false" id="q104">
+        <h3 class="question-title"><span class="q-num">104</span> What is cache invalidation and why is it considered hard?</h3>
+        <div class="answer">
+          <p>Cache Invalidation is the process of removing or updating cached data as soon as updates occur in the primary database.</p>
+          <p><strong>Why is it considered hard?</strong> Because keeping distributed cache servers (like CDNs) in sync with real-time database updates requires complex invalidation logic, leading to the famous quote: *"There are only two hard things in Computer Science: cache invalidation and naming things."*</p>
+          <p><strong>Yaad rakho:</strong> Define strict TTL expirations to minimize data desync issues.</p>
+        </div>
+      </div>
+
+      <!-- Q105 -->
+      <div class="q-block" data-top20="false" id="q105">
+        <h3 class="question-title"><span class="q-num">105</span> What is CDN caching and how does it relate to APIs?</h3>
+        <div class="answer">
+          <p>CDN (Content Delivery Network) Caching caches API responses on geographically distributed proxy servers close to users.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If your server is hosted in New York, a user in India would experience high latency. Caching static API responses on local CDN edge servers (e.g., in Mumbai) delivers data instantly.</p>
+          <p><strong>Yaad rakho:</strong> CDN caching reduces latency and speeds up global response times significantly.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 3: Comparisons and Trade-offs
+         ============================================== -->
+    <div id="sec3">
+      <h2 class="section-title">📙 SECTION 3: Comparisons and Trade-offs</h2>
+
+      <!-- Q106 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q106">
+        <h3 class="question-title">
+          <span class="q-num">106</span> GET vs POST — When to use which? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Use `GET` strictly for read-only operations that retrieve data without modifying state (e.g., searching items). Use `POST` to send data payloads to create new resources on the server (e.g., signing up or placing orders).</p>
+          <p><strong>Yaad rakho:</strong> GET request parameters are visible in the URL, while POST data is passed securely inside the request body.</p>
+        </div>
+      </div>
+
+      <!-- Q107 -->
+      <div class="q-block" data-top20="false" id="q107">
+        <h3 class="question-title"><span class="q-num">107</span> PUT vs PATCH — When to use which?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 7. Use `PUT` to replace an existing resource completely with a new data payload. Use `PATCH` to perform partial updates, modifying only specific fields while leaving the rest unchanged.</p>
+          <p><strong>Yaad rakho:</strong> PUT acts as a complete rewrite, while PATCH acts as a selective edit.</p>
+        </div>
+      </div>
+
+      <!-- Q108 -->
+      <div class="q-block" data-top20="false" id="q108">
+        <h3 class="question-title"><span class="q-num">108</span> REST vs SOAP — Key differences for a junior developer?</h3>
+        <div class="answer">
+          <p>REST is a lightweight, flexible architectural design style that supports multiple formats (JSON, XML) and is optimized for web and mobile performance. SOAP is a strict, XML-only protocol that enforces security standards, making it heavy but ideal for enterprise systems.</p>
+          <p><strong>Yaad rakho:</strong> Choose REST for modern web applications, and SOAP for legacy enterprise integrations requiring transactional security standards.</p>
+        </div>
+      </div>
+
+      <!-- Q109 -->
+      <div class="q-block" data-top20="false" id="q109">
+        <h3 class="question-title"><span class="q-num">109</span> REST vs GraphQL — What is the basic difference?</h3>
+        <div class="answer">
+          <p>REST requires clients to query multiple predefined, resource-specific endpoints (e.g., `/users`, `/posts`). GraphQL exposes a single, centralized endpoint (`/graphql`), allowing clients to query and request the exact fields they need in a single request.</p>
+          <p><strong>Yaad rakho:</strong> GraphQL prevents over-fetching and under-fetching, though REST is simpler to implement and cache.</p>
+        </div>
+      </div>
+
+      <!-- Q110 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q110">
+        <h3 class="question-title">
+          <span class="q-num">110</span> Cookies vs JWT — Which is better for API authentication and why? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Cookies (with Stateful Sessions) are ideal for monolithic web applications because they provide automatic browser handling and robust security checks. Stateless JWT tokens are better for modern APIs, mobile apps, and distributed microservices because they eliminate server-side session databases entirely.</p>
+          <p><strong>Yaad rakho:</strong> Choose JWT tokens to build scalable, cross-platform APIs, and sessions for simple, secure web applications.</p>
+        </div>
+      </div>
+
+      <!-- Q111 -->
+      <div class="q-block" data-top20="false" id="q111">
+        <h3 class="question-title"><span class="q-num">111</span> Session-based auth vs Token-based auth — Trade-offs?</h3>
+        <div class="answer">
+          <p>Stateful Session-based authentication is secure and easy to revoke instantly on the server, but scaling requires sharing session databases. Stateless Token-based authentication (JWT) scales simply, but invalidating or revoking active tokens is difficult.</p>
+          <p><strong>Yaad rakho:</strong> Stateful session auth prioritizes security and control, while stateless token auth prioritizes scalability and performance.</p>
+        </div>
+      </div>
+
+      <!-- Q112 -->
+      <div class="q-block" data-top20="false" id="q112">
+        <h3 class="question-title"><span class="q-num">112</span> Stateless vs Stateful — Which is more scalable and why?</h3>
+        <div class="answer">
+          <p>Stateless architectures are significantly more scalable than stateful designs.</p>
+          <p><strong>Why?</strong> Since the server does not store active user session records in its memory database, requests can be routed to any available server instance in a load-balancer pool, simplifying horizontal scaling.</p>
+          <p><strong>Yaad rakho:</strong> Statelessness is the foundation for scaling modern cloud APIs.</p>
+        </div>
+      </div>
+
+      <!-- Q113 -->
+      <div class="q-block" data-top20="false" id="q113">
+        <h3 class="question-title"><span class="q-num">113</span> Authentication vs Authorization — Can you have one without the other?</h3>
+        <div class="answer">
+          <p>Technically, yes. Public portals (like public forums) authenticate users to track identities but do not authorize permissions. Private, read-only systems may authorize access based on public keys without authenticating specific user identities.</p>
+          <p><strong>Yaad rakho:</strong> Secure business applications combine both to verify *who* the user is and *what* they are allowed to do.</p>
+        </div>
+      </div>
+
+      <!-- Q114 -->
+      <div class="q-block" data-top20="false" id="q114">
+        <h3 class="question-title"><span class="q-num">114</span> localStorage vs httpOnly cookie — Which is safer for storing tokens?</h3>
+        <div class="answer">
+          <p>httpOnly Cookies are significantly safer than localStorage for storing sensitive tokens.</p>
+          <p><strong>Why?</strong> httpOnly cookies are completely inaccessible to client-side JavaScript, protecting tokens from Cross-Site Scripting (XSS) attacks. localStorage is accessible to any script, exposing tokens to theft.</p>
+          <p><strong>Yaad rakho:</strong> Use httpOnly cookies to secure sensitive tokens from XSS vulnerability exploits.</p>
+        </div>
+      </div>
+
+      <!-- Q115 -->
+      <div class="q-block" data-top20="false" id="q115">
+        <h3 class="question-title"><span class="q-num">115</span> API key vs JWT — What is the difference and when to use which?</h3>
+        <div class="answer">
+          <p>API keys are static, long-lived token strings used primarily to identify calling applications and track usage quotas. JWT tokens are dynamic, short-lived cryptographic containers used to securely authenticate individual users and transfer permissions.</p>
+          <p><strong>Yaad rakho:</strong> Use API keys for third-party application integrations, and JWT tokens to authenticate your web or mobile app users.</p>
+        </div>
+      </div>
+
+      <!-- Q116 -->
+      <div class="q-block" data-top20="false" id="q116">
+        <h3 class="question-title"><span class="q-num">116</span> Server-side caching vs Client-side caching — Trade-offs?</h3>
+        <div class="answer">
+          <p>Client-side caching eliminates network latency entirely for repeat queries, but the server has no control over when cached data is cleared. Server-side caching (e.g., Redis) is slower because it requires network transport, but the server retains complete control over cache invalidation.</p>
+          <p><strong>Yaad rakho:</strong> Combine both strategies to build fast, responsive, and reliable APIs.</p>
+        </div>
+      </div>
+
+      <!-- Q117 -->
+      <div class="q-block" data-top20="false" id="q117">
+        <h3 class="question-title"><span class="q-num">117</span> HTTP vs HTTPS — Why would anyone still use HTTP?</h3>
+        <div class="answer">
+          <p>No modern web application should use HTTP in production. Some developers still use plain HTTP locally in isolated development environments to avoid configuring SSL/TLS certificates, but public web traffic should be encrypted via HTTPS.</p>
+          <p><strong>Yaad rakho:</strong> Always secure your public-facing web services with HTTPS.</p>
+        </div>
+      </div>
+
+      <!-- Q118 -->
+      <div class="q-block" data-top20="false" id="q118">
+        <h3 class="question-title"><span class="q-num">118</span> Path parameters vs Query parameters — When to use which?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 22. Use path parameters to identify a specific, single resource (e.g., `/users/5`). Use query parameters to sort, filter, or paginate a list of resources (e.g., `/users?sort=asc`).</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 4: Practical and Scenario-Based
+         ============================================== -->
+    <div id="sec4">
+      <h2 class="section-title">📕 SECTION 4: Practical and Scenario-Based</h2>
+
+      <!-- Q119 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q119">
+        <h3 class="question-title">
+          <span class="q-num">119</span> You are building a REST API for a blog application. Design the endpoints for creating, reading, updating, and deleting blog posts. <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Clean REST design rules map blog resource operations using plural nouns and standard HTTP methods.</p>
+          <p><strong>The API Endpoints Design:</strong></p>
+          <ul class="bullets">
+            <li>`GET /posts` -- Reads a list of all blog posts (supports pagination).</li>
+            <li>`GET /posts/12` -- Reads a single, specific blog post (#12).</li>
+            <li>`POST /posts` -- Creates a new blog post (accepts JSON request body).</li>
+            <li>`PUT /posts/12` -- Completely updates blog post #12.</li>
+            <li>`PATCH /posts/12` -- Partially updates specific fields in blog post #12.</li>
+            <li>`DELETE /posts/12` -- Deletes blog post #12.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Keep your endpoint paths noun-driven, and let standard HTTP methods define the actions.</p>
+        </div>
+      </div>
+
+      <!-- Q120 -->
+      <div class="q-block" data-top20="false" id="q120">
+        <h3 class="question-title"><span class="q-num">120</span> A user hits your API and gets a 401 response. What does this mean and how would you fix it?</h3>
+        <div class="answer">
+          <p>A `401 Unauthorized` response indicates that the user's authentication credentials are missing or invalid.</p>
+          <p><strong>How to fix:</strong> Ensure the client is sending a valid authentication token (such as a JWT token) in the `Authorization` header of the request.</p>
+          <div class="code">Authorization: Bearer &lt;token&gt; -- checked by server middleware</div>
+          <p><strong>Yaad rakho:</strong> A 401 response confirms your identity verification checks are working as intended.</p>
+        </div>
+      </div>
+
+      <!-- Q121 -->
+      <div class="q-block" data-top20="false" id="q121">
+        <h3 class="question-title"><span class="q-num">121</span> A user hits your API and gets a 403 response. What is the difference from 401 and what went wrong?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 15. A `403 Forbidden` response indicates that while the user's identity was successfully authenticated, their user role does not authorize access to this specific resource.</p>
+          <p><strong>Yaad rakho:</strong> Ensure your application role mappings are configured correctly to prevent authorization errors.</p>
+        </div>
+      </div>
+
+      <!-- Q122 -->
+      <div class="q-block" data-top20="false" id="q122">
+        <h3 class="question-title"><span class="q-num">122</span> You built an API that works on your machine but fails from a frontend app running on a different domain. What is the likely issue?</h3>
+        <div class="answer">
+          <p>This indicates a **CORS Policy Restriction** issue.</p>
+          <p><strong>Matlab yeh hai ki:</strong> By default, browsers block cross-origin requests. To resolve this, configure your API server to return headers explicitly authorizing your frontend application domain.</p>
+          <div class="code">Access-Control-Allow-Origin: https://myfrontend.com -- authorizes frontend access</div>
+          <p><strong>Yaad rakho:</strong> Always configure CORS parameters securely on your backend servers.</p>
+        </div>
+      </div>
+
+      <!-- Q123 -->
+      <div class="q-block" data-top20="false" id="q123">
+        <h3 class="question-title"><span class="q-num">123</span> How would you design an API endpoint to support pagination for a list of users?</h3>
+        <div class="answer">
+          <p>Implement pagination on list endpoints by adding `page` and `limit` query parameters to the URL path.</p>
+          <div class="code">GET /users?page=2&amp;limit=10 -- fetches records 11 to 20</div>
+          <p><strong>Response Metadata:</strong> Return metadata along with your data payload to help the client manage pages cleanly.</p>
+          <div class="code">{
+    "data": [...],
+    "pagination": { "page": 2, "limit": 10, "total_records": 150 }
+}</div>
+          <p><strong>Yaad rakho:</strong> Pagination prevents heavy database queries, keeping your application fast and performant.</p>
+        </div>
+      </div>
+
+      <!-- Q124 -->
+      <div class="q-block" data-top20="false" id="q124">
+        <h3 class="question-title"><span class="q-num">124</span> A client sends a request to your API and the response is very slow. What are some things you would check or do to improve performance?</h3>
+        <div class="answer">
+          <p>To diagnose and fix slow API performance, follow this standard troubleshooting checklist:</p>
+          <ul class="bullets">
+            <li>Optimize slow database queries by creating indexes on frequently queried columns.</li>
+            <li>Configure caching (e.g., Redis) on read-heavy, static endpoints to avoid hitting the database.</li>
+            <li>Implement pagination on list endpoints to avoid loading massive datasets at once.</li>
+            <li>Compress your API response payloads using Gzip compression to reduce network bandwidth.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Combining database indexing and caching is key to optimizing API performance.</p>
+        </div>
+      </div>
+
+      <!-- Q125 -->
+      <div class="q-block" data-top20="false" id="q125">
+        <h3 class="question-title"><span class="q-num">125</span> How would you secure an API so only logged-in users can access certain endpoints?</h3>
+        <div class="answer">
+          <p>Secure endpoints by wrapping them in an authentication middleware layer.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The middleware intercepts incoming requests, verifies the `Authorization` header's JWT token signature, and rejects unauthorized requests instantly with a 401 status code.</p>
+          <p><strong>Yaad rakho:</strong> Middleware keeps your access checks centralized and consistent across all endpoints.</p>
+        </div>
+      </div>
+
+      <!-- Q126 -->
+      <div class="q-block" data-top20="false" id="q126">
+        <h3 class="question-title"><span class="q-num">126</span> You are asked to add search and filter functionality to a GET /products endpoint. How would you design the query parameters?</h3>
+        <div class="answer">
+          <p>Design search and filter parameters cleanly using URL query parameters.</p>
+          <div class="code">GET /products?search=macbook&amp;category=laptops&amp;min_price=1000</div>
+          <p><strong>Yaad rakho:</strong> Query parameters keep your endpoint paths clean and resource-oriented, while allowing clients to sort and filter lists dynamically.</p>
+        </div>
+      </div>
+
+      <!-- Q127 -->
+      <div class="q-block" data-top20="false" id="q127">
+        <h3 class="question-title"><span class="q-num">127</span> How would you handle API versioning? Why is it important?</h3>
+        <div class="answer">
+          <p>API Versioning lets you deploy updates and modifications without breaking compatibility for existing clients.</p>
+          <p><strong>Versioning Strategies:</strong> Use URL path versioning to specify the active API version cleanly.</p>
+          <div class="code">GET /api/v1/users -- version v1 path
+GET /api/v2/users -- version v2 upgraded path</div>
+          <p><strong>Yaad rakho:</strong> Versioning prevents client applications from crashing when database schemas are updated.</p>
+        </div>
+      </div>
+
+      <!-- Q128 -->
+      <div class="q-block" data-top20="false" id="q128">
+        <h3 class="question-title"><span class="q-num">128</span> What a mobile app and a web app both need to use the same backend API. How does JWT help in this scenario?</h3>
+        <div class="answer">
+          <p>Stateless JWT tokens provide a cross-platform authentication standard compatible with both web and mobile environments.</p>
+          <p><strong>Matlab yeh hai ki:</strong> While web browsers manage cookies automatically, mobile operating systems lack native cookie support. JWT tokens are passed as plain strings in the `Authorization` header, making them simple to manage on both platforms.</p>
+          <p><strong>Yaad rakho:</strong> Token-based authentication simplifies cross-platform development significantly.</p>
+        </div>
+      </div>
+
+      <!-- Q129 -->
+      <div class="q-block" data-top20="false" id="q129">
+        <h3 class="question-title"><span class="q-num">129</span> Your JWT token has expired and the user is getting logged out. How would you handle this smoothly using a refresh token?</h3>
+        <div class="answer">
+          <p>Handle token expiration smoothly using a silent renewal token flow.</p>
+          <p><strong>The Silent Renewal:</strong> The client interceptor catches the expired token 401 error -> sends a secure refresh token to the token endpoint to request a fresh access token -> receives the new token, updates local storage, and retries the original request seamlessly without logging the user out.</p>
+          <p><strong>Yaad rakho:</strong> Refresh tokens extend active user sessions securely and keep experiences smooth.</p>
+        </div>
+      </div>
+
+      <!-- Q130 -->
+      <div class="q-block" data-top20="false" id="q130">
+        <h3 class="question-title"><span class="q-num">130</span> You accidentally exposed sensitive data (like passwords) in an API response. How would you prevent this?</h3>
+        <div class="answer">
+          <p>Prevent sensitive data exposure by configuring data serialization filters in your backend schemas.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Mark sensitive fields as private or excluded in your ORM schemas (e.g., using `select: false` or `@Exclude()` decorators) so they are automatically excluded from API responses.</p>
+          <p><strong>Yaad rakho:</strong> Always explicitly select and filter fields to protect sensitive user data from being exposed.</p>
+        </div>
+      </div>
+
+      <!-- Q131 -->
+      <div class="q-block" data-top20="false" id="q131">
+        <h3 class="question-title"><span class="q-num">131</span> A third-party service needs to call your API. How would you authenticate them?</h3>
+        <div class="answer">
+          <p>Authenticate third-party services securely using unique, long-lived **API Keys** or **OAuth Client Credentials**.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The partner server sends their unique API key in the `X-API-Key` request header on each transaction, allowing your server to authenticate their service and track usage quotas.</p>
+          <p><strong>Yaad rakho:</strong> API keys identify and authorize external third-party integrations securely.</p>
+        </div>
+      </div>
+
+      <!-- Q132 -->
+      <div class="q-block" data-top20="false" id="q132">
+        <h3 class="question-title"><span class="q-num">132</span> You notice that the same API endpoint is being hit thousands of times per second. How can caching and rate limiting help?</h3>
+        <div class="answer">
+          <p>Combine caching and rate limiting to protect your servers during sudden traffic spikes:</p>
+          <ul class="bullets">
+            <li><strong>Caching (e.g., Redis):</strong> Caches static read queries in memory, allowing them to be answered instantly without hitting the database.</li>
+            <li><strong>Rate Limiting:</strong> Blocks high-frequency request spam, returning a `429 Too Many Requests` status code to clients that exceed quotas.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Both work together to keep your API secure and highly available.</p>
+        </div>
+      </div>
+
+      <!-- Q133 -->
+      <div class="q-block" data-top20="false" id="q133">
+        <h3 class="question-title"><span class="q-num">133</span> What should a good error response look like?</h3>
+        <div class="answer">
+          <p>A good API error response should return a standardized, parseable JSON payload containing descriptive error details.</p>
+          <div class="code">// Standard error response format
+{
+    "success": false,
+    "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Email is invalid",
+        "timestamp": "2026-06-11T16:00:00Z"
+    }
+}</div>
+          <p><strong>Yaad rakho:</strong> Standardizing error payloads simplifies debugging and error handling for frontend developers.</p>
+        </div>
+      </div>
+
+      <!-- Q134 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q134">
+        <h3 class="question-title">
+          <span class="q-num">134</span> How would you design a login and signup flow using REST APIs and JWT? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Design a secure authentication flow by combining dedicated endpoints with token-based security.</p>
+          <p><strong>The Secure Authentication Flow:</strong></p>
+          <ul class="bullets">
+            <li>`POST /auth/signup` -- Registers a new user, hashes their password, and saves the record in the database.</li>
+            <li>`POST /auth/login` -- Validates user credentials, generates a JWT token, and returns the token in a secure, httpOnly cookie.</li>
+            <li>`POST /auth/logout` -- Clears the cookie in the browser, ending the active session.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Hash passwords securely using robust hashing algorithms (like Bcrypt) before saving them to your database.</p>
+        </div>
+      </div>
+
+      <!-- Q135 -->
+      <div class="q-block" data-top20="false" id="q135">
+        <h3 class="question-title"><span class="q-num">135</span> You need to allow users to upload a profile picture via an API. Which HTTP method and content type would you use?</h3>
+        <div class="answer">
+          <p>To support file uploads, use the **`POST`** (or `PUT`) HTTP method with the **`multipart/form-data`** content type.</p>
+          <p><strong>Matlab yeh hai ki:</strong> This content type allows the browser to split binary files and text data into separate, multi-part payloads, transmitting them securely to the server.</p>
+          <p><strong>Yaad rakho:</strong> Use `multipart/form-data` to manage image and file uploads cleanly in your APIs.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 5: Design and Architecture Basics
+         ============================================== -->
+    <div id="sec5">
+      <h2 class="section-title">📒 SECTION 5: Design and Architecture Basics</h2>
+
+      <!-- Q136 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q136">
+        <h3 class="question-title">
+          <span class="q-num">136</span> What are the best practices for designing a clean REST API? <span class="priority-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Designing clean, professional REST APIs requires following several standard design guidelines:</p>
+          <p><strong>The Core Best Practices:</strong></p>
+          <ul class="bullets">
+            <li>Use clean, plural nouns for endpoint paths (e.g., `/products` rather than `/getProducts`).</li>
+            <li>Let standard HTTP methods (GET, POST, etc.) define the actions performed on resources.</li>
+            <li>Manage versioning cleanly in your URL paths (e.g., `/api/v1/users`).</li>
+            <li>Support filter, search, and pagination capabilities using URL query parameters.</li>
+            <li>Return standardized HTTP status codes to communicate request outcomes clearly.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Consistent, standardized naming and paths make your API easy for other developers to integrate.</p>
+        </div>
+      </div>
+
+      <!-- Q137 -->
+      <div class="q-block" data-top20="false" id="q137">
+        <h3 class="question-title"><span class="q-num">137</span> How should you structure your API response (success and error)?</h3>
+        <div class="answer">
+          <p>Always return standardized, structured JSON payloads for both success and error responses.</p>
+          <div class="code">// Success Response:
+{ "success": true, "data": { "id": 5, "name": "Raj" } }
+
+// Error Response:
+{ "success": false, "error": { "code": "NOT_FOUND", "message": "User not found" } }</div>
+          <p><strong>Yaad rakho:</strong> Consistency simplifies client integrations and error handling for developers.</p>
+        </div>
+      </div>
+
+      <!-- Q138 -->
+      <div class="q-block" data-top20="false" id="q138">
+        <h3 class="question-title"><span class="q-num">138</span> What is API versioning and what are the common strategies (URL path, header, query param)?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 127. API versioning lets you deploy updates and modifications safely. Common versioning strategies include:</p>
+          <ul class="bullets">
+            <li><strong>URL Path Versioning (Most Common):</strong> Embedding the version directly in the path (e.g., `/api/v1/users`).</li>
+            <li><strong>Header Versioning:</strong> Specifying the version in a custom request header (e.g., `Accept-Version: 1.0.0`).</li>
+            <li><strong>Query Parameter Versioning:</strong> Appending the version to the URL as a parameter (e.g., `/users?version=1`).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Standardize on URL path versioning to keep API routes clean and easy to navigate.</p>
+        </div>
+      </div>
+
+      <!-- Q139 -->
+      <div class="q-block" data-top20="false" id="q139">
+        <h3 class="question-title"><span class="q-num">139</span> What is the importance of consistent naming conventions in API design?</h3>
+        <div class="answer">
+          <p>Consistent naming conventions make your API intuitive and easy for external developers to learn and integrate.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If one endpoint uses CamelCase (e.g., `/userProfile`) and another uses snake_case (e.g., `/product_reviews`), it creates confusion. Keep your endpoints, keys, and values uniform throughout your API.</p>
+          <p><strong>Yaad rakho:</strong> Standardizing camelCase or snake_case keeps your API professional and easy to navigate.</p>
+        </div>
+      </div>
+
+      <!-- Q140 -->
+      <div class="q-block" data-top20="false" id="q140">
+        <h3 class="question-title"><span class="q-num">140</span> Should an API return detailed error messages? What are the security concerns?</h3>
+        <div class="answer">
+          <p>No, an API should **never** return raw stack traces or database error logs in production responses.</p>
+          <p><strong>The Security Concern:</strong> Exposing internal database structures, column names, or server frameworks in error responses can help attackers target and exploit vulnerabilities in your system.</p>
+          <p><strong>Yaad rakho:</strong> Return clean, standardized error messages in production, and log detailed tracebacks to secure internal servers. </p>
+        </div>
+      </div>
+
+      <!-- Q141 -->
+      <div class="q-block" data-top20="false" id="q141">
+        <h3 class="question-title"><span class="q-num">141</span> What is the difference between a monolithic API and a microservices-based API at a basic level?</h3>
+        <div class="answer">
+          <p>These are different architectural patterns used to structure web applications:</p>
+          <ul class="bullets">
+            <li><strong>Monolithic API:</strong> All features, routes, and services are bundled and deployed together as a single, unified database and application codebase. Simple to design but difficult to scale.</li>
+            <li><strong>Microservices-based API:</strong> The application is split into independent, specialized services (e.g., Payment service, Auth service) that communicate via APIs. More complex to manage but simplifies scaling.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Monoliths are best for small teams, while microservices simplify scaling for enterprise applications.</p>
+        </div>
+      </div>
+
+      <!-- Q142 -->
+      <div class="q-block" data-top20="false" id="q142">
+        <h3 class="question-title"><span class="q-num">142</span> What is an API gateway? What role does it play?</h3>
+        <div class="answer">
+          <p>An API Gateway is a centralized reverse proxy that routes, secures, and manages incoming requests in microservices-based systems.</p>
+          <p><strong>The Role:</strong> It provides a single entry point for clients, handling common routing tasks like authentication, SSL termination, rate limiting, and request forwarding dynamically.</p>
+          <p><strong>Yaad rakho:</strong> API gateways simplify security administration by centralizing routing and access checks.</p>
+        </div>
+      </div>
+
+      <!-- Q143 -->
+      <div class="q-block" data-top20="false" id="q143">
+        <h3 class="question-title"><span class="q-num">143</span> What is API documentation? Why is it important?</h3>
+        <div class="answer">
+          <p>API Documentation is a comprehensive manual that describes how to connect to, query, and integrate with your API endpoints.</p>
+          <p><strong>Why is it important?</strong> It details required headers, parameters, and payloads, providing clear integration examples that make it easy for developers to learn your API.</p>
+          <p><strong>Yaad rakho:</strong> High-quality, up-to-date documentation is essential to encourage developers to integrate your API.</p>
+        </div>
+      </div>
+
+      <!-- Q144 -->
+      <div class="q-block" data-top20="false" id="q144">
+        <h3 class="question-title"><span class="q-num">144</span> What is Swagger / OpenAPI? What is it used for?</h3>
+        <div class="answer">
+          <p>Swagger (OpenAPI) is an industry-standard specification format used to describe, document, and test REST APIs.</p>
+          <p><strong>Why is it used?</strong> It automatically generates interactive, live documentation directly from your backend code, allowing developers to test endpoints in the browser.</p>
+          <p><strong>Yaad rakho:</strong> Swagger OpenAPI keeps your documentation up to date automatically as your API changes.</p>
+        </div>
+      </div>
+
+      <!-- Q145 -->
+      <div class="q-block" data-top20="false" id="q145">
+        <h3 class="question-title"><span class="q-num">145</span> What is middleware in the context of APIs? Give an example.</h3>
+        <div class="answer">
+          <p>Middleware is a modular code block that intercepts and processes incoming requests before they reach your main routing handlers.</p>
+          <p><strong>Example:</strong> Logging middleware that records the method and timestamp of every incoming request to help monitor performance.</p>
+          <div class="code">app.use((req, res, next) => {
+    console.log(`[${new Date().toISOString()}] ${req.method} to ${req.url}`);
+    next(); // passes request to routing handler
+});</div>
+          <p><strong>Yaad rakho:</strong> Use middleware to manage common, shared tasks (such as logging, authentication, and CORS checks) cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q146 -->
+      <div class="q-block" data-top20="false" id="q146">
+        <h3 class="question-title"><span class="q-num">146</span> How do you handle authentication and authorization in API middleware?</h3>
+        <div class="answer">
+          <p>Manage access control consistently by wrapping secure endpoints in dedicated authentication middleware blocks.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The middleware intercepts incoming requests, verifies the `Authorization` header's JWT token signature, and rejects unauthorized requests instantly with a 401 status code, passing authorized requests to your handlers.</p>
+          <p><strong>Yaad rakho:</strong> Middleware keeps your access checks centralized, consistent, and secure.</p>
+        </div>
+      </div>
+
+      <!-- Q147 -->
+      <div class="q-block" data-top20="false" id="q147">
+        <h3 class="question-title"><span class="q-num">147</span> What is input validation in APIs and why is it critical?</h3>
+        <div class="answer">
+          <p>Input Validation is the practice of checking that incoming request payloads meet exact safety and format guidelines before processing them.</p>
+          <p><strong>Why is it critical?</strong> It blocks malformed database queries, prevents security vulnerabilities like SQL injections, and ensures database consistency.</p>
+          <p><strong>Yaad rakho:</strong> Validate input parameters strictly to protect your backend servers from exploit attempts.</p>
+        </div>
+      </div>
+
+      <!-- Q148 -->
+      <div class="q-block" data-top20="false" id="q148">
+        <h3 class="question-title"><span class="q-num">148</span> How would you handle sensitive data (like passwords or tokens) in API design?</h3>
+        <div class="answer">
+          <p>Always handle sensitive credentials securely using standard cryptographic best practices:</p>
+          <ul class="bullets">
+            <li>Never store passwords in plain text; always hash them using robust algorithms (like Bcrypt).</li>
+            <li>Enforce HTTPS encryption on all incoming and outgoing connections to protect credentials.</li>
+            <li>Filter and exclude sensitive fields (such as password hashes) from API response payloads.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Encrypting and filtering credentials protects user data from exposure.</p>
+        </div>
+      </div>
+
+      <!-- Q149 -->
+      <div class="q-block" data-top20="false" id="q149">
+        <h3 class="question-title"><span class="q-num">149</span> What is the principle of least privilege and how does it apply to API authorization?</h3>
+        <div class="answer">
+          <p>The Principle of Least Privilege states that users and applications should be granted only the minimum required access permissions needed to perform their tasks.</p>
+          <p><strong>How it applies:</strong> Instead of granting all authenticated users general access, use granular role-based permissions (RBAC) to ensure users can access only specific, required resources.</p>
+          <p><strong>Yaad rakho:</strong> Limiting access permissions reduces risks and improves system security.</p>
+        </div>
+      </div>
+
+      <!-- Q150 -->
+      <div class="q-block" data-top20="false" id="q150">
+        <h3 class="question-title"><span class="q-num">150</span> What is throttling in API design? How is it different from rate limiting?</h3>
+        <div class="answer">
+          <p>Both control API traffic but manage requests using different threshold limits:</p>
+          <ul class="bullets">
+            <li><strong>Rate Limiting:</strong> Enforces static request caps within a specific time window (e.g., max 100 requests per minute).</li>
+            <li><strong>Throttling:</strong> Dynamically slows down or delays requests once traffic approaches capacity limits, keeping the connection active without dropping requests.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Combine rate limiting and throttling to keep web services highly available during high-traffic spikes.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">✏️✏️✏️</div>
+
+    <!-- ==============================================
+         SECTION 6: Rapid Fire (Short One-Liners)
+         ============================================== -->
+    <div id="sec6">
+      <h2 class="section-title">⚡ SECTION 6: Rapid Fire</h2>
+
+      <!-- Q151 -->
+      <div class="q-block" data-top20="false" id="q151">
+        <h3 class="question-title"><span class="q-num">151</span> What does REST stand for?</h3>
+        <div class="answer">
+          <p>**Representational State Transfer**.</p>
+        </div>
+      </div>
+
+      <!-- Q152 -->
+      <div class="q-block" data-top20="false" id="q152">
+        <h3 class="question-title"><span class="q-num">152</span> What does JWT stand for?</h3>
+        <div class="answer">
+          <p>**JSON Web Token**.</p>
+        </div>
+      </div>
+
+      <!-- Q153 -->
+      <div class="q-block" data-top20="false" id="q153">
+        <h3 class="question-title"><span class="q-num">153</span> What does API stand for?</h3>
+        <div class="answer">
+          <p>**Application Programming Interface**.</p>
+        </div>
+      </div>
+
+      <!-- Q154 -->
+      <div class="q-block" data-top20="false" id="q154">
+        <h3 class="question-title"><span class="q-num">154</span> What does CRUD stand for?</h3>
+        <div class="answer">
+          <p>**Create, Read, Update, Delete**.</p>
+        </div>
+      </div>
+
+      <!-- Q155 -->
+      <div class="q-block" data-top20="false" id="q155">
+        <h3 class="question-title"><span class="q-num">155</span> What does CORS stand for?</h3>
+        <div class="answer">
+          <p>**Cross-Origin Resource Sharing**.</p>
+        </div>
+      </div>
+
+      <!-- Q156 -->
+      <div class="q-block" data-top20="false" id="q156">
+        <h3 class="question-title"><span class="q-num">156</span> Name the 5 main HTTP methods.</h3>
+        <div class="answer">
+          <p>**GET, POST, PUT, PATCH, and DELETE**.</p>
+        </div>
+      </div>
+
+      <!-- Q157 -->
+      <div class="q-block" data-top20="false" id="q157">
+        <h3 class="question-title"><span class="q-num">157</span> Is REST stateless or stateful?</h3>
+        <div class="answer">
+          <p>**Stateless**.</p>
+        </div>
+      </div>
+
+      <!-- Q158 -->
+      <div class="q-block" data-top20="false" id="q158">
+        <h3 class="question-title"><span class="q-num">158</span> What status code means "Not Found"?</h3>
+        <div class="answer">
+          <p>**404 Not Found**.</p>
+        </div>
+      </div>
+
+      <!-- Q159 -->
+      <div class="q-block" data-top20="false" id="q159">
+        <h3 class="question-title"><span class="q-num">159</span> What status code means "Unauthorized"?</h3>
+        <div class="answer">
+          <p>**401 Unauthorized**.</p>
+        </div>
+      </div>
+
+      <!-- Q160 -->
+      <div class="q-block" data-top20="false" id="q160">
+        <h3 class="question-title"><span class="q-num">160</span> What status code means "Internal Server Error"?</h3>
+        <div class="answer">
+          <p>**500 Internal Server Error**.</p>
+        </div>
+      </div>
+
+      <!-- Q161 -->
+      <div class="q-block" data-top20="false" id="q161">
+        <h3 class="question-title"><span class="q-num">161</span> What format does JWT use — XML or JSON?</h3>
+        <div class="answer">
+          <p>**JSON**.</p>
+        </div>
+      </div>
+
+      <!-- Q162 -->
+      <div class="q-block" data-top20="false" id="q162">
+        <h3 class="question-title"><span class="q-num">162</span> Which HTTP method is idempotent — POST or PUT?</h3>
+        <div class="answer">
+          <p>**PUT** (POST is not idempotent).</p>
+        </div>
+      </div>
+
+      <!-- Q163 -->
+      <div class="q-block" data-top20="false" id="q163">
+        <h3 class="question-title"><span class="q-num">163</span> Where is a session stored — client or server?</h3>
+        <div class="answer">
+          <p>**Server** (typically in database or RAM memory).</p>
+        </div>
+      </div>
+
+      <!-- Q164 -->
+      <div class="q-block" data-top20="false" id="q164">
+        <h3 class="question-title"><span class="q-num">164</span> Where is a cookie stored — client or server?</h3>
+        <div class="answer">
+          <p>**Client** (locally inside the browser storage).</p>
+        </div>
+      </div>
+
+      <!-- Q165 -->
+      <div class="q-block" data-top20="false" id="q165">
+        <h3 class="question-title"><span class="q-num">165</span> Is JWT stateless or stateful?</h3>
+        <div class="answer">
+          <p>**Stateless**.</p>
+        </div>
+      </div>
+
+      <!-- Q166 -->
+      <div class="q-block" data-top20="false" id="q166">
+        <h3 class="question-title"><span class="q-num">166</span> What is the default port for HTTP?</h3>
+        <div class="answer">
+          <p>**Port 80**.</p>
+        </div>
+      </div>
+
+      <!-- Q167 -->
+      <div class="q-block" data-top20="false" id="q167">
+        <h3 class="question-title"><span class="q-num">167</span> What is the default port for HTTPS?</h3>
+        <div class="answer">
+          <p>**Port 443**.</p>
+        </div>
+      </div>
+
+      <!-- Q168 -->
+      <div class="q-block" data-top20="false" id="q168">
+        <h3 class="question-title"><span class="q-num">168</span> Name one tool used for testing APIs.</h3>
+        <div class="answer">
+          <p>**Postman** (or Insomnia / Curl).</p>
+        </div>
+      </div>
+
+      <!-- Q169 -->
+      <div class="q-block" data-top20="false" id="q169">
+        <h3 class="question-title"><span class="q-num">169</span> What does the "S" in HTTPS stand for?</h3>
+        <div class="answer">
+          <p>**Secure**.</p>
+        </div>
+      </div>
+
+      <!-- Q170 -->
+      <div class="q-block" data-top20="false" id="q170">
+        <h3 class="question-title"><span class="q-num">170</span> Can GET requests have a request body? Should they?</h3>
+        <div class="answer">
+          <p>Technically, yes, but they **should not**. Standard HTTP specifications state that GET requests should pass data using URL parameters instead of bodies.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Notebook footer signature -->
+    <div style="text-align: center; margin-top: 4rem;">
+      <div style="display: inline-block; border: 3px dashed var(--marker-red); padding: 10px 20px; border-radius: 8px; transform: rotate(-2deg); font-family: 'Permanent Marker', cursive; color: var(--marker-red); font-size: 1.4rem;">
+        SAB EXAMS CLEAR HONGE! STUDY HARD! 🚀🎓
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JavaScript live search & filtering engine -->
+  <script>
+    function liveSearch() {
+      const query = document.getElementById('keywordSearch').value.toLowerCase();
+      const blocks = document.querySelectorAll('.q-block');
+      
+      blocks.forEach(block => {
+        const title = block.querySelector('.question-title').innerText.toLowerCase();
+        const content = block.querySelector('.answer').innerText.toLowerCase();
+        
+        if (title.includes(query) || content.includes(query)) {
+          block.style.display = 'block';
+        } else {
+          block.style.display = 'none';
+        }
+      });
+    }
+
+    function filterList(mode) {
+      const blocks = document.querySelectorAll('.q-block');
+      
+      blocks.forEach(block => {
+        if (mode === 'top20') {
+          if (block.getAttribute('data-top20') === 'true') {
+            block.style.display = 'block';
+          } else {
+            block.style.display = 'none';
+          }
+        } else {
+          block.style.display = 'block';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

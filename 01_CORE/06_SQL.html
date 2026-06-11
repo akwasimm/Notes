@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topper's Handwritten SQL Notes - Interview Prep Kit</title>
+    <!-- Google Fonts for authentic handwritten styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Patrick+Hand&family=Schoolbell&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS RESET & VARIABLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --paper-bg: #faf6eb;
+            --paper-line: #c4e1f6;
+            --margin-line: #ff9e9e;
+            --blue-pen: #1d4ed8;
+            --red-marker: #c02626;
+            --pencil-gray: #4b5563;
+            --highlighter: rgba(255, 243, 128, 0.85);
+            --desk-bg: #e2e8f0;
+            --card-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+        }
+
+        .dark-study-mode {
+            --paper-bg: #292524;
+            --paper-line: #44403c;
+            --margin-line: #78716c;
+            --blue-pen: #93c5fd;
+            --red-marker: #f87171;
+            --pencil-gray: #d6d3d1;
+            --highlighter: rgba(234, 179, 8, 0.35);
+            --desk-bg: #1c1917;
+            --card-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
+        }
+
+        body {
+            background-color: var(--desk-bg);
+            font-family: 'Patrick Hand', cursive;
+            color: var(--pencil-gray);
+            padding: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        /* CONTAINER LAYOUT */
+        .workspace {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+        }
+
+        /* HEADER & INDEX PANEL */
+        .sidebar {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            font-family: 'Schoolbell', cursive;
+            border: 2px solid #e2e8f0;
+        }
+
+        .sidebar-dark {
+            background: #27272a;
+            border-color: #3f3f46;
+            color: #f4f4f5;
+        }
+
+        .sidebar h2 {
+            color: #b91c1c;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #b91c1c;
+            padding-bottom: 5px;
+            text-align: center;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .sidebar-dark .progress-container {
+            background: #3f3f46;
+            border-color: #52525b;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #22c55e;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            text-align: left;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.15rem;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: inherit;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #fef08a;
+            color: #854d0e;
+            transform: translateX(5px);
+        }
+
+        .sidebar-dark .nav-btn:hover, .sidebar-dark .nav-btn.active {
+            background: #eab308;
+            color: #1c1917;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-action {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: 'Schoolbell', cursive;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-action:hover {
+            background: #2563eb;
+        }
+
+        .btn-accent {
+            background: #d97706;
+        }
+        .btn-accent:hover {
+            background: #b45309;
+        }
+
+        /* NOTEBOOK PAGE SIMULATION */
+        .notebook-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .notebook-page {
+            background-color: var(--paper-bg);
+            min-height: 100vh;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            padding: 40px 40px 40px 90px;
+            background-image: 
+                radial-gradient(var(--paper-bg) 20%, transparent 20%),
+                radial-gradient(var(--paper-bg) 20%, transparent 20%),
+                linear-gradient(var(--paper-line) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 2rem;
+            line-height: 2rem;
+            overflow: hidden;
+        }
+
+        /* Red margin line */
+        .notebook-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 70px;
+            bottom: 0;
+            width: 2px;
+            border-left: 2px solid var(--margin-line);
+        }
+
+        /* Binder ring holes on the left */
+        .binder-holes {
+            position: absolute;
+            top: 20px;
+            left: 25px;
+            bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            height: calc(100% - 40px);
+        }
+
+        .hole {
+            width: 15px;
+            height: 15px;
+            background: #1e293b;
+            border-radius: 50%;
+            border: 2px solid #94a3b8;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.5);
+        }
+
+        /* HANDWRITING TEXT CLASSES */
+        .handwritten-red {
+            color: var(--red-marker);
+            font-family: 'Kalam', cursive;
+            font-weight: 700;
+            font-size: 1.55rem;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            line-height: 2.2rem;
+            letter-spacing: -0.5px;
+            text-transform: capitalize;
+            transform: rotate(-0.5deg);
+        }
+
+        .handwritten-blue {
+            color: var(--blue-pen);
+            font-family: 'Caveat', cursive;
+            font-weight: 600;
+            font-size: 1.45rem;
+            line-height: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .highlight {
+            background: var(--highlighter);
+            border-radius: 12px 4px 14px 5px;
+            padding: 1px 6px;
+            display: inline;
+        }
+
+        .circle-accent {
+            border: 2px dashed #dc2626;
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            padding: 2px 8px;
+            display: inline-block;
+        }
+
+        /* QUESTION CARDS */
+        .question-card {
+            margin-bottom: 3rem;
+            position: relative;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px dashed rgba(148, 163, 184, 0.3);
+        }
+
+        .q-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background: #dc2626;
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Schoolbell', cursive;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .checkbox-mastered {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #22c55e;
+        }
+
+        /* SYSTEM SCHEMATICS / HAND-DRAWN DIAGRAMS */
+        .sketch-diagram {
+            border: 2px solid var(--pencil-gray);
+            border-radius: 20px 10px 30px 12px/10px 30px 12px 20px;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 15px;
+            margin: 1.5rem 0;
+            max-width: 550px;
+            display: block;
+        }
+
+        .sketch-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.15rem;
+            margin: 10px 0;
+        }
+
+        .sketch-table th, .sketch-table td {
+            border: 2px solid var(--pencil-gray);
+            padding: 6px 12px;
+            text-align: left;
+        }
+
+        .sketch-table th {
+            background-color: rgba(0,0,0,0.05);
+            color: var(--red-marker);
+        }
+
+        /* STICKY NOTES & MARGIN CARDS */
+        .callout-sticky {
+            background: #fef08a;
+            border: 1px solid #facc15;
+            box-shadow: 5px 5px 10px rgba(0,0,0,0.15);
+            padding: 15px;
+            border-radius: 4px;
+            transform: rotate(-1.5deg);
+            max-width: 320px;
+            margin: 1.5rem 0;
+            color: #1e293b !important;
+            font-family: 'Caveat', cursive;
+            font-size: 1.35rem;
+            line-height: 1.6rem;
+        }
+
+        .callout-mistake {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #7f1d1d !important;
+            transform: rotate(1deg);
+        }
+
+        .callout-remember {
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            color: #0369a1 !important;
+            transform: rotate(-0.5deg);
+        }
+
+        .stamp-star {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fef08a;
+            border: 2px dashed #ca8a04;
+            color: #854d0e;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: 'Schoolbell', cursive;
+            transform: rotate(-2deg);
+        }
+
+        /* DOODLES */
+        .doodle {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        /* PRINT STYLING */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                color: #000;
+            }
+            .sidebar {
+                display: none !important;
+            }
+            .workspace {
+                display: block;
+            }
+            .notebook-page {
+                box-shadow: none;
+                border: none;
+                background-color: white !important;
+                padding-left: 80px;
+                page-break-after: always;
+            }
+            .btn-action, .search-box {
+                display: none !important;
+            }
+        }
+
+        /* RESPONSIVE LAYOUT */
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                position: relative;
+                top: 0;
+                width: 100%;
+            }
+            .notebook-page {
+                padding-left: 60px;
+            }
+            .notebook-page::before {
+                left: 50px;
+            }
+            .binder-holes {
+                left: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="workspace">
+        <!-- SIDEBAR INTERACTIVE PANEL -->
+        <aside class="sidebar" id="sidebar">
+            <h2>📚 Topper's SQL Index</h2>
+            <input type="text" id="search" class="search-box" placeholder="🔍 Search notes (e.g. JOIN, Index)...">
+            
+            <div class="progress-container">
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                    <span>Revision Progress:</span>
+                    <span id="progress-pct">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="nav-btn active" onclick="filterSection('all')">📝 Complete Notebook (200 Qs)</button>
+                <button class="nav-btn" onclick="filterSection('top20')">⭐ Top 20 Must-Know Qs</button>
+                <button class="nav-btn" onclick="filterSection('sec1')">📘 Section 1: Fundamentals</button>
+                <button class="nav-btn" onclick="filterSection('sec2')">📗 Section 2: Core Concepts</button>
+                <button class="nav-btn" onclick="filterSection('sec3')">📙 Section 3: Comparisons</button>
+                <button class="nav-btn" onclick="filterSection('sec4')">📕 Section 4: Practicals & Scenarios</button>
+                <button class="nav-btn" onclick="filterSection('sec5')">📒 Section 5: DB Design & Arch</button>
+                <button class="nav-btn" onclick="filterSection('sec6')">⚡ Section 6: Rapid Fire</button>
+            </nav>
+
+            <div class="controls">
+                <button class="btn-action" onclick="window.print()">🖨️ Save as PDF / Print</button>
+                <button class="btn-action btn-accent" onclick="toggleDarkStudyMode()">🌙 Late Night Study Mode</button>
+                <button class="btn-action" style="background:#22c55e;" onclick="markAllMastered()">✅ Mark All Mastered</button>
+            </div>
+        </aside>
+
+        <!-- MAIN NOTEBOOK CONTAINER -->
+        <main class="notebook-container" id="notebook-container">
+            
+            <!-- PHYSICAL PAGE BLOCK -->
+            <section class="notebook-page" id="page-content">
+                <!-- binder loops visual simulation -->
+                <div class="binder-holes">
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                </div>
+
+                <!-- TITLE PAGE STAMP -->
+                <div style="text-align: center; margin-bottom: 2rem; transform: rotate(-1deg);">
+                    <h1 class="handwritten-red" style="font-size: 2.5rem; border-bottom: 4px double var(--red-marker); display: inline-block; padding: 5px 15px;">
+                        SQL Interview Master Guide
+                    </h1>
+                    <p class="handwritten-blue" style="font-size: 1.4rem; font-style: italic; color: #475569;">
+                        ⚡ Topper's Digitized Notebook &bull; Crisp Hinglish Explanations
+                    </p>
+                </div>
+
+                <div id="questions-wrapper">
+                    <!-- QUESTIONS WILL GENERATE DYNAMICALLY VIA JAVASCRIPT FOR PERFORMANCE AND SEARCH INTEGRATION -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MAIN INTERACTIVE SCRIPTS & DATA EMBED -->
+    <script>
+        // COMPACT DATA MODEL FOR THE 200 SQL QUESTIONS
+        const sqlDatabase = [
+            // SECTION 1
+            {
+                id: 1,
+                sec: "sec1",
+                top20: true,
+                q: "What is SQL?",
+                a: "SQL (Structured Query Language) ek standard language hai database se communicate karne ke liye.",
+                matlab: "Iska use karke hum database mein data save, retrieve, update ya delete karte hain. Simple words mein, yeh database ki language hai.",
+                eg: "SELECT name FROM students WHERE marks > 90;",
+                bullets: [
+                    "RDBMS systems (like MySQL, Oracle) ke sath kaam karta hai.",
+                    "Bahut readable, English-like syntax hota hai.",
+                    "ANSI standard hai, matlab syntax lagbhag har engine par chalta hai."
+                ],
+                tip: "Interview-er ko batana ki SQL query execution engine background mein optimizer use karta hai faster result ke liye!",
+                remember: "SQL case-insensitive hai, but keywords capital mein likhna clean practice lagti hai."
+            },
+            {
+                id: 2,
+                sec: "sec1",
+                q: "What does SQL stand for?",
+                a: "SQL ka full form hai 'Structured Query Language'.",
+                matlab: "Yeh us language ko define karta hai jo organized/structured table formats par query chala sake.",
+                eg: "SQL ko 'Sequel' bhi bolte hain historically.",
+                bullets: [
+                    "Structured: Data systems tabular hote hain.",
+                    "Query: Database se sawal poochne ka tareeqa."
+                ]
+            },
+            {
+                id: 3,
+                sec: "sec1",
+                q: "What is a database?",
+                a: "Database ek organized collection hota hai digital data ka, jise easily access aur manage kiya ja sake.",
+                matlab: "Jaise tumhare college mein file register hote the records ke, computer mein hum files ko automated tarike se secure server par rakhte hain.",
+                bullets: [
+                    "Storage size unlimited tak scale ho sakti hai.",
+                    "Concurrency system multiple users ko access deta hai.",
+                    "Data safety backup features ke sath automatic hoti hai."
+                ]
+            },
+            {
+                id: 4,
+                sec: "sec1",
+                q: "What is a Relational Database Management System (RDBMS)?",
+                a: "RDBMS ek advanced database management system hai jo data ko 'relation' (tables) ke roop mein maintain rakhta hai.",
+                matlab: "Isme tables ek-doosre se foreign keys ke zarariye related hoti hain. Sab kuch rows aur columns ke control mein hota hai.",
+                diagram: "table"
+            },
+            {
+                id: 5,
+                sec: "sec1",
+                q: "Name some popular RDBMS systems.",
+                a: "Market mein different vendors ne apne robust systems banaye hain.",
+                bullets: [
+                    "MySQL (Open-source, web apps mein super common).",
+                    "PostgreSQL (Enterprise-grade, highly customizable).",
+                    "Oracle Database (Paid, enterprise banking standard).",
+                    "Microsoft SQL Server (Windows stack ecosystem ka star)."
+                ]
+            },
+            {
+                id: 6,
+                sec: "sec1",
+                q: "What is a table in SQL?",
+                a: "Table ek structural container hai jisme relational data horizontal (rows) aur vertical (columns) patterns mein systemized rehta hai.",
+                matlab: "Socho ek Excel sheet jispe fixed headings hain aur data save hota ja raha hai.",
+                eg: "Table name: 'Employees' having attributes ID, Name, Department."
+            },
+            {
+                id: 7,
+                sec: "sec1",
+                q: "What is a row and a column in a database table?",
+                a: "Row table ki ek horizontal entry (record) hai aur Column vertical property/attribute hai.",
+                matlab: "Jaise tumhare resume mein details ki ek slide ek record (Row) hai, aur 'Email ID' ka vertical line collection Column hai.",
+                bullets: [
+                    "Row dynamic hoti hai, rows add hoti rahengi.",
+                    "Column structure predefined schema ka part hota hai."
+                ]
+            },
+            {
+                id: 8,
+                sec: "sec1",
+                q: "What is a field in SQL?",
+                a: "Field ek specific cell hota hai jahan row aur column intersect karte hain.",
+                matlab: "Basically, table ke kisi ek specific record ke ek column ki unique single value field hai.",
+                eg: "User #101 ki Age value '23' ek single field hai."
+            },
+            {
+                id: 9,
+                sec: "sec1",
+                q: "What is a record in SQL?",
+                a: "Record ek logical entity ki complete transaction detail hoti hai, ise tuple bhi bolte hain.",
+                matlab: "Pure information row ko technical design mein record kehte hain."
+            },
+            {
+                id: 10,
+                sec: "sec1",
+                q: "What is a schema in SQL?",
+                a: "Schema pure database ka structure layout hai.",
+                matlab: "Database ki blueprint! Yeh batata hai kaun sa table kis table se connected hai aur columns ke constraints kya hain."
+            },
+            {
+                id: 11,
+                sec: "sec1",
+                q: "What is a query in SQL?",
+                a: "Database server se command format mein raw demand karna query kehlata hai.",
+                eg: "`SELECT AVG(salary) FROM employees;` ek standard mathematical query hai."
+            },
+            {
+                id: 12,
+                sec: "sec1",
+                q: "What are SQL statements?",
+                a: "SQL Statements complete high-level instruction chains hain jise DBMS compile karke execute karta hai.",
+                bullets: [
+                    "Statements execute tabhi hoti hain jab end mein semi-colon `;` lgate hain."
+                ]
+            },
+            {
+                id: 13,
+                sec: "sec1",
+                top20: true,
+                q: "What are the different types of SQL commands? (DDL, DML, DCL, TCL, DQL)",
+                a: "SQL commands unke action functionality ke base par split kiye jate hain.",
+                bullets: [
+                    "DDL (Data Definition Language): Structural schemas design karta hai (CREATE, ALTER, DROP).",
+                    "DML (Data Manipulation Language): Data records ko modify karta hai (INSERT, UPDATE, DELETE).",
+                    "DQL (Data Query Language): Engine se select karne ke liye (SELECT).",
+                    "TCL (Transaction Control Language): Security rollbacks manage karta hai (COMMIT, ROLLBACK).",
+                    "DCL (Data Control Language): Database access permissions manage karta hai (GRANT, REVOKE)."
+                ],
+                diagram: "mindmap"
+            },
+            {
+                id: 14,
+                sec: "sec1",
+                q: "What does DDL stand for and what commands fall under it?",
+                a: "DDL stands for Data Definition Language.",
+                matlab: "Yeh table ke structure se khelti hai, records se nahi.",
+                bullets: [
+                    "CREATE: Naya table ya DB banana.",
+                    "ALTER: Structure change karna (add/remove column).",
+                    "DROP: Table ko memory se udana."
+                ]
+            },
+            {
+                id: 15,
+                sec: "sec1",
+                q: "What does DML stand for and what commands fall under it?",
+                a: "DML stand for Data Manipulation Language.",
+                matlab: "Yeh commands hum table ke andar ke records ko edit karne ke liye use karte hain.",
+                bullets: [
+                    "INSERT: Nayi row daalna.",
+                    "UPDATE: Purani entry badalna.",
+                    "DELETE: Specific rows hatana."
+                ]
+            },
+            {
+                id: 16,
+                sec: "sec1",
+                q: "What does DCL stand for?",
+                a: "DCL stands for Data Control Language.",
+                matlab: "Database Security features isme aate hain. DB access kis user ko dena hai, kisse lena hai, yeh DCL tay karta hai.",
+                bullets: [
+                    "GRANT: Admin access enable karna.",
+                    "REVOKE: Access privilege wapas khinch lena."
+                ]
+            },
+            {
+                id: 17,
+                sec: "sec1",
+                q: "What does TCL stand for?",
+                a: "TCL stands for Transaction Control Language.",
+                matlab: "Database operations transaction format mein secure and reversible banane ke liye use hota hai.",
+                bullets: [
+                    "COMMIT: Transaction ko permanently hard disk pe save karna.",
+                    "ROLLBACK: Koi mistake ho jaye toh purane point pe safely wapas aa jana."
+                ]
+            },
+            {
+                id: 18,
+                sec: "sec1",
+                q: "What is the purpose of the SELECT statement?",
+                a: "SELECT query database tables se desired elements extract karne ke liye direct access command hai.",
+                eg: "SELECT name, phone FROM contacts;"
+            },
+            {
+                id: 19,
+                sec: "sec1",
+                q: "What is the purpose of the INSERT statement?",
+                a: "INSERT statement schema rows mein fresh data elements store karne ka standard setup hai.",
+                eg: "INSERT INTO users (id, name) VALUES (1, 'Rahul');"
+            },
+            {
+                id: 20,
+                sec: "sec1",
+                q: "What is the purpose of the UPDATE statement?",
+                a: "Iska purpose existing columns aur data variables ki details badalna hai.",
+                eg: "UPDATE users SET status = 'active' WHERE id = 1;"
+            },
+            {
+                id: 21,
+                sec: "sec1",
+                q: "What is the purpose of the DELETE statement?",
+                a: "DELETE statement ka purpose selected condition matching rows ko table container se clean karna hai.",
+                eg: "DELETE FROM orders WHERE payment_status = 'failed';"
+            },
+            {
+                id: 22,
+                sec: "sec1",
+                q: "What is the purpose of CREATE, ALTER, and DROP statements?",
+                a: "Yeh teen commands DDL architecture layout tools hain jo design logic changes handle karte hain.",
+                bullets: [
+                    "CREATE naye object structures stand up karega.",
+                    "ALTER configuration properties adjust karega.",
+                    "DROP target structure file destroy kar dega."
+                ]
+            },
+            {
+                id: 23,
+                sec: "sec1",
+                top20: true,
+                q: "What is NULL in SQL?",
+                a: "NULL database cells mein 'unknown value' ya value ke na hone ko represent karta hai.",
+                matlab: "Yeh na toh space hai aur na zero, yeh humare paas abhi info na hone ki situation ko highlight karta hai.",
+                mistake: "NULL ko normal mathematical comparison operators (= ya !=) se check mat karna, code crash kar jayega!"
+            },
+            {
+                id: 24,
+                sec: "sec1",
+                q: "How do you check for NULL values in SQL?",
+                a: "IS NULL aur IS NOT NULL check system filters use karke queries handle ki jati hain.",
+                eg: "SELECT name FROM users WHERE email IS NULL;"
+            },
+            {
+                id: 25,
+                sec: "sec1",
+                q: "What is the difference between NULL and an empty string?",
+                a: "NULL matlab missing field value, jabki empty string ('') zero-length char field value text configuration hai.",
+                matlab: "Socho NULL matlab paper par space khali chhod dena, aur Empty string matlab pen se space baar dabake aage nikal jana."
+            },
+            {
+                id: 26,
+                sec: "sec1",
+                q: "What are SQL data types? Name some common ones.",
+                a: "Data type define karta hai ki column ke andar kis nature ka data value pass hoga.",
+                bullets: [
+                    "INT (Whole numbers)",
+                    "VARCHAR (Text strings, dynamic memory spacing)",
+                    "DECIMAL/FLOAT (Scientific numeric floating calculations)",
+                    "DATE/TIMESTAMP (Time and calendar dates)"
+                ]
+            },
+            {
+                id: 27,
+                sec: "sec1",
+                top20: true,
+                q: "What is the difference between CHAR and VARCHAR?",
+                a: "CHAR fixed-length text allocation tool hai, jabki VARCHAR variable dynamic character size handle karta hai.",
+                bullets: [
+                    "CHAR(10) mein 4 char likho toh bhi 10 block physical space allocate hogi.",
+                    "VARCHAR(10) mein 4 char likhoge toh storage internal process system space ko shrink karke 4 block memory hi lega."
+                ],
+                remember: "Fixed storage validation targets jaise Country Code (US, IN) ya State Code ke liye CHAR optimize karta hai, baaki places par VARCHAR save-zone hai."
+            },
+            {
+                id: 28,
+                sec: "sec1",
+                q: "What is the difference between INT and FLOAT?",
+                a: "INT standard non-decimal absolute values hold karta hai jabki FLOAT floating decimal precision data accept karta hai."
+            },
+            {
+                id: 29,
+                sec: "sec1",
+                q: "What is the DATE data type used for?",
+                a: "DATE database structure calendar dates format setup handle karta hai ('YYYY-MM-DD')."
+            },
+            {
+                id: 30,
+                sec: "sec1",
+                q: "What is BOOLEAN data type in SQL?",
+                a: "BOOLEAN data engine states validation records ko TRUE ya FALSE values ke roop mein parse karta hai."
+            },
+
+            // SECTION 2
+            {
+                id: 31,
+                sec: "sec2",
+                top20: true,
+                q: "What is a Primary Key?",
+                a: "Primary key ek logical constraint rule hai jo table ke har database records ko unique mapping identifier signal data deta hai.",
+                bullets: [
+                    "Kabhi NULL nahi ho sakta.",
+                    "Puri table mein sirf EK Primary Key default rule configuration hoti hai.",
+                    "System internal execution speed index processing build up karta hai."
+                ],
+                eg: "College DB table mein 'Roll_No' Primary Key hai, do students ke roll numbers same nahi ho sakte."
+            },
+            {
+                id: 32,
+                sec: "sec2",
+                top20: true,
+                q: "What is a Foreign Key?",
+                a: "Foreign key ek data constraints verification process hai jo do tables ke records ko secure linkage setup se interconnect karti hai.",
+                matlab: "Yeh dusre table ki Primary key ko capture karta hai referential accuracy maintain rakhne ke liye.",
+                diagram: "joins",
+                remember: "Child table validation constraint data insert hone se rokta hai agar parent table schema records list mein validation matching identity values na ho."
+            },
+            {
+                id: 33,
+                sec: "sec2",
+                q: "What is a Unique Key?",
+                a: "Unique constraint key logic redundant values duplication rokta hai.",
+                matlab: "Iski value repeat nahi ho sakti, lekin isme primary key ke opposite NULL elements valid space values contain kiye ja sakte hain."
+            },
+            {
+                id: 34,
+                sec: "sec2",
+                q: "What is a Composite Key?",
+                a: "Jab table primary unique identification multiple columns combine karke configure ho, toh us group configuration ko Composite Primary Key bolte hain.",
+                eg: "`Roll_No` aur `Exam_Semester` ko join karke Primary key validation execute karna."
+            },
+            {
+                id: 35,
+                sec: "sec2",
+                q: "What is a Candidate Key?",
+                a: "Candidate Keys woh saare potential single unique columns hain jo capability rakhte hain Primary key banne ki.",
+                matlab: "Candidates for Primary Key representation!"
+            },
+            {
+                id: 36,
+                sec: "sec2",
+                q: "What is a Super Key?",
+                a: "Super key combination set configurations hain columns ki jiske verification standard database table logic uniquely process values define kar sake."
+            },
+            {
+                id: 37,
+                sec: "sec2",
+                q: "What is an Alternate Key?",
+                a: "Alternate keys woh redundant candidate unique columns list system data hote hain jise Primary key selection ke time system configuration me space nahi mili.",
+                eg: "User registration list checking mein if Student_ID is Primary key, toh email string candidate alternate design space ban jayega."
+            },
+            {
+                id: 38,
+                sec: "sec2",
+                q: "What are constraints in SQL?",
+                a: "Constraints table elements schema verification boundaries limits systems hain jo logic control build check filters lagate hain.",
+                bullets: [
+                    "Data clean entry validation check framework.",
+                    "DB values corruption controls system secure tracking logs."
+                ]
+            },
+            {
+                id: 39,
+                sec: "sec2",
+                q: "What is the NOT NULL constraint?",
+                a: "NOT NULL table config checks control hai, jo columns elements entry ko missing parameters values handle karne se bypass karta hai."
+            },
+            {
+                id: 40,
+                sec: "sec2",
+                q: "What is the DEFAULT constraint?",
+                a: "DEFAULT constraint property row entries parameters value backup automatic fill system hai.",
+                eg: "If user details state is missing, auto fallback default value 'Unknown' set query pattern processing structure."
+            },
+            {
+                id: 41,
+                sec: "sec2",
+                q: "What is the CHECK constraint?",
+                a: "CHECK system logic expressions dynamic calculation limits boundary configuration check system run-time parameters valid range track checks setup karti hai.",
+                eg: "Ensure matching elements database criteria validations `CHECK (Age >= 18)`."
+            },
+            {
+                id: 42,
+                sec: "sec2",
+                q: "What is the UNIQUE constraint?",
+                a: "UNIQUE check target design redundant entry checks system security processing blocking loop execution parameters hai.",
+                eg: "Checking values elements parameters block system configuration duplicates checking loop validations."
+            },
+            {
+                id: 43,
+                sec: "sec2",
+                q: "What is referential integrity?",
+                a: "Referential integrity rule check database framework configuration coordination assurance metrics tool system process validations metrics values parameter synchronization setup hai.",
+                matlab: "Simple words mein, iska matlab hai child table ka foreign key humesha parent table ke active, valid record se connected hona chahiye. Oracle dynamic constraints data check validation verification rule engines."
+            },
+            {
+                id: 44,
+                sec: "sec2",
+                q: "Can a table have multiple Primary Keys?",
+                a: "Nahi, SQL standard constraints logical configuration layout criteria rule sequence list states mein database table has strictly only one Primary key allocation block.",
+                bullets: [
+                    "Ha, multiple columns key sets combination layout can composite one Primary Key design block, but logical separation tracking setup is singular."
+                ]
+            },
+            {
+                id: 45,
+                sec: "sec2",
+                q: "Can a Primary Key contain NULL values?",
+                a: "Nahi! Primary key check framework system is completely restricted inside DBMS rules verification parameters configuration structure.",
+                bullets: [
+                    "Table key record checking metrics checks require absolute unique elements identifiers values validation mapping. So, NULL data is blocked."
+                ]
+            },
+            {
+                id: 46,
+                sec: "sec2",
+                q: "Can a Foreign Key contain NULL values?",
+                a: "Ha, foreign keys check dynamic control schema validation properties data standard states dynamic limits mein standard check processes target space allows NULL pointers logic state values configuration checking systems tracking controls.",
+                bullets: [
+                    "Iska matlab child record checking verification elements values dynamic parameters design constraints parent table connection logic currently undefined pointer states elements values structure execute control hold validation system."
+                ]
+            },
+            {
+                id: 47,
+                sec: "sec2",
+                q: "Can a table have multiple Foreign Keys?",
+                a: "Ha! Ek table dynamic configurations multiple dependent external parent databases verification links setup coordinate control hold keys handle systems define structures properties systems processing data frames links rules parameters maintain.",
+                eg: "`Orders` table may contain matching `Customer_ID` and `Shipment_ID` both linking dynamically."
+            },
+            {
+                id: 48,
+                sec: "sec2",
+                q: "What is the WHERE clause used for?",
+                a: "WHERE clause elements filtering processing checking evaluation systems run operations criteria check parameters logic filters.",
+                eg: "SELECT * FROM users WHERE status = 'Active';"
+            },
+            {
+                id: 49,
+                sec: "sec2",
+                q: "What is the ORDER BY clause?",
+                a: "ORDER BY results query listing logic sorting structure process systems design setup variables coordinate controls.",
+                eg: "Ascending order sequence list or descending output configuration formats."
+            },
+            {
+                id: 50,
+                sec: "sec2",
+                q: "What is the difference between ASC and DESC in ORDER BY?",
+                a: "ASC elements lower values se ascending tracking sort logic runs and DESC sets sequence tracking reverse higher to lower formats processing elements validation.",
+                bullets: [
+                    "Default verification is ASC if keyword undefined standard configuration."
+                ]
+            },
+            {
+                id: 51,
+                sec: "sec2",
+                top20: true,
+                q: "What is the GROUP BY clause?",
+                a: "GROUP BY query clause identical mapping elements columns processing levels aggregate calculations structures setups group elements blocks format sequence coordinates design configurations setup parameters fields logic metrics validation.",
+                matlab: "Jaise pure employees ke records se department-wise count ya logic matching total calculation analysis grouping setup validation checks run properties control processes targets layout metrics dynamic processing setups tools parameter.",
+                eg: "SELECT department, COUNT(*) FROM employees GROUP BY department;"
+            },
+            {
+                id: 52,
+                sec: "sec2",
+                top20: true,
+                q: "What is the HAVING clause?",
+                a: "HAVING clause aggregated grouping records logic limits checks evaluation structures execution setup criteria filtering targets metrics configuration blocks.",
+                eg: "SELECT dept, AVG(sal) FROM emp GROUP BY dept HAVING AVG(sal) > 50000;",
+                tip: "HAVING clause checks only after aggregate grouping logic outputs execute checking parameters dynamic process tracking structures, WHERE cannot evaluate grouped criteria dynamic evaluation properties controls parameters."
+            },
+            {
+                id: 53,
+                sec: "sec2",
+                q: "What is the DISTINCT keyword used for?",
+                a: "DISTINCT statement query parameters duplicate value entries filter systems parameters clear visualization format sequence returns control setups.",
+                eg: "SELECT DISTINCT city FROM customers;"
+            },
+            {
+                id: 54,
+                sec: "sec2",
+                q: "What is the LIMIT clause?",
+                a: "LIMIT query execution structures returns validation constraints records limits parameters maximum results lines counts limit configuration checks setup.",
+                eg: "SELECT * FROM products ORDER BY price DESC LIMIT 5;"
+            },
+            {
+                id: 55,
+                sec: "sec2",
+                q: "What is the LIKE operator?",
+                a: "LIKE query operators character tracking strings values dynamic fuzzy search configuration parameters system wildcards match verification formats checking control patterns operations.",
+                eg: "SELECT * FROM users WHERE name LIKE 'A%';"
+            },
+            {
+                id: 56,
+                sec: "sec2",
+                q: "What are wildcard characters in SQL?",
+                a: "Wildcards matching operators are special characters patterns validations placeholders checks inside string verification parsing operations queries expressions.",
+                bullets: [
+                    "`%` matching continuous character elements validation values (zero or more).",
+                    "`_` represents single sequence alphanumeric single block memory target matches dynamic control."
+                ]
+            },
+            {
+                id: 57,
+                sec: "sec2",
+                q: "What is the IN operator?",
+                a: "IN operator provides multiple array list validation elements target selection checking systems values range checks checks setup matching dynamic query inputs validations values configurations parameter tracking checks.",
+                eg: "WHERE status IN ('Processed', 'Shipped', 'Delivered')"
+            },
+            {
+                id: 58,
+                sec: "sec2",
+                q: "What is the BETWEEN operator?",
+                a: "BETWEEN keyword verifies values constraints inside safe boundaries inclusive limits validations tracking setups checking data items.",
+                eg: "WHERE age BETWEEN 18 AND 35;"
+            },
+            {
+                id: 59,
+                sec: "sec2",
+                q: "What are AND, OR, and NOT operators?",
+                a: "These three are fundamental logical evaluation operators joining multiple WHERE conditions filtering parameters checking structures data rules dynamic variables setups checks logical paths actions controls.",
+                bullets: [
+                    "AND: Dono conditions true honi chahiye.",
+                    "OR: Kam se kam ek condition system matching execute criteria criteria targets check parameters metrics setups.",
+                    "NOT: Condition results configuration evaluation sequence inversion process sets properties verification targets validation."
+                ]
+            },
+            {
+                id: 60,
+                sec: "sec2",
+                q: "What is the AS keyword used for?",
+                a: "AS keyword query evaluation results temporary structural column naming labels sequence systems changes (Alias configuration).",
+                eg: "SELECT id, name AS 'Customer Name' FROM users;"
+            },
+            {
+                id: 61,
+                sec: "sec2",
+                top20: true,
+                q: "What is a JOIN in SQL?",
+                a: "JOIN statements are highly optimized techniques of linking matching values dynamic columns rows data combinations across multiple relational tables validation parameters structure coordinates systems records mapping values checks validation control logic.",
+                diagram: "joins",
+                matlab: "Basically, agar ek table mein order info hai, aur dusre mein customer ki personal info, dono tables ko `Customer_ID` matching variable logic criteria handle karke aapas mein jodne ke liye hum JOIN keywords use karte hain."
+            },
+            {
+                id: 62,
+                sec: "sec2",
+                q: "What are the different types of JOINs?",
+                a: "Relational DB operations provide 4 standard join models layout systems.",
+                bullets: [
+                    "INNER JOIN: Common matching records extracted across both schemas.",
+                    "LEFT JOIN: Complete left table elements + matching right records validation.",
+                    "RIGHT JOIN: Complete right schema rows + matched left properties data links.",
+                    "FULL OUTER JOIN: Complete merge tracking output validations records sets layout."
+                ]
+            },
+            {
+                id: 63,
+                sec: "sec2",
+                top20: true,
+                q: "What is an INNER JOIN?",
+                a: "INNER JOIN matching query operation tables properties intersection evaluation results records returns validations processes elements only standard structures.",
+                eg: "SELECT orders.id, customers.name FROM orders INNER JOIN customers ON orders.cust_id = customers.cust_id;"
+            },
+            {
+                id: 64,
+                sec: "sec2",
+                top20: true,
+                q: "What is a LEFT JOIN (LEFT OUTER JOIN)?",
+                a: "LEFT JOIN completely retains target left records details even if target right matching records matching variables contains NULL values fields tracking setups.",
+                eg: "Get all customer tracking lists with optional placement validation elements metrics orders history variables configurations."
+            },
+            {
+                id: 65,
+                sec: "sec2",
+                q: "What is a RIGHT JOIN (RIGHT OUTER JOIN)?",
+                a: "RIGHT JOIN completely processes base target as right schemas mapping validations pulling leftover data records dynamically from Left systems configurations pointers values tracking checks control setups."
+            },
+            {
+                id: 66,
+                sec: "sec2",
+                q: "What is a FULL OUTER JOIN?",
+                a: "FULL OUTER JOIN yields cumulative record combinations matches if available and retains missing elements as empty structure placeholders NULL value inputs from either side setups logic parameters dynamic models schemas.",
+                eg: "Combining records tables results complete structural analysis visual checking configurations operations metrics parameters target elements dynamic system."
+            },
+            {
+                id: 67,
+                sec: "sec2",
+                q: "What is a CROSS JOIN?",
+                a: "CROSS JOIN performs Cartesian Product sequence mapping systems across elements parameters rows records.",
+                matlab: "Iska matlab, left table ki har ek individual row ka mapping combination right table ki har ek standard row dynamic coordinates validation targets matching checking verification values setups complete formats setup sets."
+            },
+            {
+                id: 68,
+                sec: "sec2",
+                q: "What is a SELF JOIN?",
+                a: "SELF JOIN logic table design checking verification is target systems mapping linking standard table query inside self processing properties controls mapping criteria setup configurations variables structures execution elements parameters checks values dynamic.",
+                eg: "`Employees` table where `Manager_ID` links dynamically self table evaluation `Employee_ID` validation attributes sets logic processes metrics database controls."
+            },
+            {
+                id: 69,
+                sec: "sec2",
+                q: "What is a Natural Join?",
+                a: "Natural Join automatic schema parsing linkage configuration matches matching columns system parameters properties containing exactly the same text column label strings configurations systems values mapping setups checking automatically logic operations metrics."
+            },
+            {
+                id: 70,
+                sec: "sec2",
+                q: "When would you use INNER JOIN vs LEFT JOIN?",
+                a: "Choose INNER JOIN if you require strictly corresponding relational transactions data elements checks parameters validation setups (must exist on both entities databases target lists). Use LEFT JOIN when parent table master structures logs extraction requires backup entries with null validations values if right tables records missing.",
+                eg: "List of all active customers with orders history checks (INNER). List of ALL customers with total orders counts even if 0 orders processed checking targets values (LEFT)."
+            },
+            {
+                id: 71,
+                sec: "sec2",
+                q: "Can you join more than two tables? How?",
+                a: "Ha! Query processes allow chain configurations joins. Standard query systems run-time link tables structures step-by-step verification checks setups properties dynamic sequence tracking evaluation.",
+                eg: "`FROM TableA JOIN TableB ON AB_Key JOIN TableC ON BC_Key`"
+            },
+            {
+                id: 72,
+                sec: "sec2",
+                q: "What happens if you join tables without a JOIN condition?",
+                a: "It yields absolute raw combinations product Cartesian logic validation (CROSS JOIN sequence output). Output row list will scale exponentially: `TableA size * TableB size` row counts processing properties validations checks systems."
+            },
+            {
+                id: 73,
+                sec: "sec2",
+                q: "What are aggregate functions in SQL?",
+                a: "Aggregate functions compute calculated statistical parameters over single database columns values array lists, resolving multiple rows details outputs into individual unified strategic values results configuration systems.",
+                eg: "COUNT(), SUM(), AVG(), MIN(), MAX() properties parameters checks setups calculations variables evaluation dynamic processes structures logs target setups metrics dynamic validation systems."
+            },
+            {
+                id: 74,
+                sec: "sec2",
+                q: "What is the COUNT() function?",
+                a: "COUNT calculations verify structural entry counts matching specific dynamic row requirements inputs configurations tracking parameters setup criteria.",
+                eg: "COUNT(id) output total customer records dynamic calculations target counts lists."
+            },
+            {
+                id: 75,
+                sec: "sec2",
+                q: "What is the SUM() function?",
+                a: "SUM mathematical function consolidates cumulative summary total of targeted numeric field variables properties parameters calculations database controls.",
+                eg: "SUM(sales_total) returns complete dynamic metrics transaction figures calculations logs structures."
+            },
+            {
+                id: 76,
+                sec: "sec2",
+                q: "What is the AVG() function?",
+                a: "AVG computes mean numerical evaluations skipping null structures properties checks parameters coordinates values automatic calculation parsing logs criteria design sets checks validations.",
+                eg: "AVG(employee_marks) tracking metrics systems dynamic calculations formats output validation."
+            },
+            {
+                id: 77,
+                sec: "sec2",
+                q: "What is the MIN() function?",
+                a: "MIN dynamically extracts minimum value variable entries constraints filters evaluation sets parameters properties data points targets structures checking.",
+                eg: "MIN(product_price) targets basic low budget configuration models specifications tracking checking setups."
+            },
+            {
+                id: 78,
+                sec: "sec2",
+                q: "What is the MAX() function?",
+                a: "MAX pulls outstanding maximum data point inputs variable evaluations records database lists parameters check properties coordinate setup tracking metrics.",
+                eg: "MAX(revenue_score) yields highest performance metrics checks values."
+            },
+            {
+                id: 79,
+                sec: "sec2",
+                q: "Can you use aggregate functions without GROUP BY?",
+                a: "Ha! Database aggregate properties calculations can directly map values execution across entire table scope values configurations setups if column separation dynamic tags not requested on select outputs checking configurations rules values metrics sets standard setups data structures.",
+                eg: "SELECT MAX(salary) FROM employee; works without GROUP BY."
+            },
+            {
+                id: 80,
+                sec: "sec2",
+                q: "What is the difference between COUNT(*) and COUNT(column_name)?",
+                a: "COUNT(*) counts absolutely all structural rows elements ignoring whether rows contains NULL elements inputs configuration blocks trackers setups. COUNT(column_name) specifically checks and ignores active row targets containing NULL pointer entries inside requested column evaluation elements variables validation processing.",
+                remember: "COUNT(*) usually executes slightly faster or same in highly optimized modern systems due to internal storage index page allocation mapping lookups checks systems validation parameters tracking."
+            },
+            {
+                id: 81,
+                sec: "sec2",
+                q: "What is a subquery?",
+                a: "Subquery is essentially nested inner database queries structure block inside an external parent query configuration expression levels system metrics tracking setups.",
+                eg: "SELECT * FROM employees WHERE sal > (SELECT AVG(sal) FROM employees);"
+            },
+            {
+                id: 82,
+                sec: "sec2",
+                q: "Where can you use a subquery?",
+                a: "Subquery validation targets run execution across inside standard blocks setups like SELECT projection arrays, WHERE condition comparisons, FROM dynamic temporary data blocks, HAVING aggregated values filters structures metrics dynamic operations.",
+                bullets: [
+                    "Inline configurations standard subquery.",
+                    "Nested logic filters checks setups levels configuration structures logs properties."
+                ]
+            },
+            {
+                id: 83,
+                sec: "sec2",
+                q: "What is a correlated subquery?",
+                a: "Correlated subqueries refer variables structures mapping parameters values from parent queries inside inner execution tracking models dynamic logic steps.",
+                bullets: [
+                    "Inner query executes repeatedly loop parameters once for every candidate row evaluation step inside outer database transaction system checks.",
+                    "Usually executes slower than non-correlated structures queries formats databases constraints."
+                ]
+            },
+            {
+                id: 84,
+                sec: "sec2",
+                q: "What is a non-correlated subquery?",
+                a: "Non-correlated subquery operates entirely independent from outer context variables configurations checks inputs parameters systems values setups.",
+                bullets: [
+                    "Executes only once, collects value criteria inputs once, then outer queries execute mapping dynamic calculations over outputs structure sequence systems target check blocks."
+                ]
+            },
+            {
+                id: 85,
+                sec: "sec2",
+                q: "What is a nested query?",
+                a: "Nested queries representation represents hierarchy of multiple subqueries running sequentially inputs values processing models systems structures variables dynamic coordinates design values checking database design patterns.",
+                eg: "Queries inside queries inside query setups verification metrics logs criteria parameters."
+            },
+            {
+                id: 86,
+                sec: "sec2",
+                q: "Can a subquery return multiple rows?",
+                a: "Ha! Subquery can return multiple values lists configurations setups parameters if parent condition evaluation operator matches set operators validations (like IN, ANY, ALL, EXISTS checks). Single values comparison operators like (=, >, <) fail if subquery yields multiple rows values.",
+                mistake: "Subquery matching with '=' operator returning multi-rows is a very classic junior crash mistake in production database systems tracking operations!"
+            },
+
+            // SECTION 3
+            {
+                id: 87,
+                sec: "sec3",
+                top20: true,
+                q: "What is the difference between WHERE and HAVING?",
+                a: "WHERE filters rows before group aggregation logic processes, while HAVING filters aggregated group statistics post matching processing actions systems.",
+                bullets: [
+                    "WHERE can filter columns directly. HAVING works with aggregate metrics values structures.",
+                    "WHERE cannot use aggregate equations like SUM() directly validation tracking setups, HAVING evaluates them dynamically."
+                ]
+            },
+            {
+                id: 88,
+                sec: "sec3",
+                top20: true,
+                q: "What is the difference between DELETE and TRUNCATE?",
+                a: "DELETE is a DML command that removes specific rows conditionally with logging; TRUNCATE is a DDL command that wipes all data rows instantly without checking structures triggers constraints.",
+                bullets: [
+                    "DELETE can use WHERE filters. TRUNCATE always clears the whole table storage allocation pages.",
+                    "TRUNCATE runs extremely fast because it does not write transactional records for every single deleted row in transaction logs. DELETE creates a detailed trace log to allow ROLLBACK actions."
+                ],
+                diagram: "table"
+            },
+            {
+                id: 89,
+                sec: "sec3",
+                q: "What is the difference between DELETE and DROP?",
+                a: "DELETE removes rows but keeps table structure & design intact. DROP permanently deletes the entire table including schema design and indices from database files.",
+                bullets: [
+                    "DELETE: Table bacha rahega, bas data khali hoga.",
+                    "DROP: Table hi khallas ho jayega database se entirely!"
+                ]
+            },
+            {
+                id: 90,
+                sec: "sec3",
+                q: "What is the difference between DROP and TRUNCATE?",
+                a: "DROP deletes table structures metadata completely. TRUNCATE only flushes internal data tables records returning storage allocation counters back to initialization values (like identity auto_increment restarts).",
+                bullets: [
+                    "Dono structural DDL tools hain but TRUNCATE layout design and headers retention maintain rakhta hai."
+                ]
+            },
+            {
+                id: 91,
+                sec: "sec3",
+                top20: true,
+                q: "What is the difference between UNION and UNION ALL?",
+                a: "UNION merges results from two queries and filters out duplicates; UNION ALL combines them and keeps duplicates.",
+                bullets: [
+                    "UNION must run a hidden sort operation inside database memory to identify duplicate lines, making it slower.",
+                    "UNION ALL simply appends results together without scanning or sorting, making it significantly faster."
+                ]
+            },
+            {
+                id: 92,
+                sec: "sec3",
+                top20: true,
+                q: "What is the difference between Primary Key and Unique Key?",
+                a: "Primary Key identifies rows uniquely and strictly rejects NULL elements; Unique Key prevents duplication but allows optional NULL values inside.",
+                bullets: [
+                    "Only one Primary Key configuration allowed per table structures layout checking.",
+                    "Multiple Unique Keys can comfortably coexist within a single table database design setup."
+                ]
+            },
+            {
+                id: 93,
+                sec: "sec3",
+                q: "What is the difference between Primary Key and Foreign Key?",
+                a: "Primary Key acts as the unique id within a single table; Foreign Key creates a link to the Primary Key of another table.",
+                bullets: [
+                    "Primary Key targets internal row distinctiveness.",
+                    "Foreign Key maintains referential integrity checks between tables."
+                ]
+            },
+            {
+                id: 94,
+                sec: "sec3",
+                q: "What is the difference between INNER JOIN and OUTER JOIN?",
+                a: "INNER JOIN selects only records matching both tables on the specified column; OUTER JOIN extracts unmatched entries as well (filling empty spaces with NULL).",
+                bullets: [
+                    "INNER JOIN: Intersection of datasets.",
+                    "OUTER JOIN: Union or biased collection of datasets (LEFT, RIGHT, or FULL)."
+                ]
+            },
+            {
+                id: 95,
+                sec: "sec3",
+                q: "What is the difference between LEFT JOIN and RIGHT JOIN?",
+                a: "Dono identical operations hain, bas data orientation direction different hoti hai.",
+                bullets: [
+                    "LEFT JOIN: Left table becomes the anchor (keeps all left entries).",
+                    "RIGHT JOIN: Right table becomes the anchor (keeps all right entries)."
+                ]
+            },
+            {
+                id: 96,
+                sec: "sec3",
+                q: "What is the difference between JOIN and UNION?",
+                a: "JOIN horizontally matches columns based on a key; UNION vertically stacks rows from two similar datasets.",
+                bullets: [
+                    "JOIN merges structures side-by-side.",
+                    "UNION stacks datasets on top of each other."
+                ]
+            },
+            {
+                id: 97,
+                sec: "sec3",
+                q: "What is the difference between GROUP BY and ORDER BY?",
+                a: "GROUP BY organizes records into aggregate buckets to run math functions; ORDER BY simply sorts the final visible output list.",
+                bullets: [
+                    "GROUP BY reduces the number of rows in the output.",
+                    "ORDER BY maintains the row count but rearranges their sequence."
+                ]
+            },
+            {
+                id: 98,
+                sec: "sec3",
+                top20: true,
+                q: "What is the difference between a View and a Table?",
+                a: "A Table is physical storage on disk containing data; a View is a virtual table that is simply a stored query run on demand.",
+                bullets: [
+                    "Table occupies actual physical disk space.",
+                    "View does not hold independent data—it runs the parent queries dynamically behind the scenes."
+                ]
+            },
+            {
+                id: 99,
+                sec: "sec3",
+                q: "What is the difference between a clustered and non-clustered index?",
+                a: "Clustered index physically sorts the actual rows on disk; non-clustered index creates a separate pointer index to find data quickly.",
+                bullets: [
+                    "Only 1 clustered index is possible because data can only be physically sorted one way.",
+                    "Multiple non-clustered indexes can exist, like an index at the back of a book."
+                ]
+            },
+            {
+                id: 100,
+                sec: "sec3",
+                q: "What is the difference between BETWEEN and IN?",
+                a: "BETWEEN scans inclusive ranges; IN evaluates matching elements from a discrete list.",
+                bullets: [
+                    "BETWEEN: Range queries (e.g. 10 to 50).",
+                    "IN: Discrete value queries (e.g. 'Mumbai', 'Delhi', 'Bangalore')."
+                ]
+            },
+            {
+                id: 101,
+                sec: "sec3",
+                q: "What is the difference between = and LIKE?",
+                a: "The '=' operator performs an exact match; LIKE allows wildcard pattern matching with characters.",
+                bullets: [
+                    "Use '=' for speed when exact matching is guaranteed.",
+                    "Use LIKE for flexible searches (e.g. tracking names starting with 'Sh')."
+                ]
+            },
+            {
+                id: 102,
+                sec: "sec3",
+                q: "What is the difference between CHAR and VARCHAR? [Repeated for reinforcement]",
+                a: "CHAR is fixed-length allocation (wastes space but is fast for static sizes); VARCHAR is variable length (space-efficient but has minor processing overhead).",
+                bullets: [
+                    "Use CHAR for fixed values like UUIDs, PIN codes, country codes.",
+                    "Use VARCHAR for names, descriptions, comments."
+                ]
+            },
+            {
+                id: 103,
+                sec: "sec3",
+                q: "What is the difference between NOW() and CURRENT_DATE()?",
+                a: "NOW() returns date along with precise system time; CURRENT_DATE() only returns calendar date without timestamp values.",
+                eg: "NOW(): '2026-06-11 15:45:22' | CURRENT_DATE(): '2026-06-11'"
+            },
+            {
+                id: 104,
+                sec: "sec3",
+                q: "What is the difference between RANK() and DENSE_RANK()?",
+                a: "RANK() leaves gaps in the ranking when duplicates occur; DENSE_RANK() leaves no ranking gaps.",
+                bullets: [
+                    "RANK() example: 1, 2, 2, 4 (rank 3 is skipped).",
+                    "DENSE_RANK() example: 1, 2, 2, 3 (no rank numbers are skipped)."
+                ]
+            },
+            {
+                id: 105,
+                sec: "sec3",
+                q: "What is the difference between scalar and aggregate functions?",
+                a: "Scalar function operates on a single cell value to return an altered output; Aggregate function works across an entire column array.",
+                bullets: [
+                    "Scalar: UPPER('rahul') -> 'RAHUL'.",
+                    "Aggregate: SUM(sal) -> 4500000."
+                ]
+            },
+            {
+                id: 106,
+                sec: "sec3",
+                q: "Why use TRUNCATE instead of DELETE when clearing a table?",
+                a: "Because TRUNCATE does not scan rows or log individual deletions, saving server RAM, disk I/O, and CPU time.",
+                remember: "TRUNCATE cannot be rolled back easily in some database configurations! Be extremely careful."
+            },
+            {
+                id: 107,
+                sec: "sec3",
+                top20: true,
+                q: "Why use indexes?",
+                a: "Indexes make SELECT queries run exponentially faster by avoiding full-table scans.",
+                matlab: "Jaise textbook ke peeche ka index humein direct page par pahunchata hai, bina index ke database ko poori book (table) page-by-page read karni padegi.",
+                remember: "Writing/Inserting records gets slightly slower when using indexes because the system has to update the index files on every write."
+            },
+            {
+                id: 108,
+                sec: "sec3",
+                q: "Why use parameterized queries over dynamic SQL?",
+                a: "Parameterized queries protect applications from SQL Injection attacks and help the DB engine cache query plans.",
+                bullets: [
+                    "Secures parameters by separating data from SQL logic code.",
+                    "Improves query execution plan reuse inside SQL Server/Oracle engines."
+                ]
+            },
+            {
+                id: 109,
+                sec: "sec3",
+                q: "Why use JOINs instead of subqueries sometimes?",
+                a: "JOIN queries are typically processed much faster by modern query optimizers compared to nested subqueries.",
+                bullets: [
+                    "Database can optimize JOIN compilation pipelines better.",
+                    "Saves RAM buffer space for large datasets."
+                ]
+            },
+            {
+                id: 110,
+                sec: "sec3",
+                q: "Why use HAVING instead of WHERE with aggregate functions?",
+                a: "Because aggregate functions must run after row-level filters (WHERE) have completed filtering candidate rows.",
+                matlab: "WHERE tab tak data filter karta hai jab groups banei nahi hote. Group calculations ho jane ke baad checking sirf HAVING hi kar sakta hai."
+            },
+            {
+                id: 111,
+                sec: "sec3",
+                q: "Why normalize a database?",
+                a: "To eliminate data redundancy (duplicates) and prevent update anomalies.",
+                bullets: [
+                    "Saves physical disk space.",
+                    "Keeps the data highly consistent across different related tables."
+                ]
+            },
+
+            // SECTION 4
+            {
+                id: 112,
+                sec: "sec4",
+                q: "Write a query to select all columns from a table.",
+                a: "Asterisk (`*`) ka use karke poori table select ho jati hai.",
+                eg: "SELECT * FROM employees;"
+            },
+            {
+                id: 113,
+                sec: "sec4",
+                q: "Write a query to select specific columns from a table.",
+                a: "Columns ke names explicit format mein specify karein.",
+                eg: "SELECT employee_id, first_name, email FROM employees;"
+            },
+            {
+                id: 114,
+                sec: "sec4",
+                q: "Write a query to filter records using WHERE.",
+                a: "Filtering condition assign karein query output restrict karne ke liye.",
+                eg: "SELECT * FROM users WHERE signup_year = 2026;"
+            },
+            {
+                id: 115,
+                sec: "sec4",
+                q: "Write a query to sort results in descending order.",
+                a: "ORDER BY clause ke sath DESC tag join karke query run karein.",
+                eg: "SELECT * FROM products ORDER BY price DESC;"
+            },
+            {
+                id: 116,
+                sec: "sec4",
+                top20: true,
+                q: "Write a query to find the second highest salary from a table.",
+                a: "Max function ya limit offsets logic configure karke second highest pull karein.",
+                eg: "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);",
+                bullets: [
+                    "LIMIT offset style (MySQL): `SELECT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1;`"
+                ],
+                tip: "Hinglish expl: 'Subquery se sabse badi salary nikalo, phir use filter out karke bachi hui salaries mein se MAX nikal lo!'"
+            },
+            {
+                id: 117,
+                sec: "sec4",
+                q: "Write a query to count the number of employees in each department.",
+                a: "GROUP BY ke sath count logic aggregate setup use karein.",
+                eg: "SELECT department_id, COUNT(*) FROM employees GROUP BY department_id;"
+            },
+            {
+                id: 118,
+                sec: "sec4",
+                q: "Write a query to find duplicate records in a table.",
+                a: "Multiple parameters par grouping karke count criteria identify karein.",
+                eg: "SELECT email, COUNT(email) FROM users GROUP BY email HAVING COUNT(email) > 1;"
+            },
+            {
+                id: 119,
+                sec: "sec4",
+                q: "Write a query to delete duplicate records keeping one.",
+                a: "Subquery ya internal row IDs matching arrays use karke duplicates ko clean karein.",
+                eg: "DELETE FROM users WHERE rowid NOT IN (SELECT MIN(rowid) FROM users GROUP BY email);"
+            },
+            {
+                id: 120,
+                sec: "sec4",
+                q: "Write a query to fetch the first 5 records from a table.",
+                a: "Use LIMIT, TOP or ROWNUM controls depending on RDBMS flavor used.",
+                eg: "SELECT * FROM customers LIMIT 5; -- MySQL/PostgreSQL"
+            },
+            {
+                id: 121,
+                sec: "sec4",
+                q: "Write a query using INNER JOIN to combine two tables.",
+                a: "Explicit ON keyword condition matches assign karke tables connect karein.",
+                eg: "SELECT e.name, d.dept_name FROM emp e INNER JOIN dept d ON e.dept_id = d.dept_id;"
+            },
+            {
+                id: 122,
+                sec: "sec4",
+                q: "Write a query to find employees who have no manager.",
+                a: "NULL properties filter state check match assign karein validation ke liye.",
+                eg: "SELECT name FROM employees WHERE manager_id IS NULL;"
+            },
+            {
+                id: 123,
+                sec: "sec4",
+                q: "Write a query to find the department with the highest total salary.",
+                a: "SUM calculations aggregate perform karke sequence descending limit lagayein.",
+                eg: "SELECT dept, SUM(sal) FROM emp GROUP BY dept ORDER BY SUM(sal) DESC LIMIT 1;"
+            },
+            {
+                id: 124,
+                sec: "sec4",
+                q: "Write a query to rename a column in the output.",
+                a: "Alias projection systems standard configurations use `AS` mapping.",
+                eg: "SELECT user_dob AS 'Birth Date' FROM users;"
+            },
+            {
+                id: 125,
+                sec: "sec4",
+                q: "Write a query using GROUP BY and HAVING together.",
+                a: "Group processing systems results output par post-aggregation limits processing parameters lagayein.",
+                eg: "SELECT job, AVG(sal) FROM emp GROUP BY job HAVING AVG(sal) > 30000;"
+            },
+            {
+                id: 126,
+                sec: "sec4",
+                q: "Write a query to update a specific record.",
+                a: "Use WHERE criteria to guarantee exact selective modifications on individual target elements.",
+                eg: "UPDATE users SET active = 1 WHERE user_id = 999;"
+            },
+            {
+                id: 127,
+                sec: "sec4",
+                q: "Write a query to insert multiple rows at once.",
+                a: "Comma separated value mapping parameter inputs standard INSERT values query design block style execute karein.",
+                eg: "INSERT INTO roles (id, role_name) VALUES (1, 'Admin'), (2, 'Editor'), (3, 'Viewer');"
+            },
+            {
+                id: 128,
+                sec: "sec4",
+                q: "Write a query to find all employees whose name starts with 'A'.",
+                a: "LIKE query operators wildcards check pattern setup matches.",
+                eg: "SELECT name FROM employees WHERE name LIKE 'A%';"
+            },
+            {
+                id: 129,
+                sec: "sec4",
+                q: "Write a query to find the maximum salary in each department.",
+                a: "GROUP BY ke system logic variables par MAX calculation target lagayein.",
+                eg: "SELECT dept, MAX(sal) FROM emp GROUP BY dept;"
+            },
+            {
+                id: 130,
+                sec: "sec4",
+                q: "Write a query to find employees earning more than the average salary.",
+                a: "Subquery dynamically pull calculations values use standard logic comparing configurations checking structures.",
+                eg: "SELECT name FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);"
+            },
+            {
+                id: 131,
+                sec: "sec4",
+                q: "How would you handle NULL values while calculating averages?",
+                a: "Aggregate equations dynamic calculations default bypass null cells processing automatic standard, safe calculation rules run. If we need replacement defaults use standard functions like `COALESCE` or `IFNULL` structures control parameters values tracking setups.",
+                eg: "AVG(COALESCE(bonus, 0))"
+            },
+            {
+                id: 132,
+                sec: "sec4",
+                q: "A query is running slow. What basic steps would you take?",
+                a: "DB tuning process metrics steps sequence check properties.",
+                bullets: [
+                    "EXPLAIN keyword prefix system scan analyze parameters validation execution tree plans.",
+                    "Check missing indices properties definitions on WHERE / JOIN condition parameters columns values.",
+                    "Avoid unnecessary select elements star commands parameters patterns."
+                ]
+            },
+            {
+                id: 133,
+                sec: "sec4",
+                q: "You need to combine results from two similar tables. Which SQL operation would you use?",
+                a: "Combine sequence values lists require vertical data stacks merge parameters use `UNION` or `UNION ALL` controls validation checks.",
+                eg: "SELECT id, name FROM arch_users UNION ALL SELECT id, name FROM active_users;"
+            },
+            {
+                id: 134,
+                sec: "sec4",
+                q: "How would you find records that exist in one table but not another?",
+                a: "Different techniques available configurations checking setups parameters system values criteria targets.",
+                bullets: [
+                    "LEFT JOIN check targeting elements having right table Key AS NULL check validations filters.",
+                    "NOT IN or NOT EXISTS operations subquery designs checks logics."
+                ]
+            },
+            {
+                id: 135,
+                sec: "sec4",
+                q: "How do you ensure data integrity when two tables are related?",
+                a: "Use referential keys system schema validations constraints keys configurations targets controls.",
+                bullets: [
+                    "Enforce dynamic constraints check validations like FOREIGN KEY references checks structures.",
+                    "ON DELETE CASCADE checks controls auto removal children references records."
+                ]
+            },
+            {
+                id: 136,
+                sec: "sec4",
+                q: "How would you retrieve only unique department names?",
+                a: "DISTINCT keyword system parameters values checks setup extraction tools.",
+                eg: "SELECT DISTINCT dept_name FROM department_list;"
+            },
+            {
+                id: 137,
+                sec: "sec4",
+                q: "A column should not accept empty values. How do you enforce this?",
+                a: "Apply validation schema property properties NOT NULL target design structures variables parameter checking.",
+                eg: "CREATE TABLE users (id INT NOT NULL);"
+            },
+            {
+                id: 138,
+                sec: "sec4",
+                q: "How would you add a new column to an existing table?",
+                a: "Use ALTER TABLE schema design configuration structure changes instructions.",
+                eg: "ALTER TABLE users ADD COLUMN signup_date DATE;"
+            },
+            {
+                id: 139,
+                sec: "sec4",
+                q: "How would you change the data type of a column?",
+                a: "ALTER MODIFY table specifications variables mapping commands control checks structure.",
+                eg: "ALTER TABLE users MODIFY COLUMN username VARCHAR(100);"
+            },
+            {
+                id: 140,
+                sec: "sec4",
+                q: "How do you remove all data from a table but keep the structure?",
+                a: "TRUNCATE targets cleanups values completely returning database layouts cleanly metadata spaces initialization.",
+                eg: "TRUNCATE TABLE performance_metrics_logs;"
+            },
+            {
+                id: 141,
+                sec: "sec4",
+                q: "What is a common mistake when using GROUP BY?",
+                a: "Selecting column fields projections that are not contained inside aggregate functions equations, nor specified inside the actual GROUP BY list parameters checklist.",
+                mistake: "Query crash target standard error parsing column definitions missing references properties GROUP BY validation checks."
+            },
+            {
+                id: 142,
+                sec: "sec4",
+                q: "What happens if you forget the WHERE clause in a DELETE statement?",
+                a: "It wipes absolutely all data contents tables structures records permanently safely log elements sequences files metrics databases targets! Highly dangerous!",
+                remember: "Production updates execution should always run transactions COMMIT / ROLLBACK guards checks before committing permanently."
+            },
+            {
+                id: 143,
+                sec: "sec4",
+                q: "What is a common error when comparing NULL values with =?",
+                a: "Comparisons like `WHERE column_name = NULL` yield zero mapping rows returns outputs matching properties, because NULL evaluations strictly require `IS NULL` keywords evaluations checks setups.",
+                bullets: [
+                    "NULL is evaluated as unknown state, which fails mathematical value assertions comparisons standard logic check sequences."
+                ]
+            },
+            {
+                id: 144,
+                sec: "sec4",
+                q: "What is a common mistake when using JOINs?",
+                a: "Forgetting JOIN evaluation condition mapping setups columns variables parameters yields raw Cartesian system processes, slowing system memory resources databases execution checks setups.",
+                bullets: [
+                    "Forgetting ambiguous column names prefix designations on select target tables lists references variables checking."
+                ]
+            },
+            {
+                id: 145,
+                sec: "sec4",
+                q: "What happens if you have a circular Foreign Key reference?",
+                a: "Causes deadlock structural validation traps where inserts must block child values creation because dependency systems loops prevent entries updates operations parameters checks.",
+                bullets: [
+                    "Avoid cascading chains loops inside schemas layouts configurations."
+                ]
+            },
+            {
+                id: 146,
+                sec: "sec4",
+                q: "What errors can occur with duplicate Primary Key values?",
+                a: "Fails table insertions operations directly yielding Primary Key Constraint Violation Error validation warnings."
+            },
+
+            // SECTION 5
+            {
+                id: 147,
+                sec: "sec5",
+                top20: true,
+                q: "What is normalization?",
+                a: "Normalization is a systematic database design methodology of organizing data schema layouts columns to minimize information redundancies and dependencies anomalies standard checks structures.",
+                bullets: [
+                    "Eliminates duplicate storage footprints variables setups configurations.",
+                    "Divided logically into structural normal forms structures check validations parameters."
+                ]
+            },
+            {
+                id: 148,
+                sec: "sec5",
+                q: "What is 1NF (First Normal Form)?",
+                a: "First normal form rules strictly enforce that every table column cells contain strictly atomic values (indivisible units) with unique identity records formats design setups checks constraints.",
+                bullets: [
+                    "Multi-valued array blocks or duplicate field groups lists are completely forbidden within columns configurations schemas databases properties.",
+                    "Unique identifications keys structure established configurations setup check points."
+                ]
+            },
+            {
+                id: 149,
+                sec: "sec5",
+                q: "What is 2NF (Second Normal Form)?",
+                a: "Must adhere fully to 1NF conditions guidelines, plus eliminates partial functional dependencies from compound key sets schemas parameters.",
+                bullets: [
+                    "Every non-prime column must depend on the complete Primary Key, not just a partial segment of a composite key sequence tracking setup."
+                ]
+            },
+            {
+                id: 150,
+                sec: "sec5",
+                q: "What is 3NF (Third Normal Form)?",
+                a: "Must fully satisfy 2NF constraints limits checks, plus ensures no transitive dependencies exist within the table schema.",
+                bullets: [
+                    "Non-key column properties should depend purely on the primary master key, and not on another intermediate non-prime attribute properties structures."
+                ]
+            },
+            {
+                id: 151,
+                sec: "sec5",
+                q: "What is denormalization?",
+                a: "Denormalization purposely reintroduces managed redundancies back into table designs to optimize data extraction performance and reduce complex JOIN operations.",
+                bullets: [
+                    "Speeds up analytical read systems, but requires slightly more storage and dynamic synchronization controls."
+                ]
+            },
+            {
+                id: 152,
+                sec: "sec5",
+                q: "When would you denormalize a database?",
+                a: "When building high-volume analytical reading platforms (Data Warehouses, reporting systems, logs stores) where SELECT query latency is prioritized over write efficiency.",
+                remember: "Never do this on online transactional processing (OLTP) systems without extremely careful review."
+            },
+            {
+                id: 153,
+                sec: "sec5",
+                q: "What is an ER Diagram?",
+                a: "An Entity-Relationship (ER) Diagram is a visual schematic map showing the database's tables, attributes, and their logical associations.",
+                diagram: "table"
+            },
+            {
+                id: 154,
+                sec: "sec5",
+                q: "What are entities and relationships in database design?",
+                a: "Entities are distinct real-world objects represented by tables (e.g., Customer, Product); Relationships are the links connecting them.",
+                eg: "Customer (Entity) -> Places (Relationship) -> Order (Entity)."
+            },
+            {
+                id: 155,
+                sec: "sec5",
+                q: "What is cardinality in databases?",
+                a: "Cardinality describes the numerical relationship ratio between interacting entities.",
+                bullets: [
+                    "Controls how records on one side associate with entries on the other side (e.g., 1-to-1, 1-to-many)."
+                ]
+            },
+            {
+                id: 156,
+                sec: "sec5",
+                q: "What is one-to-one, one-to-many, and many-to-many relationship?",
+                a: "These define structural paths for how tables link to each other.",
+                bullets: [
+                    "One-to-One: 1 user record has exactly 1 profile detail record.",
+                    "One-to-Many: 1 customer can place multiple independent orders.",
+                    "Many-to-Many: Multiple students can enroll in multiple subjects (needs a junction/bridge table)."
+                ]
+            },
+            {
+                id: 157,
+                sec: "sec5",
+                top20: true,
+                q: "What is an index in SQL?",
+                a: "An index is a performance-tuning physical structure that helps search and retrieve records much faster.",
+                bullets: [
+                    "Acts like a quick lookup dictionary for the database server engine.",
+                    "Saves the system from having to scan every single data block on disk."
+                ]
+            },
+            {
+                id: 158,
+                sec: "sec5",
+                q: "Why are indexes important?",
+                a: "Because they dramatically reduce query execution times from minutes to milliseconds as your data scales.",
+                remember: "Without indexes, search speed degrades linearly as more rows are added to your database."
+            },
+            {
+                id: 159,
+                sec: "sec5",
+                q: "What is a clustered index?",
+                a: "A clustered index physically reorders and stores table rows on disk based on a specific key value.",
+                bullets: [
+                    "Usually generated automatically when you define a Primary Key.",
+                    "Since the physical order can only be one way, you can have only one clustered index per table."
+                ]
+            },
+            {
+                id: 160,
+                sec: "sec5",
+                q: "What is a non-clustered index?",
+                a: "A non-clustered index is a separate structural file that stores sorted pointers pointing back to the physical data rows.",
+                bullets: [
+                    "Like an index page at the back of a textbook.",
+                    "You can create many non-clustered indexes on a single table (e.g., on name, email, zip code)."
+                ]
+            },
+            {
+                id: 161,
+                sec: "sec5",
+                q: "How many clustered indexes can a table have?",
+                a: "Exactly one clustered index per table.",
+                remember: "Since physical storage pages on disk can only be arranged in one sorted sequence, a duplicate clustered structure is physically impossible."
+            },
+            {
+                id: 162,
+                sec: "sec5",
+                q: "Can too many indexes slow down a database? Why?",
+                a: "Yes! Every index has to be updated by the system whenever write operations (INSERT, UPDATE, DELETE) occur.",
+                bullets: [
+                    "Increases storage overhead on the disk.",
+                    "Can slow down database write actions if not optimized properly."
+                ]
+            },
+            {
+                id: 163,
+                sec: "sec5",
+                q: "When should you create an index?",
+                a: "On columns that are frequently used in WHERE conditions, JOIN clauses, or ORDER BY statements.",
+                eg: "Creating an index on `employee_id` or `email` columns."
+            },
+            {
+                id: 164,
+                sec: "sec5",
+                q: "When should you avoid creating an index?",
+                a: "On columns with very low cardinality (such as a 'Gender' field with only 'M' and 'F' options) or on tables that are constantly written to but rarely read."
+            },
+            {
+                id: 165,
+                sec: "sec5",
+                top20: true,
+                q: "What is a View in SQL?",
+                a: "A View is a virtual, logical table based on the result-set of a stored SQL query.",
+                bullets: [
+                    "Acts like a dynamic window to your database tables.",
+                    "Can be queried just like a regular physical table."
+                ]
+            },
+            {
+                id: 166,
+                sec: "sec5",
+                q: "What are the advantages of using Views?",
+                a: "Views simplify complex queries, enforce access security, and present a clean, tailored view of data.",
+                bullets: [
+                    "Allows hiding sensitive columns (like salary or passwords) from specific users.",
+                    "Combines complex multiple JOIN queries into a single virtual table interface."
+                ]
+            },
+            {
+                id: 167,
+                sec: "sec5",
+                q: "Can you update data through a View?",
+                a: "Yes, but with strict limitations. The view must reference only a single base table, and must not contain aggregates, groupings, or calculated columns."
+            },
+            {
+                id: 168,
+                sec: "sec5",
+                q: "What is a Stored Procedure?",
+                a: "A Stored Procedure is a prepared batch of SQL statements that can be saved, compiled, and executed repeatedly on the database server.",
+                bullets: [
+                    "Can accept input parameters and return output values.",
+                    "Supports control-of-flow logic statements (if-else loops)."
+                ]
+            },
+            {
+                id: 169,
+                sec: "sec5",
+                q: "What are the advantages of Stored Procedures?",
+                a: "They reduce network traffic, improve database security, and provide faster execution speeds through query compilation caching.",
+                remember: "Compiling code on the database side saves you from repeatedly sending large SQL text commands across the network."
+            },
+            {
+                id: 170,
+                sec: "sec5",
+                q: "What is a Function in SQL?",
+                a: "A User-Defined Function (UDF) is a reusable SQL block that accepts parameters, runs logic, and MUST return a single value or table.",
+                eg: "Calculating tax multipliers dynamically inside a SELECT projection."
+            },
+            {
+                id: 171,
+                sec: "sec5",
+                q: "What is the difference between Stored Procedure and Function?",
+                a: "Stored Procedures are designed for transactional operations and can modify database state; Functions are intended for read-only calculations and must return a value.",
+                bullets: [
+                    "Functions cannot execute DML operations (INSERT, UPDATE, DELETE) inside database tables.",
+                    "Functions can be called directly within SELECT queries; Stored Procedures must be called with an EXECUTE command."
+                ]
+            },
+            {
+                id: 172,
+                sec: "sec5",
+                top20: true,
+                q: "What is a transaction in SQL?",
+                a: "A transaction is a logical unit of work where either ALL the database operations succeed, or none of them do.",
+                eg: "Transferring money from Account A to Account B (both debit and credit steps must succeed, or both must rollback)."
+            },
+            {
+                id: 173,
+                sec: "sec5",
+                top20: true,
+                q: "What are ACID properties?",
+                a: "ACID properties are the standard rules that guarantee reliable, secure transactions in an RDBMS.",
+                bullets: [
+                    "Atomicity: 'All or Nothing'. Either the whole transaction completes or it is completely rolled back.",
+                    "Consistency: Data must move from one valid, consistent state to another.",
+                    "Isolation: Concurrent transactions must run independently without interfering with each other.",
+                    "Durability: Once committed, the transaction's changes are permanent and survive any system crashes."
+                ],
+                diagram: "acid"
+            },
+            {
+                id: 174,
+                sec: "sec5",
+                q: "What does Atomicity mean?",
+                a: "The transaction is atomic. If a system failure occurs mid-transaction, all changes are fully reverted.",
+                eg: "If step 5 of a 6-step payment fails, steps 1 through 4 are completely undone."
+            },
+            {
+                id: 175,
+                sec: "sec5",
+                q: "What does Consistency mean?",
+                a: "Ensures the database continues to comply with all constraints, schemas, and referential rules during a transaction.",
+                eg: "An account balance cannot drop below zero if a negative limit check constraint is defined on that column."
+            },
+            {
+                id: 176,
+                sec: "sec5",
+                q: "What does Isolation mean?",
+                a: "Transactions running concurrently are isolated from each other. They cannot read uncommitted data from other active operations.",
+                bullets: [
+                    "Prevents dangerous database anomalies like dirty reads and phantom reads."
+                ]
+            },
+            {
+                id: 177,
+                sec: "sec5",
+                q: "What does Durability mean?",
+                a: "Guarantees that committed data changes are written directly to non-volatile storage (disk) and will not be lost if a system power outage occurs.",
+                remember: "Changes are written to recovery logs before being written to disk blocks."
+            },
+            {
+                id: 178,
+                sec: "sec5",
+                q: "What is COMMIT in SQL?",
+                a: "The command used to permanently save all current transaction modifications directly to the database disk files.",
+                eg: "COMMIT;"
+            },
+            {
+                id: 179,
+                sec: "sec5",
+                q: "What is ROLLBACK in SQL?",
+                a: "Reverts the database state back to the last committed checkpoint, undoing any uncommitted modifications made during the current transaction.",
+                eg: "ROLLBACK;"
+            },
+            {
+                id: 180,
+                sec: "sec5",
+                q: "What is a SAVEPOINT?",
+                a: "Creates a temporary checkpoint within a long transaction, allowing you to rollback parts of the transaction without undoing everything.",
+                eg: "ROLLBACK TO SAVEPOINT sv_pt_1;"
+            },
+
+            // SECTION 6
+            {
+                id: 181,
+                sec: "sec6",
+                q: "Full form of SQL?",
+                a: "Structured Query Language.",
+                matlab: "Standard universal language for relational databases."
+            },
+            {
+                id: 182,
+                sec: "sec6",
+                q: "Command to create a new database?",
+                a: "`CREATE DATABASE database_name;`"
+            },
+            {
+                id: 183,
+                sec: "sec6",
+                q: "Command to delete a table?",
+                a: "`DROP TABLE table_name;`"
+            },
+            {
+                id: 184,
+                sec: "sec6",
+                q: "Command to add a new column?",
+                a: "`ALTER TABLE table_name ADD column_name data_type;`"
+            },
+            {
+                id: 185,
+                sec: "sec6",
+                q: "Which clause filters grouped data?",
+                a: "HAVING clause.",
+                remember: "Filters AFTER grouping has occurred."
+            },
+            {
+                id: 186,
+                sec: "sec6",
+                q: "Which function counts rows?",
+                a: "`COUNT()` function."
+            },
+            {
+                id: 187,
+                sec: "sec6",
+                q: "Which JOIN returns all rows from the left table?",
+                a: "LEFT JOIN (or LEFT OUTER JOIN)."
+            },
+            {
+                id: 188,
+                sec: "sec6",
+                q: "Which keyword removes duplicates?",
+                a: "DISTINCT keyword."
+            },
+            {
+                id: 189,
+                sec: "sec6",
+                q: "Which constraint ensures unique values?",
+                a: "UNIQUE constraint (or Primary Key)."
+            },
+            {
+                id: 190,
+                sec: "sec6",
+                q: "Which key links two tables?",
+                a: "Foreign Key."
+            },
+            {
+                id: 191,
+                sec: "sec6",
+                q: "Which command removes all rows but keeps table structure?",
+                a: "TRUNCATE (or DELETE without a WHERE clause)."
+            },
+            {
+                id: 192,
+                sec: "sec6",
+                q: "Which clause sorts results?",
+                a: "ORDER BY clause."
+            },
+            {
+                id: 193,
+                sec: "sec6",
+                q: "What does % represent in LIKE?",
+                a: "Represents any sequence of zero or more characters."
+            },
+            {
+                id: 194,
+                sec: "sec6",
+                q: "What does _ represent in LIKE?",
+                a: "Represents a single character wildcard placeholder."
+            },
+            {
+                id: 195,
+                sec: "sec6",
+                q: "Which function returns the current date?",
+                a: "`CURRENT_DATE()` (or `CURDATE()` / `GETDATE()` depending on DB flavor)."
+            },
+            {
+                id: 196,
+                sec: "sec6",
+                q: "Which clause limits the number of rows returned?",
+                a: "LIMIT clause (or TOP in SQL Server)."
+            },
+            {
+                id: 197,
+                sec: "sec6",
+                q: "Can you use WHERE with aggregate functions directly?",
+                a: "No! WHERE cannot evaluate aggregate expressions. Use HAVING instead."
+            },
+            {
+                id: 198,
+                sec: "sec6",
+                q: "What does DISTINCT do?",
+                a: "Filters out duplicates to return only unique records from the query selection."
+            },
+            {
+                id: 199,
+                sec: "sec6",
+                q: "Is NULL equal to zero?",
+                a: "No! NULL represents the absence of data, whereas zero is a distinct numeric value.",
+                remember: "NULL is not even equal to another NULL!"
+            },
+            {
+                id: 200,
+                sec: "sec6",
+                q: "Which keyword is used to give a column an alias?",
+                a: "AS keyword."
+            }
+        ];
+
+        // RENDER PIPELINE & FILTERS
+        let currentFilter = 'all';
+        const wrapper = document.getElementById('questions-wrapper');
+        const searchInput = document.getElementById('search');
+
+        function loadRevisionState() {
+            const masteredKeys = JSON.parse(localStorage.getItem('mastered_sql_qs') || '[]');
+            masteredKeys.forEach(id => {
+                const el = document.getElementById(`chk-${id}`);
+                if (el) {
+                    el.checked = true;
+                    document.getElementById(`card-${id}`).style.opacity = '0.75';
+                }
+            });
+            updateProgressPercentage();
+        }
+
+        function updateProgressPercentage() {
+            const checkboxes = document.querySelectorAll('.checkbox-mastered');
+            const checked = Array.from(checkboxes).filter(c => c.checked).length;
+            const pct = checkboxes.length > 0 ? Math.round((checked / checkboxes.length) * 100) : 0;
+            document.getElementById('progress-pct').innerText = `${pct}%`;
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+        }
+
+        function toggleMastered(id) {
+            const card = document.getElementById(`card-${id}`);
+            const chk = document.getElementById(`chk-${id}`);
+            let masteredKeys = JSON.parse(localStorage.getItem('mastered_sql_qs') || '[]');
+
+            if (chk.checked) {
+                card.style.opacity = '0.75';
+                if (!masteredKeys.includes(id)) masteredKeys.push(id);
+            } else {
+                card.style.opacity = '1';
+                masteredKeys = masteredKeys.filter(k => k !== id);
+            }
+            localStorage.setItem('mastered_sql_qs', JSON.stringify(masteredKeys));
+            updateProgressPercentage();
+        }
+
+        function markAllMastered() {
+            const checkboxes = document.querySelectorAll('.checkbox-mastered');
+            const masteredKeys = [];
+            checkboxes.forEach(chk => {
+                chk.checked = true;
+                const id = parseInt(chk.id.split('-')[1]);
+                document.getElementById(`card-${id}`).style.opacity = '0.75';
+                masteredKeys.push(id);
+            });
+            localStorage.setItem('mastered_sql_qs', JSON.stringify(masteredKeys));
+            updateProgressPercentage();
+        }
+
+        function getDiagramHTML(type) {
+            if (type === "joins") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker);">Sketch: SQL Joins Mapping</div>
+                    <svg viewBox="0 0 400 180" style="width:100%; height:auto;">
+                        <circle cx="130" cy="90" r="60" fill="rgba(59, 130, 246, 0.2)" stroke="var(--pencil-gray)" stroke-width="2" stroke-dasharray="5,5" />
+                        <circle cx="270" cy="90" r="60" fill="rgba(239, 68, 68, 0.2)" stroke="var(--pencil-gray)" stroke-width="2" stroke-dasharray="5,5" />
+                        <path d="M 130,90 Q 200,90 270,90" fill="none" stroke="var(--red-marker)" stroke-width="2" marker-end="url(#arrow)" />
+                        <text x="70" y="90" font-family="Caveat" font-size="20" fill="var(--blue-pen)">Table A</text>
+                        <text x="290" y="90" font-family="Caveat" font-size="20" fill="var(--blue-pen)">Table B</text>
+                        <text x="170" y="150" font-family="Caveat" font-size="16" fill="var(--red-marker)">Intersection (Join Key)</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "table") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Relational RDBMS Table</div>
+                    <table class="sketch-table">
+                        <thead>
+                            <tr>
+                                <th>id (PK)</th>
+                                <th>emp_name</th>
+                                <th>salary</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>101</td>
+                                <td>Rahul Kumar</td>
+                                <td>85000</td>
+                            </tr>
+                            <tr>
+                                <td>102</td>
+                                <td>Sneha Sharma</td>
+                                <td>92000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>`;
+            }
+            if (type === "mindmap") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Mindmap: SQL Statement Types</div>
+                    <svg viewBox="0 0 400 150" style="width:100%; height:auto;">
+                        <rect x="150" y="10" width="100" height="30" rx="5" fill="#fef08a" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="175" y="30" font-family="Caveat" font-size="20">SQL Commands</text>
+                        <path d="M 150,25 L 80,60" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <path d="M 200,40 L 200,80" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <path d="M 250,25 L 320,60" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="40" y="80" font-family="Caveat" font-size="18" fill="var(--red-marker)">DDL (Structure)</text>
+                        <text x="170" y="100" font-family="Caveat" font-size="18" fill="var(--blue-pen)">DML (Data)</text>
+                        <text x="300" y="80" font-family="Caveat" font-size="18" fill="var(--red-marker)">DQL (Query)</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "acid") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker);">ACID Properties Overview</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+                        <div style="border:2px dashed var(--pencil-gray); padding:5px; border-radius:5px;">
+                            <strong>A - Atomicity</strong><br><span style="font-size:0.9rem;">Poora transaction fail hoga ya pass!</span>
+                        </div>
+                        <div style="border:2px dashed var(--pencil-gray); padding:5px; border-radius:5px;">
+                            <strong>C - Consistency</strong><br><span style="font-size:0.9rem;">Rules strictly maintain rhenge.</span>
+                        </div>
+                        <div style="border:2px dashed var(--pencil-gray); padding:5px; border-radius:5px;">
+                            <strong>I - Isolation</strong><br><span style="font-size:0.9rem;">Independent execution lines.</span>
+                        </div>
+                        <div style="border:2px dashed var(--pencil-gray); padding:5px; border-radius:5px;">
+                            <strong>D - Durability</strong><br><span style="font-size:0.9rem;">Crash ke baad bhi data rahega save.</span>
+                        </div>
+                    </div>
+                </div>`;
+            }
+            return '';
+        }
+
+        function renderQuestions(items) {
+            wrapper.innerHTML = '';
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `card-${item.id}`;
+
+                let stampHTML = item.top20 ? `<span class="stamp-star">⭐ Asked in Interviews</span>` : '';
+                let diagramHTML = item.diagram ? getDiagramHTML(item.diagram) : '';
+                
+                let bulletsHTML = '';
+                if (item.bullets && item.bullets.length > 0) {
+                    bulletsHTML = `<ul style="margin-left: 25px; margin-bottom: 10px; list-style-type: square;">`;
+                    item.bullets.forEach(b => {
+                        bulletsHTML += `<li>${b}</li>`;
+                    });
+                    bulletsHTML += `</ul>`;
+                }
+
+                let calloutHTML = '';
+                if (item.tip) {
+                    calloutHTML += `<div class="callout-sticky">💡 <strong>Interview Tip:</strong> ${item.tip}</div>`;
+                }
+                if (item.remember) {
+                    calloutHTML += `<div class="callout-sticky callout-remember">🔖 <strong>Remember This:</strong> ${item.remember}</div>`;
+                }
+                if (item.mistake) {
+                    calloutHTML += `<div class="callout-sticky callout-mistake">❌ <strong>Common Mistake:</strong> ${item.mistake}</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="q-header">
+                        <input type="checkbox" class="checkbox-mastered" id="chk-${item.id}" onchange="toggleMastered(${item.id})">
+                        <span class="q-num">${index + 1}</span>
+                        <h3 class="handwritten-red" style="display:inline; vertical-align:middle; cursor:pointer;" onclick="toggleCheck(${item.id})">${item.q}</h3>
+                        ${stampHTML}
+                    </div>
+                    <div class="handwritten-blue" style="margin-left: 40px; margin-top: 5px;">
+                        <p style="margin-bottom: 8px;"><span class="highlight">${item.a}</span></p>
+                        ${item.matlab ? `<p style="margin-bottom:8px; font-style:italic;"><strong>Matlab yeh hai ki:</strong> ${item.matlab}</p>` : ''}
+                        ${item.eg ? `<p style="margin-bottom:8px; font-family:'Schoolbell', cursive; color:#475569;"><strong>Example:</strong> <code>${item.eg}</code></p>` : ''}
+                        ${bulletsHTML}
+                        ${diagramHTML}
+                        ${calloutHTML}
+                    </div>
+                `;
+                wrapper.appendChild(card);
+            });
+            loadRevisionState();
+        }
+
+        function toggleCheck(id) {
+            const chk = document.getElementById(`chk-${id}`);
+            if (chk) {
+                chk.checked = !chk.checked;
+                toggleMastered(id);
+            }
+        }
+
+        function filterSection(section) {
+            currentFilter = section;
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Highlight current menu button
+            const activeBtn = Array.from(document.querySelectorAll('.nav-btn')).find(b => {
+                if (section === 'all' && b.innerText.includes('Complete')) return true;
+                if (section === 'top20' && b.innerText.includes('Top 20')) return true;
+                if (section === 'sec1' && b.innerText.includes('Section 1')) return true;
+                if (section === 'sec2' && b.innerText.includes('Section 2')) return true;
+                if (section === 'sec3' && b.innerText.includes('Section 3')) return true;
+                if (section === 'sec4' && b.innerText.includes('Section 4')) return true;
+                if (section === 'sec5' && b.innerText.includes('Section 5')) return true;
+                if (section === 'sec6' && b.innerText.includes('Section 6')) return true;
+                return false;
+            });
+            if (activeBtn) activeBtn.classList.add('active');
+
+            let filtered = sqlDatabase;
+            if (section === 'top20') {
+                filtered = sqlDatabase.filter(item => item.top20);
+            } else if (section !== 'all') {
+                filtered = sqlDatabase.filter(item => item.sec === section);
+            }
+            renderQuestions(filtered);
+        }
+
+        // SEARCH ENGINE FUNCTIONALITY
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            let baseData = sqlDatabase;
+            
+            if (currentFilter === 'top20') {
+                baseData = sqlDatabase.filter(item => item.top20);
+            } else if (currentFilter !== 'all') {
+                baseData = sqlDatabase.filter(item => item.sec === currentFilter);
+            }
+
+            const filtered = baseData.filter(item => {
+                return item.q.toLowerCase().includes(query) || 
+                       item.a.toLowerCase().includes(query) ||
+                       (item.matlab && item.matlab.toLowerCase().includes(query));
+            });
+            renderQuestions(filtered);
+        });
+
+        // STUDY MODES
+        function toggleDarkStudyMode() {
+            document.body.classList.toggle('dark-study-mode');
+            document.getElementById('sidebar').classList.toggle('sidebar-dark');
+        }
+
+        // INITIAL LOAD
+        window.onload = function() {
+            renderQuestions(sqlDatabase);
+        }
+    </script>
+</body>
+</html>

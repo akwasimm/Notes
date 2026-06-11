@@ -1,0 +1,3284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Study Notes - Topper's Scanned Notebook</title>
+  <!-- Google Fonts for Handwritten and Sketchy Style -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@400;700&family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --paper-bg: #faf6ec;
+      --rule-color: rgba(181, 210, 255, 0.55);
+      --margin-color: rgba(255, 123, 114, 0.85);
+      --marker-red: #cc2936;
+      --gel-blue: #1e467a;
+      --pencil-black: #2b2d42;
+      --highlighter-yellow: rgba(255, 235, 59, 0.5);
+      --highlighter-pink: rgba(244, 143, 177, 0.45);
+      --highlighter-blue: rgba(129, 212, 250, 0.45);
+      --shadow-color: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #dbe2ef;
+      background-image: radial-gradient(#b2c2d8 1px, transparent 0), radial-gradient(#b2c2d8 1px, #dbe2ef 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      font-family: 'Patrick Hand', cursive;
+      color: var(--gel-blue);
+      font-size: 20px;
+      line-height: 1.6;
+      padding: 20px 10px;
+    }
+
+    /* Print & Floating Menu Styling */
+    .top-menu {
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 15px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px var(--shadow-color);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .top-menu h1 {
+      font-size: 1.4rem;
+      color: var(--pencil-black);
+    }
+
+    .btn-action {
+      background: #3f72af;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Architects Daughter', sans-serif;
+      font-weight: bold;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #112d4e;
+      transform: scale(1.05);
+    }
+
+    /* Notebook Page Styling */
+    .notebook {
+      max-width: 950px;
+      margin: 0 auto;
+      background-color: var(--paper-bg);
+      background-image: linear-gradient(var(--rule-color) 1px, transparent 1px);
+      background-size: 100% 2.2rem;
+      position: relative;
+      box-shadow: 2px 5px 25px rgba(0,0,0,0.15), 
+                  -2px 0 10px rgba(0,0,0,0.05);
+      border-radius: 4px;
+      padding: 3rem 1.5rem 3rem 4rem; /* Leave room for red margin line */
+      overflow: hidden;
+    }
+
+    /* The Red Margin Line */
+    .notebook::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3.2rem;
+      width: 2px;
+      background-color: var(--margin-color);
+      z-index: 2;
+    }
+
+    /* Soft paper texture overlay */
+    .paper-texture {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.05;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      z-index: 10;
+    }
+
+    /* Binder Holes on the extreme left */
+    .binder-holes {
+      position: absolute;
+      top: 0;
+      left: 0.8rem;
+      width: 1.5rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 2rem 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .hole {
+      width: 18px;
+      height: 18px;
+      background: #2b2d42;
+      border-radius: 50%;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.8), 2px 2px 2px rgba(255,255,255,0.4);
+    }
+
+    /* Custom Highlight CSS */
+    .hl {
+      background-color: var(--highlighter-yellow);
+      padding: 2px 8px;
+      border-radius: 30% 10% 25% 12% / 15% 18% 12% 20%;
+      display: inline;
+    }
+
+    .hl-pink {
+      background-color: var(--highlighter-pink);
+      padding: 2px 8px;
+      border-radius: 12% 30% 15% 25% / 20% 12% 18% 15%;
+      display: inline;
+    }
+
+    .hl-blue {
+      background-color: var(--highlighter-blue);
+      padding: 2px 8px;
+      border-radius: 15% 20% 10% 25% / 12% 15% 20% 10%;
+      display: inline;
+    }
+
+    /* Red marker titles */
+    h2.section-title {
+      font-family: 'Permanent Marker', cursive;
+      color: var(--marker-red);
+      font-size: 2.2rem;
+      margin-top: 2.5rem;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 1px rgba(0,0,0,0.05);
+      border-bottom: 2px dashed var(--marker-red);
+      padding-bottom: 5px;
+      transform: rotate(-0.5deg);
+      display: inline-block;
+    }
+
+    h3.question-title {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      color: var(--marker-red);
+      font-size: 1.75rem;
+      margin-top: 2rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.2;
+    }
+
+    .q-num {
+      background-color: var(--marker-red);
+      color: var(--paper-bg);
+      border-radius: 50% 40% 45% 50% / 40% 45% 50% 55%;
+      width: 30px;
+      height: 30px;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transform: rotate(-5deg);
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    /* Answer content wrapper */
+    .answer {
+      margin-bottom: 2.5rem;
+      padding-left: 0.5rem;
+      border-bottom: 1px dotted rgba(27, 70, 122, 0.15);
+      padding-bottom: 1.5rem;
+    }
+
+    .answer p {
+      margin-bottom: 0.8rem;
+    }
+
+    /* Bullet points styling */
+    .bullets {
+      list-style: none;
+      margin-left: 1.5rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .bullets li {
+      position: relative;
+      margin-bottom: 0.5rem;
+    }
+
+    .bullets li::before {
+      content: '👉';
+      position: absolute;
+      left: -1.4rem;
+      top: -1px;
+    }
+
+    /* Hand-drawn Table styling */
+    .sketchy-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2rem 0;
+      font-family: 'Patrick Hand', cursive;
+      background: rgba(255,255,255,0.4);
+      transform: rotate(-0.3deg);
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.02);
+    }
+
+    .sketchy-table th, .sketchy-table td {
+      border: 2px solid var(--gel-blue);
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .sketchy-table th {
+      background-color: rgba(30, 70, 122, 0.1);
+      color: var(--marker-red);
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+    }
+
+    /* Code block styling - mimics handwritten code */
+    .code-block {
+      background: rgba(30, 70, 122, 0.05);
+      border: 1.5px dashed var(--gel-blue);
+      border-radius: 8px;
+      padding: 12px 18px;
+      margin: 1.2rem 0;
+      font-family: 'Architects Daughter', monospace;
+      font-size: 0.95rem;
+      color: #0b2545;
+      white-space: pre-wrap;
+      word-break: break-all;
+      position: relative;
+    }
+
+    .code-block::after {
+      content: "[SQL Query]";
+      position: absolute;
+      top: 2px;
+      right: 8px;
+      font-size: 0.75rem;
+      opacity: 0.5;
+    }
+
+    /* Callout & Sticky note boxes */
+    .callout {
+      margin: 1.5rem 0;
+      padding: 15px 20px;
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 3px 5px 12px rgba(0,0,0,0.06);
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+      line-height: 1.3;
+    }
+
+    .callout-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tip {
+      background-color: #fff9db;
+      border-left: 5px solid #fab005;
+      transform: rotate(-1.2deg);
+    }
+
+    .mistake {
+      background-color: #ffe3e3;
+      border-left: 5px solid #fa5252;
+      transform: rotate(1deg);
+    }
+
+    .remember {
+      background-color: #e3fafc;
+      border-left: 5px solid #15aabf;
+      transform: rotate(-0.5deg);
+    }
+
+    .asked {
+      background-color: #ebfbee;
+      border-left: 5px solid #40c057;
+      transform: rotate(1.1deg);
+    }
+
+    /* Visual layout wrapper */
+    .visual-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 1.5rem 0;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .hand-drawn-svg {
+      max-width: 100%;
+      height: auto;
+      background: #fafaf9;
+      border: 1.5px dashed var(--pencil-black);
+      border-radius: 4px;
+      padding: 8px;
+    }
+
+    /* Decorative Margin Doodles */
+    .doodle {
+      position: absolute;
+      opacity: 0.35;
+      font-family: 'Caveat', cursive;
+      font-size: 2.2rem;
+      pointer-events: none;
+      color: var(--pencil-black);
+    }
+
+    /* Dividers */
+    .divider {
+      text-align: center;
+      margin: 3rem 0;
+      opacity: 0.5;
+      font-size: 1.5rem;
+    }
+
+    /* Quick navigation index */
+    .quick-nav {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px var(--shadow-color);
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      font-family: 'Architects Daughter', sans-serif;
+    }
+
+    .quick-nav h3 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      color: var(--pencil-black);
+    }
+
+    .quick-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .quick-nav-links a {
+      text-decoration: none;
+      background: #f1f3f5;
+      color: #333;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .quick-nav-links a:hover {
+      background: var(--marker-red);
+      color: white;
+    }
+
+    /* Search & Filter section */
+    .filter-section {
+      background: white;
+      border-radius: 12px;
+      padding: 15px 20px;
+      box-shadow: 0 4px 10px var(--shadow-color);
+      max-width: 950px;
+      margin: 0 auto 15px auto;
+      font-family: 'Architects Daughter', sans-serif;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      padding: 8px 12px;
+      border: 1.5px solid #ced4da;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: #3f72af;
+    }
+
+    /* Top 20 highlight Badge styling */
+    .top-20-badge {
+      display: inline-block;
+      background: var(--marker-red);
+      color: white;
+      font-family: 'Architects Daughter', sans-serif;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+      transform: rotate(-1deg);
+    }
+
+    /* Print settings overrides */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .top-menu, .quick-nav, .filter-section {
+        display: none !important;
+      }
+      .notebook {
+        box-shadow: none;
+        border: none;
+        padding: 1.5rem 1rem 1.5rem 3rem;
+        background-color: white;
+      }
+      .notebook::before {
+        left: 2.2rem;
+      }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .notebook {
+        padding: 2.5rem 1rem 2.5rem 2.5rem;
+      }
+      .notebook::before {
+        left: 2rem;
+      }
+      .binder-holes {
+        display: none;
+      }
+      body {
+        font-size: 18px;
+      }
+      h2.section-title {
+        font-size: 1.7rem;
+      }
+      h3.question-title {
+        font-size: 1.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top action menu -->
+  <div class="top-menu">
+    <h1>📝 DBMS Topper's Scanned Interview Notebook</h1>
+    <div>
+      <button class="btn-action" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <!-- Quick jump indices -->
+  <div class="quick-nav">
+    <h3>📂 Quick Section Jumps:</h3>
+    <div class="quick-nav-links">
+      <a href="#sec-top20">⭐ TOP 20 MUST-KNOWS</a>
+      <a href="#sec1">📘 SECTION 1: Basics</a>
+      <a href="#sec2">🔑 SECTION 2: Keys</a>
+      <a href="#sec3">📊 SECTION 3: Normalization</a>
+      <a href="#sec4">💻 SECTION 4: SQL Basics</a>
+      <a href="#sec5">🔗 SECTION 5: Joins</a>
+      <a href="#sec6">⚙️ SECTION 6: Transactions</a>
+      <a href="#sec7">🗂️ SECTION 7: Index & Views</a>
+      <a href="#sec8">📐 SECTION 8: ER Model</a>
+      <a href="#sec9">⚖️ SECTION 9: Comparisons</a>
+      <a href="#sec10">🛠️ SECTION 10: Practical</a>
+      <a href="#sec11">🏢 SECTION 11: Architecture</a>
+      <a href="#sec12">⚡ SECTION 12: Rapid Fire</a>
+    </div>
+  </div>
+
+  <!-- Dynamic filtering controls -->
+  <div class="filter-section">
+    <input type="text" class="search-box" id="searchInput" oninput="searchNotes()" placeholder="Type a keyword to filter notes instantly...">
+    <button class="btn-action" style="background:#cc2936;" onclick="filterPriority('all')">Show All 175 Notes</button>
+    <button class="btn-action" style="background:#40c057;" onclick="filterPriority('top20')">Show ⭐ Top 20 Only</button>
+  </div>
+
+  <div class="notebook">
+    <div class="paper-texture"></div>
+    <div class="binder-holes">
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      <div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div>
+    </div>
+
+    <!-- Marginal doodles -->
+    <div class="doodle" style="top: 1%; right: 7%; transform: rotate(10deg);">☕</div>
+    <div class="doodle" style="top: 8%; right: 4%; transform: rotate(-15deg);">💡</div>
+    <div class="doodle" style="top: 18%; right: 6%; transform: rotate(12deg);">🔑</div>
+    <div class="doodle" style="top: 32%; right: 5%; transform: rotate(-5deg);">🎯</div>
+    <div class="doodle" style="top: 50%; right: 8%; transform: rotate(20deg);">📊</div>
+    <div class="doodle" style="top: 72%; right: 4%; transform: rotate(-12deg);">🔥</div>
+    <div class="doodle" style="top: 88%; right: 6%; transform: rotate(15deg);">🎓</div>
+
+    <!-- Document Header -->
+    <div style="text-align: center; margin-bottom: 3.5rem;">
+      <h1 style="font-family: 'Permanent Marker', cursive; font-size: 3rem; color: var(--marker-red); text-transform: uppercase; transform: rotate(-1.5deg); margin-top: 1rem;">
+        DBMS Prep Notes
+      </h1>
+      <p style="font-family: 'Caveat', cursive; font-size: 1.8rem; color: var(--gel-blue); font-weight: bold; margin-top: 0.5rem;">
+        "Deep placement prep notes written in pure Hinglish style! 🔥 Clear any DBMS round!"
+      </p>
+      <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+    </div>
+
+    <!-- TOP 20 MUST-KNOW INDEX -->
+    <div id="sec-top20">
+      <h2 class="section-title">⭐ THE TOP 20 MUST-KNOW QUESTIONS</h2>
+      <p style="margin-bottom: 1rem;">Agar placement rounds paas hain, toh ye 20 questions sabse pehle rat lo!</p>
+      <table class="sketchy-table">
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Question Name</th>
+            <th>Quick Jump Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>What is DBMS? (Q2)</td><td><a href="#q2" style="color:var(--marker-red);">Q2</a></td></tr>
+          <tr><td>2</td><td>DBMS vs RDBMS (Q6)</td><td><a href="#q6" style="color:var(--marker-red);">Q6</a></td></tr>
+          <tr><td>3</td><td>DDL, DML, DCL, TCL Commands (Q15)</td><td><a href="#q15" style="color:var(--marker-red);">Q15</a></td></tr>
+          <tr><td>4</td><td>Primary Key Concept (Q22)</td><td><a href="#q22" style="color:var(--marker-red);">Q22</a></td></tr>
+          <tr><td>5</td><td>Foreign Key Constraints (Q25)</td><td><a href="#q25" style="color:var(--marker-red);">Q25</a></td></tr>
+          <tr><td>6</td><td>What is Normalization? (Q34)</td><td><a href="#q34" style="color:var(--marker-red);">Q34</a></td></tr>
+          <tr><td>7</td><td>Normal Forms: 1NF, 2NF, 3NF (Q36-38)</td><td><a href="#q36" style="color:var(--marker-red);">Q36</a></td></tr>
+          <tr><td>8</td><td>What is Denormalization? (Q40)</td><td><a href="#q40" style="color:var(--marker-red);">Q40</a></td></tr>
+          <tr><td>9</td><td>Database Anomalies Explained (Q42)</td><td><a href="#q42" style="color:var(--marker-red);">Q42</a></td></tr>
+          <tr><td>10</td><td>DELETE vs DROP vs TRUNCATE (Q55)</td><td><a href="#q55" style="color:var(--marker-red);">Q55</a></td></tr>
+          <tr><td>11</td><td>WHERE vs HAVING (Q54)</td><td><a href="#q54" style="color:var(--marker-red);">Q54</a></td></tr>
+          <tr><td>12</td><td>Types of SQL JOINs (Q70)</td><td><a href="#q70" style="color:var(--marker-red);">Q70</a></td></tr>
+          <tr><td>13</td><td>ACID Properties (Q82)</td><td><a href="#q82" style="color:var(--marker-red);">Q82</a></td></tr>
+          <tr><td>14</td><td>Deadlocks in DBMS (Q94)</td><td><a href="#q94" style="color:var(--marker-red);">Q94</a></td></tr>
+          <tr><td>15</td><td>What is Indexing? (Q101)</td><td><a href="#q101" style="color:var(--marker-red);">Q101</a></td></tr>
+          <tr><td>16</td><td>Clustered vs Non-Clustered Indexes (Q103)</td><td><a href="#q103" style="color:var(--marker-red);">Q103</a></td></tr>
+          <tr><td>17</td><td>What is a View? (Q106)</td><td><a href="#q106" style="color:var(--marker-red);">Q106</a></td></tr>
+          <tr><td>18</td><td>SQL vs NoSQL Databases (Q121)</td><td><a href="#q121" style="color:var(--marker-red);">Q121</a></td></tr>
+          <tr><td>19</td><td>Find Second Highest Salary Query (Q138)</td><td><a href="#q138" style="color:var(--marker-red);">Q138</a></td></tr>
+          <tr><td>20</td><td>What is Referential Integrity? (Q156)</td><td><a href="#q156" style="color:var(--marker-red);">Q156</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 1: Basics / Fundamentals
+         ============================================== -->
+    <div id="sec1">
+      <h2 class="section-title">📘 SECTION 1: Basics / Fundamentals</h2>
+
+      <!-- Q1 -->
+      <div class="q-block" id="q1">
+        <h3 class="question-title"><span class="q-num">1</span> What is a Database?</h3>
+        <div class="answer">
+          <p>Database basically ek systematically structured data collection hai jo computer system par electronics format mein store kiya jata hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jaise hamare college ki registry files hoti thi pehle, un sabhi ko structured tabular format mein computer space par safe rakhna hi database banana hai.</p>
+          <p><strong>Example:</strong> Amazon pe products, users aur transactions ka saara details jis system pe saved hai, woh unka core database hai.</p>
+          <ul class="bullets">
+            <li>Structured mapping maintain rakhta hai.</li>
+            <li>Easy retrieval aur updates provide karta hai.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Data digital hai par tabhi useful hai jab structured database mein safe ho.</p>
+        </div>
+      </div>
+
+      <!-- Q2 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q2">
+        <h3 class="question-title">
+          <span class="q-num">2</span> What is a Database Management System (DBMS)? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>DBMS ek <span class="hl">software framework</span> hai jo users ko database access, management, modification aur data security handle karne ke controls deta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Database ek physical memory file jaisa hai, aur us file ko read/write karne ki software machine DBMS hai.</p>
+          <p><strong>Common Softwares:</strong> Oracle, MySQL, Microsoft SQL Server, PostgreSQL.</p>
+          <div class="callout tip">
+            <div class="callout-title">Interview Tip 💡</div>
+            Interviewer ko batayein ki DBMS sirf storage engine nahi hai, balki concurrency control, transactions execution aur security wrapper bhi hai.
+          </div>
+          <p><strong>Yaad rakho:</strong> Database data ki file hai, aur DBMS usko chalane wala intelligent engine hai.</p>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-block" id="q3">
+        <h3 class="question-title"><span class="q-num">3</span> What are the advantages of using a DBMS over a traditional file system?</h3>
+        <div class="answer">
+          <p>File system mein plain files (`.txt`, `.csv`) hoti hain jisme redundancy aur corruption ki bohot tension hoti hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> File system mein duplicate entries easily ho jati hain aur search speed bohot slow hoti hai. DBMS isko cleanly solve karta hai.</p>
+          <ul class="bullets">
+            <li><strong>Redundancy Control:</strong> Duplicacy hatata hai normalization ke through.</li>
+            <li><strong>Data Integrity:</strong> Constraints (jaise Age > 18) apply karna easy hai.</li>
+            <li><strong>Concurrency Control:</strong> Ek sath multiple users bina state corrupt kiye use kar sakte hain.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> File system chaotic hota hai, DBMS disciplined structure deta hai.</p>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-block" id="q4">
+        <h3 class="question-title"><span class="q-num">4</span> What are the different types of DBMS?</h3>
+        <div class="answer">
+          <p>DBMS ke data-modeling structure ke basis pe variations hote hain:</p>
+          <ul class="bullets">
+            <li><strong>Hierarchical:</strong> Parent-child tree structure (jaise directory folders structure).</li>
+            <li><strong>Network:</strong> Hierarchical ki tarah, but child ke multiple parents ho sakte hain (graph framework).</li>
+            <li><strong>Relational (RDBMS):</strong> Tables formatted data (rows aur columns). Sabse zyada use hota hai.</li>
+            <li><strong>Object-Oriented:</strong> Objects ke format mein data store karta hai (jaise real programming variables).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Modern industry mein **Relational (SQL)** aur **NoSQL** ka hi raj chal raha hai.</p>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q-block" id="q5">
+        <h3 class="question-title"><span class="q-num">5</span> What is a Relational Database Management System (RDBMS)?</h3>
+        <div class="answer">
+          <p>RDBMS ek advancement hai jo data ko strictly relational tables (tuples aur attributes) ke format mein maps karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> E.F. Codd ne 12 rules diye the. Jo un rules ko follow karke tables ka reference aur logical mapping maintain kare, use RDBMS bolte hain.</p>
+          <p><strong>Examples:</strong> MySQL, SQL Server, Oracle RDBMS.</p>
+          <p><strong>Yaad rakho:</strong> SQL syntax isi relational tables mechanism ko control karne ke liye use hota hai.</p>
+        </div>
+      </div>
+
+      <!-- Q6 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q6">
+        <h3 class="question-title">
+          <span class="q-num">6</span> What is the difference between DBMS and RDBMS? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Dono database softwares hain par dono ka architecture completely different data constraints verify karta hai.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Standard DBMS</th>
+                <th>Modern RDBMS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Data Storage</td>
+                <td>Files format ya hierarchical tree system.</td>
+                <td>Tabular formatting (Rows and Columns).</td>
+              </tr>
+              <tr>
+                <td>Keys Constraints</td>
+                <td>No key-based relational bindings.</td>
+                <td>Strict Primary and Foreign Key structures.</td>
+              </tr>
+              <tr>
+                <td>Security & Scaling</td>
+                <td>Low-volume setups, low security.</td>
+                <td>High concurrency support, ACID properties.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> DBMS simple file mapping hai, aur RDBMS high-level relational engine hai.</p>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q-block" id="q7">
+        <h3 class="question-title"><span class="q-num">7</span> What is a schema in DBMS?</h3>
+        <div class="answer">
+          <p>Schema database ka <span class="hl">logical blueprint</span> ya skeletal structure hota hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Schema physical data nahi hai. Yeh bas design hai jo batata hai ki kitne tables honge, unme kaun-se columns honge aur unka aapas mein kya relation hoga.</p>
+          <div class="code-block">CREATE SCHEMA UniversitySchema; -- Designing the skeleton block</div>
+          <p><strong>Yaad rakho:</strong> Schema change baar-baar nahi hota, yeh ek baar design karke freeze kiya jata hai.</p>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="q-block" id="q8">
+        <h3 class="question-title"><span class="q-num">8</span> What is a table, tuple, attribute, and domain in DBMS?</h3>
+        <div class="answer">
+          <p>Relational terms ko technical standard language mein alag names diye gaye hain:</p>
+          <ul class="bullets">
+            <li><strong>Table (Relation):</strong> Rows and columns ka systematic combination matrix.</li>
+            <li><strong>Tuple (Row / Record):</strong> Table ki single horizontal entry jo ek entity ki real properties represent kare.</li>
+            <li><strong>Attribute (Column / Field):</strong> Vertical section jo characteristics define karta hai.</li>
+            <li><strong>Domain:</strong> Us Attribute ki values ki permissible range (jaise age check is integer range 1 to 100).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Attribute column hai, tuple row hai, aur domain unki validation range hai.</p>
+        </div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="q-block" id="q9">
+        <h3 class="question-title"><span class="q-num">9</span> What is a record and a field in a database?</h3>
+        <div class="answer">
+          <p>Dono physical data presentation ke basic structural pieces hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Ek employee file table ko dekhoge toh:
+          Field vertical item hai (jaise Employee_Email) aur Record us single horizontal entity ka absolute detail package hai.</p>
+          <p><strong>Yaad rakho:</strong> Field property ka name hai, Record actual values ka unit block hai.</p>
+        </div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="q-block" id="q10">
+        <h3 class="question-title"><span class="q-num">10</span> What is the three-schema architecture of DBMS?</h3>
+        <div class="answer">
+          <p>Database representation ko clean separation dene ke liye ise <span class="hl">three-level architecture</span> model banaya gaya hai.</p>
+          
+          <div class="visual-wrapper">
+            <svg class="hand-drawn-svg" width="360" height="150" viewBox="0 0 360 150">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- External Level -->
+                <rect x="20" y="10" width="80" height="30" rx="3" />
+                <rect x="140" y="10" width="80" height="30" rx="3" />
+                <rect x="260" y="10" width="80" height="30" rx="3" />
+                <path d="M 60 40 L 180 70 M 180 40 L 180 70 M 300 40 L 180 70" />
+                <!-- Conceptual Level -->
+                <rect x="110" y="70" width="140" height="30" rx="3" />
+                <path d="M 180 100 L 180 120" />
+                <!-- Internal Level -->
+                <rect x="110" y="120" width="140" height="25" rx="3" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="35" y="28">View 1</text>
+                <text x="155" y="28">View 2</text>
+                <text x="275" y="28">View 3</text>
+                <text x="125" y="88">Conceptual Schema</text>
+                <text x="135" y="138">Physical Internal</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Matlab yeh hai ki:</strong> Internal, Conceptual aur External schemas user ko physical disk management se complete isolation security provide karte hain.</p>
+        </div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="q-block" id="q11">
+        <h3 class="question-title"><span class="q-num">11</span> What is data abstraction in DBMS?</h3>
+        <div class="answer">
+          <p>Data abstraction matlab complexity ko hide karke user ko sirf zaruri system interfaces hi show karna.</p>
+          <p><strong>Matlab yeh hai ki:</strong> User ko query run karne ke peeche kitne pointers disk memory read logic swap chal rahe hain unse koi matlab nahi. Use bas clean output interfaces milte hain.</p>
+          <p><strong>Yaad rakho:</strong> Interface ko simple aur background indexing details ko hide rakhna hi system optimization abstraction hai.</p>
+        </div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="q-block" id="q12">
+        <h3 class="question-title"><span class="q-num">12</span> What are the three levels of data abstraction?</h3>
+        <div class="answer">
+          <p>Three-schema architecture teen specific data abstraction levels define karta hai:</p>
+          <ul class="bullets">
+            <li><strong>Physical Level (Internal):</strong> Batata hai ki actual storage disk block formats par indices bytes ke structure mein data kaise stored hai.</li>
+            <li><strong>Logical Level (Conceptual):</strong> Batata hai ki data kya stored hai (Tables structures, data relations, metadata constraints).</li>
+            <li><strong>View Level (External):</strong> Sirf customizable screens dikhata hai. (Jaise customer ko sirf bank balance dikhega, backend ledger schemas nahi).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Views change ho sakte hain par logical schema base structures consistent rehte hain.</p>
+        </div>
+      </div>
+
+      <!-- Q13 -->
+      <div class="q-block" id="q13">
+        <h3 class="question-title"><span class="q-num">13</span> What is data independence? What are its types?</h3>
+        <div class="answer">
+          <p>Data Independence ka matlab hai ki aap kisi ek level ka design change karein bina doosre parent schemas ko affect kiye.</p>
+          <p><strong>Types:</strong></p>
+          <ul class="bullets">
+            <li><strong>Physical Data Independence:</strong> Internal layout physical disk blocks update karne par logical structural queries code badalne ki need nahi hoti.</li>
+            <li><strong>Logical Data Independence:</strong> Base attributes relationships columns restructure karein bina view level screen changes handle kar sakte hain.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Schema systems decoupling maintain rakhna hi enterprise architecture ka main point hai.</p>
+        </div>
+      </div>
+
+      <!-- Q14 -->
+      <div class="q-block" id="q14">
+        <h3 class="question-title"><span class="q-num">14</span> What is an instance and a schema?</h3>
+        <div class="answer">
+          <p>Dono database lifecycle ke design vs runtime blocks hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong></p>
+          <ul class="bullets">
+            <li><strong>Schema:</strong> Absolute static design blueprint structural layouts (jo design stage pe freeze ho gaya).</li>
+            <li><strong>Instance:</strong> Kisi particular time instance `T` pe database mein saved actual current live content (jo dynamic updates, insert se badal rha hai).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Schema architecture class dynamic state representation jaisa hai, instance variable values jaisa runtime reality block hai.</p>
+        </div>
+      </div>
+
+      <!-- Q15 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q15">
+        <h3 class="question-title">
+          <span class="q-num">15</span> What is a database language? Explain DDL, DML, DCL, and TCL with examples. <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Database query systems structure format control commands standard parts categorizations parameters hain:</p>
+          <ul class="bullets">
+            <li><strong>DDL (Data Definition Language):</strong> Schema structure definitions. Examples: `CREATE`, `ALTER`, `DROP`, `TRUNCATE`.</li>
+            <li><strong>DML (Data Manipulation Language):</strong> Tuple content data levels alterations. Examples: `SELECT`, `INSERT`, `UPDATE`, `DELETE`.</li>
+            <li><strong>DCL (Data Control Language):</strong> Access levels authorizations mapping. Examples: `GRANT`, `REVOKE`.</li>
+            <li><strong>TCL (Transaction Control Language):</strong> Atomic updates session checkpoints control. Examples: `COMMIT`, `ROLLBACK`, `SAVEPOINT`.</li>
+          </ul>
+          <div class="code-block">-- Structure Creation (DDL)
+CREATE TABLE Users (Id INT, Name VARCHAR(50));</div>
+          <p><strong>Yaad rakho:</strong> Table design DDL se hota hai aur uske andar ka rows input manipulation DML commands se kiya jata hai.</p>
+        </div>
+      </div>
+
+      <!-- Q16 -->
+      <div class="q-block" id="q16">
+        <h3 class="question-title"><span class="q-num">16</span> What is the difference between DDL and DML?</h3>
+        <div class="answer">
+          <p>Dono distinct database languages commands scope level functions represent karti hain:</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>DDL (Definition)</th>
+                <th>DML (Manipulation)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Function target</td>
+                <td>Table structure, schemas elements metadata configuration.</td>
+                <td>Actual tuple levels, data insert queries calculations.</td>
+              </tr>
+              <tr>
+                <td>Examples</td>
+                <td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code></td>
+                <td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td>
+              </tr>
+              <tr>
+                <td>Transactions Rollback</td>
+                <td>Auto commit, rollback works only on session constraints.</td>
+                <td>Rollback support holds (manually rollback is possible).</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Structure change matlab DDL query, value manipulation matlab DML commands framework.</p>
+        </div>
+      </div>
+
+      <!-- Q17 -->
+      <div class="q-block" id="q17">
+        <h3 class="question-title"><span class="q-num">17</span> What is a data dictionary?</h3>
+        <div class="answer">
+          <p>Data Dictionary database system metadata repository catalog format system definitions blocks hain.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Iske paas system information control records hote hain. Kaun-se schema tables active hain, active schemas definitions, and system level permissions indices descriptions registers.</p>
+          <p><strong>Yaad rakho:</strong> DBMS compiler pehle verification validation step isi directory catalog check se fast run karta hai.</p>
+        </div>
+      </div>
+
+      <!-- Q18 -->
+      <div class="q-block" id="q18">
+        <h3 class="question-title"><span class="q-num">18</span> What are the different types of database users?</h3>
+        <div class="answer">
+          <p>Database interactive access profiles definitions standard hierarchy systems:</p>
+          <ul class="bullets">
+            <li><strong>DBA (Database Administrator):</strong> Master profile handle structural creation, backup, recovery, permissions access validations controls.</li>
+            <li><strong>Naive Users:</strong> Application interfaces users (end users doing plain UI CRUD operations like check-out).</li>
+            <li><strong>Application Programmers:</strong> Developers who write the custom interfaces integrations queries system patterns.</li>
+            <li><strong>Sophisticated Users:</strong> Analysts writing custom SQL analytical queries blocks.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> DBA acts as the supreme operational commander of the whole database architecture.</p>
+        </div>
+      </div>
+
+      <!-- Q19 -->
+      <div class="q-block" id="q19">
+        <h3 class="question-title"><span class="q-num">19</span> What is metadata in a database?</h3>
+        <div class="answer">
+          <p>Metadata means <span class="hl-pink">"Data about Data"</span>.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Jab aap age value store kar rahe hain, toh background data storage parameters (DataType=INT, Size=4 Bytes, Check Constraint Age > 0) standard details mapping dynamic structural configurations specifications records context format metadata standard mappings setup.</p>
+          <p><strong>Yaad rakho:</strong> Systems control structure checks design validations standard catalog blocks maintain parameters metadata.</p>
+        </div>
+      </div>
+
+      <!-- Q20 -->
+      <div class="q-block" id="q20">
+        <h3 class="question-title"><span class="q-num">20</span> What are CRUD operations?</h3>
+        <div class="answer">
+          <p>CRUD represents the four foundational operations that can be performed on any data persistence engine.</p>
+          <ul class="bullets">
+            <li><strong>Create:</strong> Input insertion (SQL: `INSERT`).</li>
+            <li><strong>Read:</strong> Query retrieval (SQL: `SELECT`).</li>
+            <li><strong>Update:</strong> Row update actions (SQL: `UPDATE`).</li>
+            <li><strong>Delete:</strong> Record removal updates (SQL: `DELETE`).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Almost every standard web-service logic is built on top of this basic CRUD flow mapping.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 2: Core Concepts — Keys
+         ============================================== -->
+    <div id="sec2">
+      <h2 class="section-title">🔑 SECTION 2: Core Concepts — Keys</h2>
+
+      <!-- Q21 -->
+      <div class="q-block" id="q21">
+        <h3 class="question-title"><span class="q-num">21</span> What is a key in DBMS? Why are keys important?</h3>
+        <div class="answer">
+          <p>Keys attributes columns structures systems parameters hain jo horizontal rows tuples ko unique identity mappings checks design verification dynamic properties resolve map framework setup.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Millions of tuples ke beech fast searches aur logical mappings coordinate systems check maintain parameters keys systems utilize standard checks.</p>
+          
+          <div class="visual-wrapper">
+            <svg class="hand-drawn-svg" width="340" height="130" viewBox="0 0 340 130">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Keys logical hierarchy visualization -->
+                <circle cx="170" cy="65" r="55" />
+                <circle cx="170" cy="65" r="40" />
+                <circle cx="170" cy="65" r="22" stroke="red" />
+              </g>
+              <g font-family="Caveat" font-size="13" fill="currentColor">
+                <text x="135" y="110">Super Keys</text>
+                <text x="135" y="90">Candidate Keys</text>
+                <text x="150" y="68" fill="red">Primary Key</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Yaad rakho:</strong> Keys integrity constraints apply karne aur tables ke aapas mein relations create karne ke liye basic requirement hai.</p>
+        </div>
+      </div>
+
+      <!-- Q22 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q22">
+        <h3 class="question-title">
+          <span class="q-num">22</span> What is a Primary Key? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Primary Key ek candidate key hai jo database tables records entries rows data components ko uniquely <span class="hl">identify aur map</span> karti hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Pure horizontal mapping system ke records indexing blocks validation key data elements parameter criteria check execution controls points standard rules.</p>
+          <p><strong>Rules:</strong></p>
+          <ul class="bullets">
+            <li>Strictly **Unique** values constraint checks.</li>
+            <li>Strictly **NOT NULL** restrictions allowed blocks.</li>
+            <li>Exactly one primary key signature setup allowed per table structures.</li>
+          </ul>
+          <div class="code-block">ALTER TABLE Employee ADD CONSTRAINT pk_emp PRIMARY KEY (Emp_ID);</div>
+          <p><strong>Yaad rakho:</strong> Primary Key pure table ka backbone validation checkpoint constraint hai.</p>
+        </div>
+      </div>
+
+      <!-- Q23 -->
+      <div class="q-block" id="q23">
+        <h3 class="question-title"><span class="q-num">23</span> What is a Candidate Key?</h3>
+        <div class="answer">
+          <p>Candidate keys represent candidate attributes sets that hold complete capabilities to act as the primary key.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Candidates are those sets which can uniquely identify rows uniquely. Every candidate is a minimal super key.</p>
+          <div class="code-block">-- (Roll_No) and (Registration_No) both are strong Candidate Keys!</div>
+          <p><strong>Yaad rakho:</strong> Out of all selected candidate keys, the DBA picks exactly one as the absolute Primary Key.</p>
+        </div>
+      </div>
+
+      <!-- Q24 -->
+      <div class="q-block" id="q24">
+        <h3 class="question-title"><span class="q-num">24</span> What is a Super Key?</h3>
+        <div class="answer">
+          <p>Super Key is a massive set of single or combined attributes that uniquely identifies tuples in a relation.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Sub keys parameters grouping properties. Primary key ke upar koi bhi extra useless columns (jaise Roll_No + Friend_Name) add kar doge, tab bhi woh super key banayi rakhegi.</p>
+          <p><strong>Yaad rakho:</strong> All Candidate Keys are Super Keys, but all Super Keys are not Candidate Keys.</p>
+        </div>
+      </div>
+
+      <!-- Q25 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q25">
+        <h3 class="question-title">
+          <span class="q-num">25</span> What is a Foreign Key? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Foreign Key ek table ka column hai jo <span class="hl">parent table ki primary key</span> ko link structures reference target pointer mappings connect karta hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Dono tables ke records data references coordinate checks logic system sync verification maintain integrity relations standard system.</p>
+          <div class="code-block">FOREIGN KEY (Dept_ID) REFERENCES Departments(Dept_ID)</div>
+          <div class="callout remember">
+            <div class="callout-title">Remember This 🔖</div>
+            Foreign Key parents refer values boundaries change updates operations restrictions apply rules default checks on cascade configurations manage properties safely.
+          </div>
+          <p><strong>Yaad rakho:</strong> Foreign Key tables aapas mein link maintain karne aur relational constraints apply karne ka main medium hai.</p>
+        </div>
+      </div>
+
+      <!-- Q26 -->
+      <div class="q-block" id="q26">
+        <h3 class="question-title"><span class="q-num">26</span> What is a Composite Key?</h3>
+        <div class="answer">
+          <p>Composite Key is a primary key that consists of two or more columns combined together to form uniqueness.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Agar single attribute unique verification handle nahi kar paa rha state logic, tab hum combine columns configurations setup unique structures deploy map checks.</p>
+          <div class="code-block">PRIMARY KEY (Order_ID, Product_ID) -- Composite Key logic integration</div>
+          <p><strong>Yaad rakho:</strong> Combined individual columns duplicate elements hold kar sakte hain, par pure tuple mapping aggregate combinations strictly unique check enforce rakhegi.</p>
+        </div>
+      </div>
+
+      <!-- Q27 -->
+      <div class="q-block" id="q27">
+        <h3 class="question-title"><span class="q-num">27</span> What is an Alternate Key?</h3>
+        <div class="answer">
+          <p>Alternate keys are those candidate keys left behind after selecting the main Primary Key representation.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Alternate = Candidate Keys - Selected Primary Key. Alternate elements also maintain uniqueness properties.</p>
+          <p><strong>Yaad rakho:</strong> For example: If Roll_No is Primary Key, then Registration_ID naturally behaves as the Alternate Key.</p>
+        </div>
+      </div>
+
+      <!-- Q28 -->
+      <div class="q-block" id="q28">
+        <h3 class="question-title"><span class="q-num">28</span> What is a Unique Key? How is it different from a Primary Key?</h3>
+        <div class="answer">
+          <p>Unique Key checks constraint uniqueness properties par parameters rule limits rules slightly relax state controls checks.</p>
+          <p><strong>Key Differences:</strong></p>
+          <ul class="bullets">
+            <li><strong>Primary Key:</strong> Only one per table, strictly no NULL values allowed inside keys columns.</li>
+            <li><strong>Unique Key:</strong> Multiple unique constraints can reside in single schemas tables, and NULL values are allowed (typically exactly one NULL value is accepted).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Unique Key dynamic values check features support parameters structures safe tracking keys check.</p>
+        </div>
+      </div>
+
+      <!-- Q29 -->
+      <div class="q-block" id="q29">
+        <h3 class="question-title"><span class="q-num">29</span> Can a Primary Key be NULL? Why or why not?</h3>
+        <div class="answer">
+          <p>Absolutely **NO**.</p>
+          <p><strong>Why?</strong> DBMS architecture systems depend heavily on primary key checks to index database records physically and logically. An empty value (NULL) cannot represent a unique entity block reference, violating <span class="hl">Entity Integrity Constraint</span> rules.</p>
+          <p><strong>Yaad rakho:</strong> Primary Key column values must always represent a concrete, unique reference point in the physical schema storage.</p>
+        </div>
+      </div>
+
+      <!-- Q30 -->
+      <div class="q-block" id="q30">
+        <h3 class="question-title"><span class="q-num">30</span> Can a Foreign Key be NULL?</h3>
+        <div class="answer">
+          <p>Yes, Foreign Key columns strictly **can** contain NULL entries.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Agar child table row parent entities mapping check are undefined state validation requirements, NULL status flags maintain properties. (Jaise: naya employee join kiya par uske department allotment confirm nahi hui so Dept_ID NULL rkh skte hain).</p>
+          <p><strong>Yaad rakho:</strong> NULL entries are valid as long as non-NULL entries strictly match parent values refer properties validations.</p>
+        </div>
+      </div>
+
+      <!-- Q31 -->
+      <div class="q-block" id="q31">
+        <h3 class="question-title"><span class="q-num">31</span> Can a table have multiple Primary Keys?</h3>
+        <div class="answer">
+          <p>No. Physically, a table can only have **exactly one** Primary Key configuration constraint wrapper.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Even if a primary key is Composite (combining multiple columns), it behaves as a single unified key block to physically index table structures.</p>
+          <p><strong>Yaad rakho:</strong> Multiple distinct columns can have Unique constraints, but only one can act as the designated Primary Key.</p>
+        </div>
+      </div>
+
+      <!-- Q32 -->
+      <div class="q-block" id="q32">
+        <h3 class="question-title"><span class="q-num">32</span> Can a table have multiple Foreign Keys?</h3>
+        <div class="answer">
+          <p>Yes, a single table can contain **multiple Foreign Keys** referencing different parent tables.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Multi mapping relational structures logic mapping setups elements. (Jaise: Order table can have User_ID referencing Users, and Product_ID referencing Product tables).</p>
+          <p><strong>Yaad rakho:</strong> Multiple foreign keys connect complex relational models cleanly across enterprise database engines.</p>
+        </div>
+      </div>
+
+      <!-- Q33 -->
+      <div class="q-block" id="q33">
+        <h3 class="question-title"><span class="q-num">33</span> Can a table have no Primary Key?</h3>
+        <div class="answer">
+          <p>Technically, yes. Databases do allow standard heap tables without a primary key constraint.</p>
+          <p><strong>But:</strong> It is highly discouraged in production environments. Without a primary key, indexing, updates, and relational synchronization become slow and resource-intensive.</p>
+          <p><strong>Yaad rakho:</strong> Always define primary keys to ensure stable referential mapping and queries performance.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 3: Core Concepts — Normalization
+         ============================================== -->
+    <div id="sec3">
+      <h2 class="section-title">📊 SECTION 3: Core Concepts — Normalization</h2>
+
+      <!-- Q34 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q34">
+        <h3 class="question-title">
+          <span class="q-num">34</span> What is Normalization? Why is it needed? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Normalization database table structure design patterns optimization technique hai jisse <span class="hl">data redundancy (duplicacy)</span> ko minimum kiya jata hai.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Single high depth flat spreadsheets tables values split karke logically segmented schemas relations formats decompose coordinate check systems maintain parameters validation setups structures map systems.</p>
+          <p><strong>Advantages:</strong></p>
+          <ul class="bullets">
+            <li>Redundancy eliminates space constraints.</li>
+            <li>Saves updating overhead, prevents system data anomalies.</li>
+            <li>Simplifies database scaling.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Split table logically to remove duplicacy without losing information parameters values check normalization criteria loops.</p>
+        </div>
+      </div>
+
+      <!-- Q35 -->
+      <div class="q-block" id="q35">
+        <h3 class="question-title"><span class="q-num">35</span> What are the different Normal Forms?</h3>
+        <div class="answer">
+          <p>Database designs validation tests are progressive levels representing standards normalized formats:</p>
+          <ul class="bullets">
+            <li><strong>1NF:</strong> Atomic values representation constraints.</li>
+            <li><strong>2NF:</strong> 1NF + Removes partial dependencies.</li>
+            <li><strong>3NF:</strong> 2NF + Removes transitive dependencies.</li>
+            <li><strong>BCNF:</strong> Strict version of 3NF for multi overlapping keys.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> As level increments (1NF -> 3NF), redundancy drops but the number of required joins to construct complete results increases.</p>
+        </div>
+      </div>
+
+      <!-- Q36 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q36">
+        <h3 class="question-title">
+          <span class="q-num">36</span> What is First Normal Form (1NF)? Give an example. <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>1NF states that each single attribute column block must contain strictly <span class="hl">Atomic (indivisible)</span> values only.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Table column elements cells multi values sequences records tags collections array variables representation cannot reside together inside single entries cell fields.</p>
+          
+          <div class="visual-wrapper">
+            <svg class="hand-drawn-svg" width="340" height="120" viewBox="0 0 340 120">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- 1NF separation visualization -->
+                <rect x="10" y="30" width="130" height="60" rx="3" />
+                <path d="M 140 60 L 190 60" stroke="red" marker-end="arrow" />
+                <rect x="200" y="20" width="130" height="80" rx="3" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="15" y="25" fill="red">Non-Atomic</text>
+                <text x="205" y="15" fill="blue">1NF Normalized</text>
+                <text x="20" y="55">Phone: 991, 782</text>
+                <text x="210" y="45">Row 1: 991</text>
+                <text x="210" y="75">Row 2: 782</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Yaad rakho:</strong> Multi-value groups parsing exceptions handle standard 1NF structural configurations parameters rules check.</p>
+        </div>
+      </div>
+
+      <!-- Q37 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q37">
+        <h3 class="question-title">
+          <span class="q-num">37</span> What is Second Normal Form (2NF)? Give an example. <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>2NF checks database structures constraint rules that table should reside inside 1NF structure validation levels and must hold **No Partial Dependencies** properties.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Non-prime attribute column should not depend on a subset of composite primary candidate keys components structures setups.</p>
+          <p><strong>Dependency Rule:</strong> $Subset(CandidateKey) \rightarrow NonPrimeAttribute$ is strictly invalid in 2NF structures.</p>
+          <p><strong>Yaad rakho:</strong> Remove partial candidate items split sub functional logic parameters to separate tables formats.</p>
+        </div>
+      </div>
+
+      <!-- Q38 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q38">
+        <h3 class="question-title">
+          <span class="q-num">38</span> What is Third Normal Form (3NF)? Give an example. <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>3NF checks constraints that relations should remain inside 2NF states model validations level and must exhibit **No Transitive Dependencies** qualities.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Non-prime attributes should not determine other non-prime attributes structures. Dependency pathways must not chain like: $Primary \rightarrow NonPrimeA \rightarrow NonPrimeB$.</p>
+          <p><strong>Formally:</strong> For $X \rightarrow Y$, either $X$ is a super key, or $Y$ is a prime attribute.</p>
+          <p><strong>Yaad rakho:</strong> Eliminate internal indirect attribute reference chain structures mapping to achieve standard 3NF structures validation compliance benchmarks.</p>
+        </div>
+      </div>
+
+      <!-- Q39 -->
+      <div class="q-block" id="q39">
+        <h3 class="question-title"><span class="q-num">39</span> What is BCNF (Boyce-Codd Normal Form)? How is it different from 3NF?</h3>
+        <div class="answer">
+          <p>BCNF (Boyce-Codd Normal Form) is a highly strict, advanced extension of 3NF designed to handle overlapping candidate keys.</p>
+          <p><strong>The Core Rule:</strong> For every functional dependency $X \rightarrow Y$, the left-hand side $X$ must be a **Super Key**.</p>
+          <p><strong>Difference:</strong> In 3NF, the dependency $X \rightarrow Y$ is permitted if $Y$ is a prime attribute even if $X$ is not a super key. BCNF strictly eliminates this exception to minimize redundancy further.</p>
+          <p><strong>Yaad rakho:</strong> Every relation in BCNF is in 3NF, but not all 3NF relations satisfy BCNF criteria.</p>
+        </div>
+      </div>
+
+      <!-- Q40 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q40">
+        <h3 class="question-title">
+          <span class="q-num">40</span> What is Denormalization? Why would you use it? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Denormalization normalization steps inverse system processes trigger logic design pattern hai jahan read queries speed boost karne ke liye <span class="hl">intentional redundancy database tables designs</span> inside inject coordinate systems update map operations standard setup.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Deep split multi relational databases join operations are highly expensive system costs operations. High frequency queries performance scale targets achieve systems redundant parameters keep together flat formats to avoid join calculations limits.</p>
+          <div class="callout tip">
+            <div class="callout-title">Interview Tip 💡</div>
+            Interviewer ko confirm batayein ki read-heavy analytics (OLAP systems, dashboards schemas) optimize setups apply parameters is denormalization.
+          </div>
+          <p><strong>Yaad rakho:</strong> Normalization speed up writes, Denormalization speed up reads operations.</p>
+        </div>
+      </div>
+
+      <!-- Q41 -->
+      <div class="q-block" id="q41">
+        <h3 class="question-title"><span class="q-num">41</span> What are the problems caused by data redundancy?</h3>
+        <div class="answer">
+          <p>Uncontrolled data duplication leads to serious consistency issues in physical storage modules.</p>
+          <p><strong>Problems:</strong></p>
+          <ul class="bullets">
+            <li><strong>Storage Waste:</strong> Storing the same data multiple times consumes unnecessary disk space.</li>
+            <li><strong>Inconsistencies:</strong> Updating information in one place while leaving duplicates unchanged corrupts database validity.</li>
+            <li><strong>Performance Issues:</strong> Bulky tables slow down processing pipelines and query execution rates.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Eliminating redundancy preserves data accuracy across dynamic systems.</p>
+        </div>
+      </div>
+
+      <!-- Q42 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q42">
+        <h3 class="question-title">
+          <span class="q-num">42</span> What are insertion, deletion, and updation anomalies? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Anomalies are unexpected behaviors that occur when you attempt to modify unnormalized database tables.</p>
+          <p><strong>Anomaly Types:</strong></p>
+          <ul class="bullets">
+            <li><strong>Insertion Anomaly:</strong> Inability to insert new facts because other unrelated data points are currently missing. (e.g., Cannot record student info because they haven't enrolled in any course yet).</li>
+            <li><strong>Deletion Anomaly:</strong> Accidental loss of unrelated data caused by deleting a target record. (e.g., Deleting a student cancels the entire course registration record because both were combined).</li>
+            <li><strong>Updation Anomaly:</strong> Incomplete data changes caused by updating a single field that appears in multiple redundant records. (e.g., Modifying a department name requires updating 500 individual employee rows).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Normalization splits tables logically to resolve these anomalies cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q43 -->
+      <div class="q-block" id="q43">
+        <h3 class="question-title"><span class="q-num">43</span> What is functional dependency?</h3>
+        <div class="answer">
+          <p>Functional Dependency ($X \rightarrow Y$) describes a relationship between attributes where the value of $X$ uniquely determines $Y$.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If two rows share identical values in column $X$, they must also share matching values in column $Y$.</p>
+          <div class="code-block">Roll_No -> Student_Name -- Roll_No functionally determines Name</div>
+          <p><strong>Yaad rakho:</strong> Identifying functional dependencies is the foundation for analyzing table structures during normalization tests.</p>
+        </div>
+      </div>
+
+      <!-- Q44 -->
+      <div class="q-block" id="q44">
+        <h3 class="question-title"><span class="q-num">44</span> What is partial dependency?</h3>
+        <div class="answer">
+          <p>Partial dependency occurs when a non-prime attribute depends on only a **portion** of a composite candidate key, rather than the entire key.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If the primary key is $(Order\_ID, Product\_ID)$ and the attribute is $Customer\_Address$ (which only depends on $Order\_ID$), partial dependency exists.</p>
+          <p><strong>Yaad rakho:</strong> Partial dependency violates 2NF guidelines and must be removed by separating tables logically.</p>
+        </div>
+      </div>
+
+      <!-- Q45 -->
+      <div class="q-block" id="q45">
+        <h3 class="question-title"><span class="q-num">45</span> What is transitive dependency?</h3>
+        <div class="answer">
+          <p>Transitive dependency occurs when a non-prime attribute functionally determines another non-prime attribute in the relation.</p>
+          <p><strong>Formally:</strong> If $A \rightarrow B$ and $B \rightarrow C$ (where both $B$ and $C$ are non-prime attributes), then $A \rightarrow C$ represents an indirect transitive dependency.</p>
+          <p><strong>Yaad rakho:</strong> Removing transitive dependencies by splitting columns into dedicated tables is required to meet 3NF compliance.</p>
+        </div>
+      </div>
+
+      <!-- Q46 -->
+      <div class="q-block" id="q46">
+        <h3 class="question-title"><span class="q-num">46</span> What is a lossy and lossless decomposition?</h3>
+        <div class="answer">
+          <p>These terms describe the integrity of data when a table is split into multiple sub-tables during normalization.</p>
+          <ul class="bullets">
+            <li><strong>Lossless Decomposition:</strong> Splitting tables in a way that allows them to be joined back together without generating invalid mock rows.</li>
+            <li><strong>Lossy Decomposition:</strong> A flawed split that introduces fake records (spurious tuples) during reconstruction, corrupting database correctness.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Topper designs always ensure lossless decomposition by utilizing shared key attributes across split tables.</p>
+        </div>
+      </div>
+
+      <!-- Q47 -->
+      <div class="q-block" id="q47">
+        <h3 class="question-title"><span class="q-num">47</span> What is multivalued dependency?</h3>
+        <div class="answer">
+          <p>Multivalued dependency ($A \twoheadrightarrow B$) occurs when the presence of one or more attributes in a row implies the presence of other unrelated attributes.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If a teacher teaches multiple courses and has multiple independent hobbies, storing both in a single table creates redundant combinations.</p>
+          <p><strong>Yaad rakho:</strong> Multivalued dependency is addressed in Fourth Normal Form (4NF) by separating unrelated attributes into dedicated tables.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 4: Core Concepts — SQL Fundamentals
+         ============================================== -->
+    <div id="sec4">
+      <h2 class="section-title">💻 SECTION 4: Core Concepts — SQL Fundamentals</h2>
+
+      <!-- Q48 -->
+      <div class="q-block" id="q48">
+        <h3 class="question-title"><span class="q-num">48</span> What is SQL? What are the different sub-languages of SQL?</h3>
+        <div class="answer">
+          <p>Structured Query Language (SQL) is the standard programming language used to interact with relational databases.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Relational engines understand data storage, schema definitions, and validation checks through standardized SQL query commands.</p>
+          <p><strong>SQL Categories:</strong> DDL, DML, DCL, and TCL (as detailed in Question 15).</p>
+          <p><strong>Yaad rakho:</strong> SQL is declarative: you describe *what* data you need, and the database engine decides *how* to fetch it.</p>
+        </div>
+      </div>
+
+      <!-- Q49 -->
+      <div class="q-block" id="q49">
+        <h3 class="question-title"><span class="q-num">49</span> What is the difference between SQL and MySQL?</h3>
+        <div class="answer">
+          <p>This is a common interview question that compares a standard language with a specific software implementation.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>SQL Standard</th>
+                <th>MySQL Software</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Definition</td>
+                <td>A standardized query language used to manage databases.</td>
+                <td>A popular open-source relational database management system (RDBMS).</td>
+              </tr>
+              <tr>
+                <td>Updates</td>
+                <td>Language syntax standards remain relatively static.</td>
+                <td>MySQL software receives regular performance and security patches.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> You write SQL queries to manage data stored inside a MySQL server instance.</p>
+        </div>
+      </div>
+
+      <!-- Q50 -->
+      <div class="q-block" id="q50">
+        <h3 class="question-title"><span class="q-num">50</span> What is a constraint in SQL? Name different types of constraints.</h3>
+        <div class="answer">
+          <p>Constraints are integrity rules applied to columns to ensure data accuracy and reliability throughout the database lifecycle.</p>
+          <p><strong>Common Constraints:</strong></p>
+          <ul class="bullets">
+            <li>`NOT NULL`: Prevents columns from storing empty (NULL) values.</li>
+            <li>`UNIQUE`: Guarantees all values in a column are distinct.</li>
+            <li>`PRIMARY KEY`: Combines `NOT NULL` and `UNIQUE` checks to define row identity.</li>
+            <li>`FOREIGN KEY`: Enforces referential integrity links with parent tables.</li>
+            <li>`CHECK`: Validates that column entries satisfy a specific logical condition.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Active constraints block invalid updates or insertions, protecting database consistency.</p>
+        </div>
+      </div>
+
+      <!-- Q51 -->
+      <div class="q-block" id="q51">
+        <h3 class="question-title"><span class="q-num">51</span> What is the NOT NULL constraint?</h3>
+        <div class="answer">
+          <p>The `NOT NULL` constraint requires a column to always contain a valid, non-empty value.</p>
+          <div class="code-block">CREATE TABLE Users (
+    Email VARCHAR(50) NOT NULL -- Requires a valid email value
+);</div>
+          <p><strong>Yaad rakho:</strong> Use `NOT NULL` for required fields (like usernames or passwords) to prevent empty rows from being saved.</p>
+        </div>
+      </div>
+
+      <!-- Q52 -->
+      <div class="q-block" id="q52">
+        <h3 class="question-title"><span class="q-num">52</span> What is the DEFAULT constraint?</h3>
+        <div class="answer">
+          <p>The `DEFAULT` constraint automatically populates a column with a predefined fallback value if no custom entry is provided during insertion.</p>
+          <div class="code-block">CREATE TABLE Orders (
+    Order_Date TIMESTAMP DEFAULT CURRENT_TIMESTAMP -- sets current time if omitted
+);</div>
+          <p><strong>Yaad rakho:</strong> Default constraints simplify data entry by automatically populating common fields (like creation dates or active status flags).</p>
+        </div>
+      </div>
+
+      <!-- Q53 -->
+      <div class="q-block" id="q53">
+        <h3 class="question-title"><span class="q-num">53</span> What is the CHECK constraint?</h3>
+        <div class="answer">
+          <p>The `CHECK` constraint validates that values in a column satisfy a custom boolean condition before allowing them to be saved.</p>
+          <div class="code-block">CREATE TABLE Products (
+    Price DECIMAL(10,2),
+    CHECK (Price > 0.0) -- price cannot be zero or negative
+);</div>
+          <p><strong>Yaad rakho:</strong> Use `CHECK` constraints to enforce business rules directly at the database level.</p>
+        </div>
+      </div>
+
+      <!-- Q54 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q54">
+        <h3 class="question-title">
+          <span class="q-num">54</span> What is the difference between WHERE and HAVING clause? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Both filter SQL query results, but they operate on different execution phases during processing.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>WHERE Clause</th>
+                <th>HAVING Clause</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Target Unit</td>
+                <td>Filters individual rows before grouping operations occur.</td>
+                <td>Filters aggregated groups created by <code>GROUP BY</code>.</td>
+              </tr>
+              <tr>
+                <td>Aggregate Functions</td>
+                <td>Cannot contain aggregate checks (e.g., <code>SUM</code>, <code>AVG</code>).</td>
+                <td>Can utilize aggregate checks (e.g., <code>HAVING COUNT(*) > 5</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use `WHERE` to filter source rows, and `HAVING` to filter aggregated groups.</p>
+        </div>
+      </div>
+
+      <!-- Q55 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q55">
+        <h3 class="question-title">
+          <span class="q-num">55</span> What is the difference between DELETE, DROP, and TRUNCATE? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>These commands remove data or table structures, but they carry different risks and behaviors.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Each command targets a different scope of the database schema.</p>
+          <ul class="bullets">
+            <li><strong>DELETE (DML):</strong> Deletes specific rows using a `WHERE` filter. The operation is logged, making it slow but reversible via rollback.</li>
+            <li><strong>TRUNCATE (DDL):</strong> Instantly empties all rows from a table. The table structure remains intact, and the operation is fast because it bypasses individual row logging.</li>
+            <li><strong>DROP (DDL):</strong> Permanently deletes the entire table structure along with all its data from the database.</li>
+          </ul>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Running `DROP` or `TRUNCATE` cannot be undone easily in active production databases without restoring backups, as these commands bypass standard transaction logging.
+          </div>
+          <p><strong>Yaad rakho:</strong> Use `DELETE` with filters for controlled data removal, and `TRUNCATE` when you need to empty temporary tables quickly.</p>
+        </div>
+      </div>
+
+      <!-- Q56 -->
+      <div class="q-block" id="q56">
+        <h3 class="question-title"><span class="q-num">56</span> What is the difference between DELETE and TRUNCATE?</h3>
+        <div class="answer">
+          <p>Both empty tables, but their internal execution mechanics are different.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>DELETE Query</th>
+                <th>TRUNCATE Query</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Category</td>
+                <td>DML Command (manipulation)</td>
+                <td>DDL Command (definition)</td>
+              </tr>
+              <tr>
+                <td>Row Filters</td>
+                <td>Supports selective filters using <code>WHERE</code>.</td>
+                <td>Clears the entire table; cannot filter.</td>
+              </tr>
+              <tr>
+                <td>Performance</td>
+                <td>Slow; locks and logs each row modification.</td>
+                <td>Extremely fast; deallocates entire data blocks.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> TRUNCATE reset locks and auto-increment indexes, whereas DELETE retains sequential indexes.</p>
+        </div>
+      </div>
+
+      <!-- Q57 -->
+      <div class="q-block" id="q57">
+        <h3 class="question-title"><span class="q-num">57</span> What is the GROUP BY clause? Give an example.</h3>
+        <div class="answer">
+          <p>The `GROUP BY` clause groups rows sharing matching values in specified columns into single summary rows.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It consolidates identical entries so you can run aggregate calculations (like averages or counts) on the resulting groups.</p>
+          <div class="code-block">SELECT Dept, COUNT(*) FROM Employees GROUP BY Dept; -- counts employees per department</div>
+          <p><strong>Yaad rakho:</strong> Non-aggregated columns selected in your query must be included in the `GROUP BY` clause.</p>
+        </div>
+      </div>
+
+      <!-- Q58 -->
+      <div class="q-block" id="q58">
+        <h3 class="question-title"><span class="q-num">58</span> What is the ORDER BY clause?</h3>
+        <div class="answer">
+          <p>The `ORDER BY` clause sorts your query results in ascending (`ASC`) or descending (`DESC`) order based on specified columns.</p>
+          <div class="code-block">SELECT Name, Salary FROM Employees ORDER BY Salary DESC; -- sorts by highest salary</div>
+          <p><strong>Yaad rakho:</strong> If no order is specified, the database engine returns results in ascending order by default.</p>
+        </div>
+      </div>
+
+      <!-- Q59 -->
+      <div class="q-block" id="q59">
+        <h3 class="question-title"><span class="q-num">59</span> What are aggregate functions in SQL? Name a few.</h3>
+        <div class="answer">
+          <p>Aggregate functions perform calculations on multiple values in a column and return a single summary value.</p>
+          <p><strong>Common Aggregate Functions:</strong></p>
+          <ul class="bullets">
+            <li>`COUNT()`: Returns the total number of rows.</li>
+            <li>`SUM()`: Calculates the total combined sum of values.</li>
+            <li>`AVG()`: Calculates the mathematical average value.</li>
+            <li>`MIN()` / `MAX()`: Identifies the lowest and highest values in the column.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Aggregate functions ignore `NULL` values during calculations (except for `COUNT(*)`).</p>
+        </div>
+      </div>
+
+      <!-- Q60 -->
+      <div class="q-block" id="q60">
+        <h3 class="question-title"><span class="q-num">60</span> What is the difference between COUNT(*), COUNT(column), and COUNT(DISTINCT column)?</h3>
+        <div class="answer">
+          <p>These commands count elements in a column, but they handle empty values and duplicates differently.</p>
+          <ul class="bullets">
+            <li>`COUNT(*)`: Counts every row in the table, including duplicate entries and rows containing `NULL` values.</li>
+            <li>`COUNT(column)`: Counts only rows that contain valid, non-NULL values in the specified column.</li>
+            <li>`COUNT(DISTINCT column)`: Filters out duplicate entries, counting only unique, non-NULL values in the column.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Use `COUNT(*)` for simple row counts, and `COUNT(DISTINCT)` to find the number of unique entries.</p>
+        </div>
+      </div>
+
+      <!-- Q61 -->
+      <div class="q-block" id="q61">
+        <h3 class="question-title"><span class="q-num">61</span> What is a subquery / nested query?</h3>
+        <div class="answer">
+          <p>A subquery is a query nested inside another SQL statement (such as a `SELECT`, `INSERT`, `UPDATE`, or `DELETE`).</p>
+          <p><strong>Matlab yeh hai ki:</strong> The inner query runs first, and its results are used by the outer query to filter or modify data.</p>
+          <div class="code-block">SELECT * FROM Employees WHERE Salary > (SELECT AVG(Salary) FROM Employees);</div>
+          <p><strong>Yaad rakho:</strong> Subqueries must be enclosed in parentheses to define execution order clearly.</p>
+        </div>
+      </div>
+
+      <!-- Q62 -->
+      <div class="q-block" id="q62">
+        <h3 class="question-title"><span class="q-num">62</span> What is a correlated subquery? How is it different from a regular subquery?</h3>
+        <div class="answer">
+          <p>A correlated subquery is an inner query that relies on values from the outer query to execute.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Unlike regular subqueries that run once, a correlated subquery executes repeatedly—once for each row processed by the outer query—making it slower for larger datasets.</p>
+          <div class="code-block">SELECT Name, Salary FROM Employees e 
+WHERE Salary > (SELECT AVG(Salary) FROM Employees WHERE Dept = e.Dept);</div>
+          <p><strong>Yaad rakho:</strong> Use correlated subqueries for complex row-by-row comparisons across related tables.</p>
+        </div>
+      </div>
+
+      <!-- Q63 -->
+      <div class="q-block" id="q63">
+        <h3 class="question-title"><span class="q-num">63</span> What is the difference between IN and EXISTS?</h3>
+        <div class="answer">
+          <p>Both evaluate subquery results, but they use different search logic under the hood.</p>
+          <ul class="bullets">
+            <li><strong>IN:</strong> Compares a target value against a list returned by the subquery, loading the entire list into memory. Perfect for small lookup tables.</li>
+            <li><strong>EXISTS:</strong> Returns True as soon as the subquery finds a single matching row (using a boolean check), without loading data. Highly efficient for large datasets.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Use `EXISTS` to check for the presence of records in related tables to optimize query speed.</p>
+        </div>
+      </div>
+
+      <!-- Q64 -->
+      <div class="q-block" id="q64">
+        <h3 class="question-title"><span class="q-num">64</span> What is the BETWEEN operator?</h3>
+        <div class="answer">
+          <p>The `BETWEEN` operator filters query results to match values within a specified range (inclusive of boundaries).</p>
+          <div class="code-block">SELECT * FROM Employees WHERE Salary BETWEEN 30000 AND 50000; -- matching both values</div>
+          <p><strong>Yaad rakho:</strong> `BETWEEN` can filter numbers, text, or dates cleanly without needing nested relational checks.</p>
+        </div>
+      </div>
+
+      <!-- Q65 -->
+      <div class="q-block" id="q65">
+        <h3 class="question-title"><span class="q-num">65</span> What is the LIKE operator? What are wildcard characters?</h3>
+        <div class="answer">
+          <p>The `LIKE` operator performs pattern-matching searches in text columns using special wildcard characters.</p>
+          <p><strong>Wildcards:</strong></p>
+          <ul class="bullets">
+            <li>`%`: Matches zero or more characters (e.g., `LIKE 'A%'` finds any name starting with A).</li>
+            <li>`_`: Matches exactly one character (e.g., `LIKE '_a%'` finds names with 'a' in the second position).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Pattern-matching searches using wildcards are highly useful but can slow down queries on massive tables since they bypass standard indexes.</p>
+        </div>
+      </div>
+
+      <!-- Q66 -->
+      <div class="q-block" id="q66">
+        <h3 class="question-title"><span class="q-num">66</span> What is the difference between UNION and UNION ALL?</h3>
+        <div class="answer">
+          <p>Both operators combine the results of two or more `SELECT` queries into a single output dataset.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>UNION Operator</th>
+                <th>UNION ALL Operator</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Duplicates</td>
+                <td>Filters out duplicate rows from the final result.</td>
+                <td>Keeps all rows, including duplicates.</td>
+              </tr>
+              <tr>
+                <td>Performance</td>
+                <td>Slower; requires sorting to identify and remove duplicates.</td>
+                <td>Extremely fast; appends results directly without sorting.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use `UNION ALL` if you know your datasets do not overlap, as it is much faster.</p>
+        </div>
+      </div>
+
+      <!-- Q67 -->
+      <div class="q-block" id="q67">
+        <h3 class="question-title"><span class="q-num">67</span> What is an alias in SQL?</h3>
+        <div class="answer">
+          <p>An alias provides a temporary, user-friendly name for a column or table within a query, defined using the `AS` keyword.</p>
+          <div class="code-block">SELECT First_Name AS Name, Salary * 12 AS Annual_Pay FROM Employees;</div>
+          <p><strong>Yaad rakho:</strong> Aliases improve query readability, especially when displaying computed columns or joining tables.</p>
+        </div>
+      </div>
+
+      <!-- Q68 -->
+      <div class="q-block" id="q68">
+        <h3 class="question-title"><span class="q-num">68</span> What is the difference between CHAR and VARCHAR data types?</h3>
+        <div class="answer">
+          <p>Both store text strings, but they manage disk space and performance differently.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>CHAR(N) Type</th>
+                <th>VARCHAR(N) Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Storage</td>
+                <td>Fixed-length; pads shorter strings with spaces to fill N bytes.</td>
+                <td>Variable-length; stores only the actual characters + 1 byte overhead.</td>
+              </tr>
+              <tr>
+                <td>Performance</td>
+                <td>Fast; predictable memory sizes speed up processing.</td>
+                <td>Slightly slower; requires calculating length dynamically.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use `CHAR` for fixed-length data (like state codes or hashes), and `VARCHAR` for variable-length text (like names or addresses).</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 5: Core Concepts — Joins
+         ============================================== -->
+    <div id="sec5">
+      <h2 class="section-title">🔗 SECTION 5: Joins</h2>
+
+      <!-- Q69 -->
+      <div class="q-block" id="q69">
+        <h3 class="question-title"><span class="q-num">69</span> What is a JOIN in SQL? Why do we need it?</h3>
+        <div class="answer">
+          <p>A `JOIN` is an operation used to combine rows from multiple related tables based on a shared column.</p>
+          <p><strong>Matlab yeh hai ki:</strong> In normalized databases, user details and department details are stored in separate tables. We use `JOIN`s to stitch these pieces back together into a single, comprehensive report.</p>
+          <p><strong>Yaad rakho:</strong> Joins reconstruct normalized data schemas on the fly to answer complex business queries.</p>
+        </div>
+      </div>
+
+      <!-- Q70 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q70">
+        <h3 class="question-title">
+          <span class="q-num">70</span> What are the different types of JOINs? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>SQL provides several join types to control which rows are returned when matching tables.</p>
+          
+          <div class="visual-wrapper">
+            <!-- Venn Diagram of standard SQL Joins -->
+            <svg class="hand-drawn-svg" width="340" height="120" viewBox="0 0 340 120">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Inner Join Venn -->
+                <circle cx="60" cy="60" r="35" />
+                <circle cx="100" cy="60" r="35" />
+                <path d="M 75 35 A 35 35 0 0 1 100 60 A 35 35 0 0 1 75 85 A 35 35 0 0 1 60 60 A 35 35 0 0 1 75 35" fill="var(--highlighter-yellow)" opacity="0.6"/>
+                <!-- Left Join Venn -->
+                <circle cx="220" cy="60" r="35" fill="var(--highlighter-blue)" opacity="0.3"/>
+                <circle cx="220" cy="60" r="35" />
+                <circle cx="260" cy="60" r="35" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="50" y="110">INNER JOIN</text>
+                <text x="215" y="110">LEFT JOIN</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Standard Joins:</strong></p>
+          <ul class="bullets">
+            <li><strong>INNER JOIN:</strong> Returns only matching rows from both tables.</li>
+            <li><strong>LEFT JOIN:</strong> Returns all rows from the left table, plus matching rows from the right (returns NULLs if no match).</li>
+            <li><strong>RIGHT JOIN:</strong> Returns all rows from the right table, plus matching rows from the left.</li>
+            <li><strong>FULL OUTER JOIN:</strong> Returns all records when there is a match in either left or right table.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Selecting the correct join type determines how missing values (NULLs) are handled in your reports.</p>
+        </div>
+      </div>
+
+      <!-- Q71 -->
+      <div class="q-block" id="q71">
+        <h3 class="question-title"><span class="q-num">71</span> What is an INNER JOIN? Give an example.</h3>
+        <div class="answer">
+          <p>An `INNER JOIN` returns only records that have matching values in both tables.</p>
+          <div class="code-block">SELECT e.Name, d.Dept_Name 
+FROM Employees e 
+INNER JOIN Departments d ON e.Dept_ID = d.Dept_ID;</div>
+          <p><strong>Yaad rakho:</strong> Rows without a matching reference in either table are filtered out and excluded from the results.</p>
+        </div>
+      </div>
+
+      <!-- Q72 -->
+      <div class="q-block" id="q72">
+        <h3 class="question-title"><span class="q-num">72</span> What is a LEFT JOIN (LEFT OUTER JOIN)?</h3>
+        <div class="answer">
+          <p>A `LEFT JOIN` returns all records from the left table, and the matching records from the right table.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If there is no match, the columns from the right table are populated with `NULL` values in the output.</p>
+          <div class="code-block">SELECT e.Name, d.Dept_Name 
+FROM Employees e 
+LEFT JOIN Departments d ON e.Dept_ID = d.Dept_ID; -- keeps all employees</div>
+          <p><strong>Yaad rakho:</strong> Use `LEFT JOIN` when you need to retain all records from your primary (left) table regardless of matches.</p>
+        </div>
+      </div>
+
+      <!-- Q73 -->
+      <div class="q-block" id="q73">
+        <h3 class="question-title"><span class="q-num">73</span> What is a RIGHT JOIN (RIGHT OUTER JOIN)?</h3>
+        <div class="answer">
+          <p>A `RIGHT JOIN` is the mirror opposite of a `LEFT JOIN`.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It returns all records from the right table, along with matching rows from the left table, filling with `NULL`s where matches are missing.</p>
+          <p><strong>Yaad rakho:</strong> Standardize on `LEFT JOIN` in your queries where possible, as it is generally more intuitive to read from left to right.</p>
+        </div>
+      </div>
+
+      <!-- Q74 -->
+      <div class="q-block" id="q74">
+        <h3 class="question-title"><span class="q-num">74</span> What is a FULL OUTER JOIN?</h3>
+        <div class="answer">
+          <p>A `FULL OUTER JOIN` combines the behaviors of both LEFT and RIGHT joins.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It returns all records from both tables, populating missing matches on either side with `NULL` values.</p>
+          <p><strong>Yaad rakho:</strong> Not all relational databases (like MySQL) support `FULL OUTER JOIN` natively; you can replicate it using a `LEFT JOIN` and a `RIGHT JOIN` combined via a `UNION` operator.</p>
+        </div>
+      </div>
+
+      <!-- Q75 -->
+      <div class="q-block" id="q75">
+        <h3 class="question-title"><span class="q-num">75</span> What is a CROSS JOIN?</h3>
+        <div class="answer">
+          <p>A `CROSS JOIN` returns the Cartesian product of the two tables being joined.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It pairs every single row from the first table with every single row from the second, resulting in a dataset of size $M \times N$. No join conditions are used.</p>
+          <p><strong>Yaad rakho:</strong> Use `CROSS JOIN` sparingly, as joining large tables this way can generate massive datasets and crash your database session.</p>
+        </div>
+      </div>
+
+      <!-- Q76 -->
+      <div class="q-block" id="q76">
+        <h3 class="question-title"><span class="q-num">76</span> What is a SELF JOIN? When would you use it?</h3>
+        <div class="answer">
+          <p>A `SELF JOIN` is a query where a table is joined with itself, treated as two separate entities using aliases.</p>
+          <p><strong>Matlab yeh hai ki:</strong> You join a table to itself to compare rows within the same table.</p>
+          <div class="code-block">SELECT e.Name AS Emp, m.Name AS Manager 
+FROM Employees e 
+INNER JOIN Employees m ON e.Manager_ID = m.ID;</div>
+          <p><strong>Yaad rakho:</strong> Use `SELF JOIN` when managing hierarchical data structures (like employees and managers) stored in a single table.</p>
+        </div>
+      </div>
+
+      <!-- Q77 -->
+      <div class="q-block" id="q77">
+        <h3 class="question-title"><span class="q-num">77</span> What is a NATURAL JOIN?</h3>
+        <div class="answer">
+          <p>A `NATURAL JOIN` automatically joins tables based on columns that share identical names and data types across both tables.</p>
+          <div class="code-block">SELECT * FROM Employees NATURAL JOIN Departments; -- links automatically on matching column names</div>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Avoid using `NATURAL JOIN` in production. If a database update adds columns with matching names to both tables later, the join will modify its behavior silently and corrupt your results.
+          </div>
+          <p><strong>Yaad rakho:</strong> Always define your join relationships explicitly using `INNER JOIN ... ON` to keep queries robust.</p>
+        </div>
+      </div>
+
+      <!-- Q78 -->
+      <div class="q-block" id="q78">
+        <h3 class="question-title"><span class="q-num">78</span> What is the difference between INNER JOIN and OUTER JOIN?</h3>
+        <div class="answer">
+          <p>This comparison focuses on how missing matches between joined tables are handled in your results.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>INNER JOIN</th>
+                <th>OUTER JOIN (Left/Right/Full)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Unmatched Rows</td>
+                <td>Discards any rows that lack a matching reference.</td>
+                <td>Retains unmatched rows, populating missing values with <code>NULL</code>.</td>
+              </tr>
+              <tr>
+                <td>Use Case</td>
+                <td>Strict matching (e.g., Active orders with customers).</td>
+                <td>Inclusive reports (e.g., All customers, including those with no orders).</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use `INNER JOIN` for strict relational matches, and `OUTER JOIN` when you need comprehensive reports.</p>
+        </div>
+      </div>
+
+      <!-- Q79 -->
+      <div class="q-block" id="q79">
+        <h3 class="question-title"><span class="q-num">79</span> Can we join more than two tables? How?</h3>
+        <div class="answer">
+          <p>Yes, you can join multiple tables sequentially in a single SQL statement by chaining your join clauses.</p>
+          <div class="code-block">SELECT o.Order_ID, c.Name, p.Product_Name 
+FROM Orders o
+INNER JOIN Customers c ON o.Customer_ID = c.ID
+INNER JOIN Products p ON o.Product_ID = p.ID;</div>
+          <p><strong>Yaad rakho:</strong> The query planner evaluates your joins sequentially, matching records across all chained relationships.</p>
+        </div>
+      </div>
+
+      <!-- Q80 -->
+      <div class="q-block" id="q80">
+        <h3 class="question-title"><span class="q-num">80</span> What is an Equi Join?</h3>
+        <div class="answer">
+          <p>An `Equi Join` is a specific join operation that uses only equality comparison operators (`=`) in its join condition.</p>
+          <div class="code-block">SELECT * FROM Emp e INNER JOIN Dept d ON e.Dept_ID = d.Dept_ID; -- Uses '=' operator</div>
+          <p><strong>Yaad rakho:</strong> If a join condition uses other operators (like `<`, `>`, or `BETWEEN`), it is classified as a non-equi join.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 6: Transactions and Concurrency
+         ============================================== -->
+    <div id="sec6">
+      <h2 class="section-title">⚙️ SECTION 6: Transactions and Concurrency</h2>
+
+      <!-- Q81 -->
+      <div class="q-block" id="q81">
+        <h3 class="question-title"><span class="q-num">81</span> What is a Transaction in DBMS?</h3>
+        <div class="answer">
+          <p>A Transaction is a single, logical unit of database work containing one or more SQL operations.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Multiple steps (like debiting account A and crediting account B) are treated as a single, indivisible operation that must succeed or fail as a whole.</p>
+          <p><strong>Yaad rakho:</strong> Transactions transition the database from one consistent state to another safely.</p>
+        </div>
+      </div>
+
+      <!-- Q82 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q82">
+        <h3 class="question-title">
+          <span class="q-num">82</span> What are the ACID properties? Explain each. <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>ACID properties are standard safety guidelines that guarantee database transactions execute reliably, even during system crashes.</p>
+          <p><strong>The ACID Rules:</strong></p>
+          <ul class="bullets">
+            <li><strong>Atomicity:</strong> "All or Nothing." If any part of a transaction fails, the entire transaction is aborted and rolled back.</li>
+            <li><strong>Consistency:</strong> Ensures transactions transition the database from one valid state to another, maintaining all active integrity constraints.</li>
+            <li><strong>Isolation:</strong> Runs concurrent transactions independently of each other, preventing incomplete, in-progress updates from causing conflicts.</li>
+            <li><strong>Durability:</strong> Once committed, transaction updates are permanently saved to disk and will survive subsequent system crashes.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Relational engines implement strict logging and locking to maintain these ACID guarantees.</p>
+        </div>
+      </div>
+
+      <!-- Q83 -->
+      <div class="q-block" id="q83">
+        <h3 class="question-title"><span class="q-num">83</span> What does Atomicity mean?</h3>
+        <div class="answer">
+          <p>Atomicity guarantees that multi-step transactions are treated as a single, indivisible unit of work.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If a system crash occurs halfway through a transaction, the database engine rolls back all incomplete changes, leaving your data in its original state.</p>
+          <p><strong>Yaad rakho:</strong> The engine uses write-ahead logging (WAL) to restore and maintain atomicity guarantees during recovery phases.</p>
+        </div>
+      </div>
+
+      <!-- Q84 -->
+      <div class="q-block" id="q84">
+        <h3 class="question-title"><span class="q-num">84</span> What does Consistency mean?</h3>
+        <div class="answer">
+          <p>Consistency ensures that a transaction can only transition the database from one valid, constraint-compliant state to another.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If an update violates a constraint (such as a foreign key check or a negative balance rule), the transaction is rejected and rolled back.</p>
+          <p><strong>Yaad rakho:</strong> Consistency protects database integrity by blocking any changes that violate defined schema constraints.</p>
+        </div>
+      </div>
+
+      <!-- Q85 -->
+      <div class="q-block" id="85">
+        <h3 class="question-title"><span class="q-num">85</span> What does Isolation mean?</h3>
+        <div class="answer">
+          <p>Isolation determines how visible incomplete, in-progress changes are to concurrent transactions running on the system.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The database engine isolates concurrent sessions to prevent dirty reads, non-repeatable reads, or phantom records from corrupting active reports.</p>
+          <p><strong>Yaad rakho:</strong> Isolation levels (such as Read Committed, Repeatable Read, and Serializable) balance transaction safety against system concurrency performance.</p>
+        </div>
+      </div>
+
+      <!-- Q86 -->
+      <div class="q-block" id="q86">
+        <h3 class="question-title"><span class="q-num">86</span> What does Durability mean?</h3>
+        <div class="answer">
+          <p>Durability guarantees that once a transaction commits, its modifications are permanently written to non-volatile disk storage.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Even if a power outage or physical hardware crash occurs immediately after committing, your updates are preserved and will not be lost.</p>
+          <p><strong>Yaad rakho:</strong> Durability relies on flushing transaction logs directly to disk before completing commits.</p>
+        </div>
+      </div>
+
+      <!-- Q87 -->
+      <div class="q-block" id="q87">
+        <h3 class="question-title"><span class="q-num">87</span> What is the difference between COMMIT and ROLLBACK?</h3>
+        <div class="answer">
+          <p>These commands save or discard transaction changes to control database state transitions.</p>
+          <ul class="bullets">
+            <li><strong>COMMIT:</strong> Permanently saves all transaction updates to disk, making them visible to other users.</li>
+            <li><strong>ROLLBACK:</strong> Aborts the transaction and discards all pending changes, reverting data back to its pre-transaction state.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Active transactions remain in a temporary sandbox until you issue a explicit `COMMIT` or `ROLLBACK` command.</p>
+        </div>
+      </div>
+
+      <!-- Q88 -->
+      <div class="q-block" id="q88">
+        <h3 class="question-title"><span class="q-num">88</span> What is a SAVEPOINT?</h3>
+        <div class="answer">
+          <p>A `SAVEPOINT` creates a temporary checkpoint within a transaction, allowing you to roll back specific steps without discarding the entire transaction.</p>
+          <div class="code-block">SAVEPOINT step1;
+-- updates...
+ROLLBACK TO step1; -- reverts only updates made after step1 checkpoint</div>
+          <p><strong>Yaad rakho:</strong> Use `SAVEPOINT`s to handle errors gracefully in complex, multi-step transaction workflows.</p>
+        </div>
+      </div>
+
+      <!-- Q89 -->
+      <div class="q-block" id="q89">
+        <h3 class="question-title"><span class="q-num">89</span> What are the different states of a transaction?</h3>
+        <div class="answer">
+          <p>During its execution lifecycle, a transaction transitions through several distinct operational states:</p>
+          <ul class="bullets">
+            <li><strong>Active:</strong> The initial execution state while SQL statements are running.</li>
+            <li><strong>Partially Committed:</strong> The state immediately after the final SQL statement completes, before updates are flushed to disk.</li>
+            <li><strong>Committed:</strong> The state once all changes are successfully written to disk (completed).</li>
+            <li><strong>Failed:</strong> The state if execution errors occur or if a conflict forces an abort.</li>
+            <li><strong>Aborted:</strong> The state once rollback operations finish, restoring data back to its original pre-transaction state.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Understanding these states helps diagnose execution conflicts and write-ahead log recovery steps.</p>
+        </div>
+      </div>
+
+      <!-- Q90 -->
+      <div class="q-block" id="q90">
+        <h3 class="question-title"><span class="q-num">90</span> What is a schedule in DBMS?</h3>
+        <div class="answer">
+          <p>A schedule is the chronological execution sequence of operations across concurrent transactions running on the database.</p>
+          <p><strong>Matlab yeh hai ki:</strong> It defines the exact execution order of reads, writes, commits, and rollbacks across all active database sessions.</p>
+          <p><strong>Yaad rakho:</strong> The query planner manages schedules to ensure concurrent transactions execute safely without corrupting data.</p>
+        </div>
+      </div>
+
+      <!-- Q91 -->
+      <div class="q-block" id="q91">
+        <h3 class="question-title"><span class="q-num">91</span> What is a serial and non-serial schedule?</h3>
+        <div class="answer">
+          <p>Schedules are classified based on whether transactions execute sequentially or overlap in time.</p>
+          <ul class="bullets">
+            <li><strong>Serial Schedule:</strong> Transactions execute completely sequentially. Transaction B starts only after Transaction A commits. While extremely safe, this approach limits concurrency.</li>
+            <li><strong>Non-Serial Schedule:</strong> Operations from different transactions are interleaved and executed concurrently. This improves performance but requires careful coordination to prevent data corruption.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Non-serial schedules are utilized in production to maximize system throughput and CPU utilization.</p>
+        </div>
+      </div>
+
+      <!-- Q92 -->
+      <div class="q-block" id="q92">
+        <h3 class="question-title"><span class="q-num">92</span> What is a serializable schedule?</h3>
+        <div class="answer">
+          <p>A non-serial schedule is considered serializable if its final outcome matches the result of executing those same transactions sequentially.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Even though operations execute concurrently to optimize speed, they are mathematically guaranteed to produce identical, conflict-free results as a sequential run.</p>
+          <p><strong>Yaad rakho:</strong> Serializability is the gold standard for validating the safety and correctness of concurrent database schedules.</p>
+        </div>
+      </div>
+
+      <!-- Q93 -->
+      <div class="q-block" id="q93">
+        <h3 class="question-title"><span class="q-num">93</span> What is conflict serializability?</h3>
+        <div class="answer">
+          <p>A schedule is conflict-serializable if it can be transformed into a serial schedule by swapping non-conflicting, interleaved operations.</p>
+          <p><strong>Conflicting Operations:</strong> Two operations conflict if they belong to different transactions, target the exact same data item, and at least one of them is a write operation.</p>
+          <p><strong>Yaad rakho:</strong> The database engine constructs precedence graphs internally to identify and prevent scheduling conflicts on the fly.</p>
+        </div>
+      </div>
+
+      <!-- Q94 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q94">
+        <h3 class="question-title">
+          <span class="q-num">94</span> What is a deadlock in DBMS? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>A deadlock occurs when two or more transactions are permanently blocked, each waiting to acquire locks held by the other.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Transaction A locks record 1 and requests a lock on record 2. Meanwhile, Transaction B locks record 2 and requests a lock on record 1. Both are stuck in an infinite wait loop.</p>
+          
+          <div class="visual-wrapper">
+            <!-- Sketchy SVG Diagram for Deadlock -->
+            <svg class="hand-drawn-svg" width="340" height="110" viewBox="0 0 340 110">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Circular wait representation -->
+                <circle cx="70" cy="55" r="25" />
+                <circle cx="270" cy="55" r="25" />
+                <path d="M 100 45 L 240 45" stroke="red" marker-end="arrow" />
+                <path d="M 240 65 L 100 65" stroke="red" marker-end="arrow" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="50" y="58">Tx A</text>
+                <text x="250" y="58">Tx B</text>
+                <text x="120" y="35" fill="red">Waits for Lock B</text>
+                <text x="120" y="85" fill="red">Waits for Lock A</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>The Solution:</strong> The database engine runs deadlock detection threads to identify circular dependencies, aborting one of the transactions to break the loop.</p>
+          <p><strong>Yaad rakho:</strong> Keep your transactions short and access tables in a consistent order to minimize deadlock occurrences.</p>
+        </div>
+      </div>
+
+      <!-- Q95 -->
+      <div class="q-block" id="q95">
+        <h3 class="question-title"><span class="q-num">95</span> How can deadlocks be prevented or handled?</h3>
+        <div class="answer">
+          <p>Databases prevent or handle deadlock conditions using several standard strategies:</p>
+          <ul class="bullets">
+            <li><strong>Deadlock Prevention:</strong> Uses timestamp protocols like **Wait-Die** or **Wound-Wait** to determine if a requesting transaction should wait or abort based on age.</li>
+            <li><strong>Deadlock Detection & Resolution:</strong> Uses Waits-For Graphs (WFG) to detect circular dependencies, selecting and rolling back a "victim" transaction to break the loop.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Most modern enterprise databases use detection and rolling rollbacks because prevention protocols can limit performance.</p>
+        </div>
+      </div>
+
+      <!-- Q96 -->
+      <div class="q-block" id="q96">
+        <h3 class="question-title"><span class="q-num">96</span> What is concurrency control? Why is it needed?</h3>
+        <div class="answer">
+          <p>Concurrency control is the process of coordinating concurrent transactions to ensure data consistency remains intact.</p>
+          <p><strong>Why is it needed?</strong> Without concurrency control, interleaved updates can corrupt your data, leading to issues like dirty reads, lost updates, or temporary inconsistencies.</p>
+          <p><strong>Yaad rakho:</strong> Concurrency control ensures your database remains safe and consistent, even under heavy, concurrent transaction loads.</p>
+        </div>
+      </div>
+
+      <!-- Q97 -->
+      <div class="q-block" id="q97">
+        <h3 class="question-title"><span class="q-num">97</span> What is a lock in DBMS? What are the types of locks?</h3>
+        <div class="answer">
+          <p>Locks are synchronization tags used by the database engine to manage concurrent access to data items.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Before a transaction can read or update a record, it must acquire the appropriate lock to prevent other sessions from modifying that record simultaneously.</p>
+          <p><strong>Core Lock Types:</strong> Shared Locks (for read operations) and Exclusive Locks (for write operations).</p>
+          <p><strong>Yaad rakho:</strong> Locks balance transaction safety against system concurrency performance.</p>
+        </div>
+      </div>
+
+      <!-- Q98 -->
+      <div class="q-block" id="q98">
+        <h3 class="question-title"><span class="q-num">98</span> What is the difference between a shared lock and an exclusive lock?</h3>
+        <div class="answer">
+          <p>Shared and exclusive locks enforce different levels of isolation based on transaction operations.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Lock Type</th>
+                <th>When to Use</th>
+                <th>Compatibility Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Shared Lock (S)</td>
+                <td>Acquired during read-only operations.</td>
+                <td>Compatible with other shared locks (multiple sessions can read simultaneously).</td>
+              </tr>
+              <tr>
+                <td>Exclusive Lock (X)</td>
+                <td>Acquired during write operations (Insert/Update/Delete).</td>
+                <td>Incompatible with all other locks; blocks both concurrent reads and writes.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Shared locks permit concurrent reads, while exclusive locks guarantee isolated, thread-safe writes.</p>
+        </div>
+      </div>
+
+      <!-- Q99 -->
+      <div class="q-block" id="q99">
+        <h3 class="question-title"><span class="q-num">99</span> What is two-phase locking (2PL) protocol?</h3>
+        <div class="answer">
+          <p>The Two-Phase Locking (2PL) protocol is a concurrency control protocol that guarantees conflict serializability by dividing lock management into two distinct phases.</p>
+          <p><strong>The Two Phases:</strong></p>
+          <ul class="bullets">
+            <li><strong>Growing Phase:</strong> The transaction can acquire locks but cannot release any.</li>
+            <li><strong>Shrinking Phase:</strong> The transaction can release locks but cannot acquire any new ones.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> 2PL ensures transaction safety but can occasionally lead to deadlocks, which must be handled by the database engine.</p>
+        </div>
+      </div>
+
+      <!-- Q100 -->
+      <div class="q-block" id="q100">
+        <h3 class="question-title"><span class="q-num">100</span> What is starvation in DBMS?</h3>
+        <div class="answer">
+          <p>Starvation occurs when a transaction is indefinitely blocked from acquiring a required lock because of a continuous stream of other transactions accessing the resource.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If a write transaction requests an exclusive lock, it may be kept waiting indefinitely if new read transactions continuously acquire shared locks on that same resource.</p>
+          <p><strong>The Solution:</strong> Databases use FIFO queue scheduling for lock requests to ensure waiting transactions are processed fairly.</p>
+          <p><strong>Yaad rakho:</strong> Starvation is a scheduling issue solved by enforcing fair lock allocation protocols.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 7: Indexing and Views
+         ============================================== -->
+    <div id="sec7">
+      <h2 class="section-title">🗂️ SECTION 7: Indexing and Views</h2>
+
+      <!-- Q101 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q101">
+        <h3 class="question-title">
+          <span class="q-num">101</span> What is an Index in DBMS? Why is it used? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>An Index is a performance optimization structure that <span class="hl">speeds up data retrieval</span>, avoiding slow, full-table scans.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Much like the index at the back of a textbook, a database index points directly to the physical storage location of matching rows, allowing the query planner to fetch them instantly.</p>
+          <p><strong>Under the Hood:</strong> Relational engines construct dynamic B-Trees or B+ Trees to optimize search pathways.</p>
+          <p><strong>Yaad rakho:</strong> Indexes speed up read queries significantly but can slow down write operations (insert, update) since the index structures must be updated with each change.</p>
+        </div>
+      </div>
+
+      <!-- Q102 -->
+      <div class="q-block" id="q102">
+        <h3 class="question-title"><span class="q-num">102</span> What are the different types of indexes? (Clustered, Non-Clustered, Unique)</h3>
+        <div class="answer">
+          <p>Databases categorize indexes based on how data is physically arranged on disk:</p>
+          <ul class="bullets">
+            <li><strong>Clustered Index:</strong> Determines the physical, sorted storage order of rows in the table. Because of this physical arrangement, you can only define one clustered index per table.</li>
+            <li><strong>Non-Clustered Index:</strong> Creates a separate, independent index lookup structure pointing back to the physical row storage locations. You can define multiple non-clustered indexes on a single table.</li>
+            <li><strong>Unique Index:</strong> Ensures that all indexed column values remain unique, blocking duplicate entries.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Defining the correct index types is essential for optimizing query performance.</p>
+        </div>
+      </div>
+
+      <!-- Q103 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q103">
+        <h3 class="question-title">
+          <span class="q-num">103</span> What is the difference between a Clustered and Non-Clustered index? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Both optimize query performance, but they arrange physical storage and pointer mapping differently.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Clustered Index</th>
+                <th>Non-Clustered Index</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Physical Order</td>
+                <td>Directly arranges the physical, sorted order of rows on disk.</td>
+                <td>Stores index listings in a separate, independent structure on disk.</td>
+              </tr>
+              <tr>
+                <td>Leaf Nodes</td>
+                <td>Leaf nodes contain actual, complete data rows.</td>
+                <td>Leaf nodes contain pointers back to the physical row locations.</td>
+              </tr>
+              <tr>
+                <td>Quantity Limit</td>
+                <td>Exactly **one** allowed per table.</td>
+                <td>Multiple (hundreds) permitted per table.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Databases automatically assign a clustered index to your Primary Key column to optimize standard lookups.</p>
+        </div>
+      </div>
+
+      <!-- Q104 -->
+      <div class="q-block" id="q104">
+        <h3 class="question-title"><span class="q-num">104</span> What are the advantages and disadvantages of indexing?</h3>
+        <div class="answer">
+          <p>Indexing is a performance balancing act with trade-offs between read and write efficiency.</p>
+          <ul class="bullets">
+            <li><strong>Advantages:</strong> Speeds up `SELECT` statements, joins, filtering, and sorting operations significantly.</li>
+            <li><strong>Disadvantages:</strong> Consumes additional disk space and slows down write operations (`INSERT`, `UPDATE`, `DELETE`) since the index trees must be recalculated with each modification.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Index only columns that are queried frequently to avoid unnecessary performance overhead.</p>
+        </div>
+      </div>
+
+      <!-- Q105 -->
+      <div class="q-block" id="q105">
+        <h3 class="question-title"><span class="q-num">105</span> When should you NOT use an index?</h3>
+        <div class="answer">
+          <p>Avoid creating indexes in the following scenarios:</p>
+          <ul class="bullets">
+            <li>On small tables, as full-table scans are often faster than index lookups for small datasets.</li>
+            <li>On columns with low selectivity or cardinatity (e.g., boolean flags like `Gender`), as indexing these does not improve query speed.</li>
+            <li>On tables that receive high-frequency writes with very few reads, as index updates will degrade write performance.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Index thoughtfully based on actual query patterns and table write frequencies.</p>
+        </div>
+      </div>
+
+      <!-- Q106 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q106">
+        <h3 class="question-title">
+          <span class="q-num">106</span> What is a View in SQL? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>A View is a <span class="hl">virtual table</span> generated by saving the query definition of a `SELECT` statement.</p>
+          <p><strong>Matlab yeh hai ki:</strong> A view does not store actual data physically. It runs its saved query under the hood whenever you reference the view in a query.</p>
+          <div class="code-block">CREATE VIEW ActiveUsers AS 
+SELECT Name, Email FROM Users WHERE Status = 'Active';</div>
+          <p><strong>Yaad rakho:</strong> Views simplify query complexity, reuse logic, and secure sensitive columns by hiding base tables.</p>
+        </div>
+      </div>
+
+      <!-- Q107 -->
+      <div class="q-block" id="q107">
+        <h3 class="question-title"><span class="q-num">107</span> What is the difference between a View and a Table?</h3>
+        <div class="answer">
+          <p>While both are queried using identical SQL syntax, they manage data storage differently.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Base Table</th>
+                <th>Saved SQL View</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Physical Storage</td>
+                <td>Physically occupies disk space to store rows and columns.</td>
+                <td>Virtual; stores only the underlying query definition.</td>
+              </tr>
+              <tr>
+                <td>Data Source</td>
+                <td>Contains original, source data.</td>
+                <td>Dynamically displays records from base tables.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Tables are concrete storage blocks, while views are dynamic windows into tables.</p>
+        </div>
+      </div>
+
+      <!-- Q108 -->
+      <div class="q-block" id="q108">
+        <h3 class="question-title"><span class="q-num">108</span> Can we perform INSERT, UPDATE, DELETE on a View?</h3>
+        <div class="answer">
+          <p>Yes, you can modify data through a view, provided the view is **updatable**.</p>
+          <p><strong>Updatability Rules:</strong> The view must query a single base table, exclude aggregate functions (`SUM`, `AVG`), and not contain grouping clauses (`GROUP BY`, `HAVING`) or distinct modifiers.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Modifications made through an updatable view directly alter records in the underlying base tables, potentially causing side effects if not carefully managed.
+          </div>
+          <p><strong>Yaad rakho:</strong> Use views primarily for read-only operations to avoid accidental modifications to base tables.</p>
+        </div>
+      </div>
+
+      <!-- Q109 -->
+      <div class="q-block" id="q109">
+        <h3 class="question-title"><span class="q-num">109</span> What is a Materialized View? How is it different from a regular View?</h3>
+        <div class="answer">
+          <p>A Materialized View is a performance-optimized view that physically caches its query results on disk.</p>
+          <p><strong>Difference:</strong> Regular views run their underlying queries on the fly with each call. Materialized views pre-calculate and save their results, returning cached data instantly for subsequent calls.</p>
+          <p><strong>Yaad rakho:</strong> Materialized views must be refreshed periodically (manually or via triggers) to keep cached data in sync with base tables.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 8: ER Model
+         ============================================== -->
+    <div id="sec8">
+      <h2 class="section-title">📐 SECTION 8: ER Model</h2>
+
+      <!-- Q110 -->
+      <div class="q-block" id="q110">
+        <h3 class="question-title"><span class="q-num">110</span> What is an ER (Entity-Relationship) Model?</h3>
+        <div class="answer">
+          <p>An ER (Entity-Relationship) Model is a high-level, conceptual diagram used to map out database schemas during the design phase.</p>
+          
+          <div class="visual-wrapper">
+            <!-- Sketchy SVG Diagram for ER Model -->
+            <svg class="hand-drawn-svg" width="340" height="110" viewBox="0 0 340 110">
+              <g stroke="currentColor" stroke-width="2" fill="none">
+                <!-- Entity, Attribute, Relation representation -->
+                <rect x="20" y="35" width="80" height="40" rx="3" />
+                <ellipse cx="280" cy="55" rx="40" ry="20" />
+                <path d="M 190 25 L 210 55 L 190 85 L 170 55 Z" />
+              </g>
+              <g font-family="Caveat" font-size="14" fill="currentColor">
+                <text x="35" y="60">Entity</text>
+                <text x="175" y="60">Rel</text>
+                <text x="255" y="60">Attr</text>
+              </g>
+            </svg>
+          </div>
+
+          <p><strong>Matlab yeh hai ki:</strong> It represents business systems visually using entities (objects), attributes (properties), and relationships (links) before you write any code.</p>
+          <p><strong>Yaad rakho:</strong> ER modeling helps you understand and plan your database structure before creating actual database tables.</p>
+        </div>
+      </div>
+
+      <!-- Q111 -->
+      <div class="q-block" id="q111">
+        <h3 class="question-title"><span class="q-num">111</span> What is an Entity? What are the types of entities?</h3>
+        <div class="answer">
+          <p>An Entity is any real-world object (such as a person, place, or concept) that can be uniquely identified and tracked in your database.</p>
+          <p><strong>Entity Types:</strong></p>
+          <ul class="bullets">
+            <li><strong>Strong Entity:</strong> An independent object that has its own primary key (e.g., a `Customer` identified by `Customer_ID`).</li>
+            <li><strong>Weak Entity:</strong> A dependent object that lacks its own primary key and relies on a strong entity to exist (e.g., an `OrderItem` dependent on an `Order`).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> In diagrams, strong entities are drawn in single rectangles, while weak entities are enclosed in double rectangles.</p>
+        </div>
+      </div>
+
+      <!-- Q112 -->
+      <div class="q-block" id="q112">
+        <h3 class="question-title"><span class="q-num">112</span> What is an Attribute? What are the types of attributes?</h3>
+        <div class="answer">
+          <p>Attributes are individual properties or characteristics that describe an entity (represented as ellipses in ER diagrams).</p>
+          <p><strong>Attribute Types:</strong></p>
+          <ul class="bullets">
+            <li><strong>Simple:</strong> Indivisible properties (e.g., `Age`).</li>
+            <li><strong>Composite:</strong> Grouped properties that can be split further (e.g., `Address` splits into `City`, `State`, and `Zip`).</li>
+            <li><strong>Single-Valued:</strong> Contains exactly one entry per row (e.g., `Date_of_Birth`).</li>
+            <li><strong>Multi-Valued:</strong> Can contain multiple entries (e.g., `Phone_Numbers`, drawn in double ellipses).</li>
+            <li><strong>Derived:</strong> Calculated dynamically from other attributes (e.g., `Age` calculated from `DOB`, drawn in dashed ellipses).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Correctly identifying attribute types helps you structure your columns cleanly during physical schema design.</p>
+        </div>
+      </div>
+
+      <!-- Q113 -->
+      <div class="q-block" id="q113">
+        <h3 class="question-title"><span class="q-num">113</span> What is a Relationship in ER model? What are the types?</h3>
+        <div class="answer">
+          <p>Relationships define how different entities are linked and interact within the database (drawn as diamonds in ER diagrams).</p>
+          <p><strong>Cardinality Ratios:</strong> 1:1, 1:N, or M:N (as detailed in Question 114).</p>
+          <p><strong>Yaad rakho:</strong> Relationships are converted into foreign key connections when mapping your ER diagram to relational tables.</p>
+        </div>
+      </div>
+
+      <!-- Q114 -->
+      <div class="q-block" id="q114">
+        <h3 class="question-title"><span class="q-num">114</span> What is cardinality in a relationship? (1:1, 1:M, M:N)</h3>
+        <div class="answer">
+          <p>Cardinality defines the maximum number of entity instances that can participate in a relationship.</p>
+          <ul class="bullets">
+            <li><strong>One-to-One (1:1):</strong> Each entity instance links to exactly one corresponding instance. (e.g., Each User has exactly one UserProfile).</li>
+            <li><strong>One-to-Many (1:N):</strong> An instance in table A can link to multiple instances in table B. (e.g., Each Department has multiple Employees).</li>
+            <li><strong>Many-to-Many (M:N):</strong> Multiple instances in table A link to multiple instances in table B. (e.g., Students register for multiple Courses, and Courses enroll multiple Students).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Many-to-Many relationships are implemented in relational databases by creating a separate junction table to link the entities.</p>
+        </div>
+      </div>
+
+      <!-- Q115 -->
+      <div class="q-block" id="q115">
+        <h3 class="question-title"><span class="q-num">115</span> What is participation — total vs partial participation?</h3>
+        <div class="answer">
+          <p>Participation defines whether all instances of an entity must participate in a relationship.</p>
+          <ul class="bullets">
+            <li><strong>Total Participation (Double Line):</strong> Every single instance of the entity must be linked to the relationship. (e.g., Every Account must be linked to a Customer).</li>
+            <li><strong>Partial Participation (Single Line):</strong> Instances of the entity can exist without participating in the relationship. (e.g., Not all Customers must have an active CreditCard).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Total participation translates to a `NOT NULL` foreign key constraint in your physical database schema.</p>
+        </div>
+      </div>
+
+      <!-- Q116 -->
+      <div class="q-block" id="q116">
+        <h3 class="question-title"><span class="q-num">116</span> What is a weak entity? What is a strong entity?</h3>
+        <div class="answer">
+          <p>This comparison focuses on whether an entity can exist independently within your database model.</p>
+          <ul class="bullets">
+            <li><strong>Strong Entity:</strong> Exists independently and has its own unique primary key column to identify rows.</li>
+            <li><strong>Weak Entity:</strong> Lacks its own primary key and depends on a parent strong entity to exist. (e.g., `Dependents` cannot exist without a matching `Employee`).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Weak entities are linked to parent tables using identifying relationships with cascade delete constraints.</p>
+        </div>
+      </div>
+
+      <!-- Q117 -->
+      <div class="q-block" id="q117">
+        <h3 class="question-title"><span class="q-num">117</span> What is a discriminator / partial key?</h3>
+        <div class="answer">
+          <p>A discriminator (or partial key) is an attribute used to uniquely identify rows in a weak entity under a specific parent record.</p>
+          <p><strong>Matlab yeh hai ki:</strong> A weak entity lacks a primary key. We combine the parent's primary key with the weak entity's discriminator (drawn with a dashed underline) to uniquely identify its rows.</p>
+          <p><strong>Yaad rakho:</strong> The discriminator helps separate records associated with a single parent entity instance.</p>
+        </div>
+      </div>
+
+      <!-- Q118 -->
+      <div class="q-block" id="q118">
+        <h3 class="question-title"><span class="q-num">118</span> How do you convert an ER diagram to relational tables?</h3>
+        <div class="answer">
+          <p>Mapping an ER model to physical relational tables is done using standard conversion rules:</p>
+          <ul class="bullets">
+            <li>Convert strong entities into independent tables, with their unique attributes mapped as primary keys.</li>
+            <li>Map 1:N relationships by adding a foreign key pointing to the parent table in the child (many-side) table.</li>
+            <li>Convert M:N relationships into a new junction table containing foreign keys pointing to both parent tables.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Following these rules maintains data integrity and ensures a smooth transition from your logical design to a physical database.</p>
+        </div>
+      </div>
+
+      <!-- Q119 -->
+      <div class="q-block" id="q119">
+        <h3 class="question-title"><span class="q-num">119</span> What is generalization and specialization in ER model?</h3>
+        <div class="answer">
+          <p>These concepts describe hierarchical relationships between general and specialized entities.</p>
+          <ul class="bullets">
+            <li><strong>Generalization (Bottom-Up):</strong> Combines multiple specialized entities with shared attributes into a single, more general entity. (e.g., Grouping `Car` and `Truck` into `Vehicle`).</li>
+            <li><strong>Specialization (Top-Down):</strong> Splits a general entity into more specialized sub-entities to track unique attributes independently. (e.g., Splitting `Employee` into `Manager` and `Developer`).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Implement inheritance in relational databases using shared primary-to-foreign key columns across related tables.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 9: Comparisons and Trade-offs
+         ============================================== -->
+    <div id="sec9">
+      <h2 class="section-title">⚖️ SECTION 9: Comparisons and Trade-offs</h2>
+
+      <!-- Q120 -->
+      <div class="q-block" id="q120">
+        <h3 class="question-title"><span class="q-num">120</span> What is the difference between DBMS and RDBMS?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 6. RDBMS represents an evolution of standard DBMS, enforcing strict relational constraints, keys, normalization, and ACID properties to manage complex, concurrent datasets safely.</p>
+        </div>
+      </div>
+
+      <!-- Q121 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q121">
+        <h3 class="question-title">
+          <span class="q-num">121</span> What is the difference between SQL and NoSQL databases? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Choosing between SQL and NoSQL databases involves trade-offs between structured design and scaling flexibility.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Aspect</th>
+                <th>SQL Databases</th>
+                <th>NoSQL Databases</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Data Model</td>
+                <td>Structured, predefined schemas with strict relational tables.</td>
+                <td>Flexible, schema-less (JSON documents, key-values, graphs).</td>
+              </tr>
+              <tr>
+                <td>Scaling</td>
+                <td>Vertical scaling (upgrading CPU/RAM on a single server).</td>
+                <td>Horizontal scaling (distributing data across multiple servers).</td>
+              </tr>
+              <tr>
+                <td>Guarantees</td>
+                <td>Strict ACID properties.</td>
+                <td>BASE properties (prioritizes availability and horizontal scaling).</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use SQL for financial systems requiring strict transaction integrity, and NoSQL for fast, unstructured, and highly scalable application pipelines.</p>
+        </div>
+      </div>
+
+      <!-- Q122 -->
+      <div class="q-block" id="q122">
+        <h3 class="question-title"><span class="q-num">122</span> What is the difference between Primary Key and Unique Key?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 28. Primary keys uniquely identify rows, cannot contain NULL values, and are limited to one per table. Unique keys enforce column uniqueness, allow single NULL values, and can be defined multiple times per table.</p>
+        </div>
+      </div>
+
+      <!-- Q123 -->
+      <div class="q-block" id="q123">
+        <h3 class="question-title"><span class="q-num">123</span> What is the difference between Primary Key and Foreign Key?</h3>
+        <div class="answer">
+          <p>Both enforce constraints but serve opposite roles in linking tables.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Primary Key</th>
+                <th>Foreign Key</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Role</td>
+                <td>Uniquely identifies records within a single table.</td>
+                <td>References the primary key of a parent table to link them.</td>
+              </tr>
+              <tr>
+                <td>NULL Values</td>
+                <td>Strictly prohibited (cannot contain NULLs).</td>
+                <td>Permitted (can contain NULL values where relationships are undefined).</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> The primary key provides row identity, while the foreign key links tables together.</p>
+        </div>
+      </div>
+
+      <!-- Q124 -->
+      <div class="q-block" id="q124">
+        <h3 class="question-title"><span class="q-num">124</span> What is the difference between Normalization and Denormalization?</h3>
+        <div class="answer">
+          <p>This trade-off was detailed in Question 40. Normalization decomposes tables to eliminate data redundancy and optimize write efficiency. Denormalization deliberately injects controlled redundancy to eliminate expensive join calculations and speed up read queries.</p>
+        </div>
+      </div>
+
+      <!-- Q125 -->
+      <div class="q-block" id="q125">
+        <h3 class="question-title"><span class="q-num">125</span> What is the difference between DELETE, DROP, and TRUNCATE?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 55. `DELETE` is a DML command that selectively filters and removes rows. `TRUNCATE` is a DDL command that quickly empties all rows from a table. `DROP` is a DDL command that permanently deletes the entire table structure from the database.</p>
+        </div>
+      </div>
+
+      <!-- Q126 -->
+      <div class="q-block" id="q126">
+        <h3 class="question-title"><span class="q-num">126</span> What is the difference between WHERE and HAVING?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 54. `WHERE` filters individual rows before grouping operations occur, while `HAVING` filters aggregated groups created by the `GROUP BY` clause.</p>
+        </div>
+      </div>
+
+      <!-- Q127 -->
+      <div class="q-block" id="q127">
+        <h3 class="question-title"><span class="q-num">127</span> What is the difference between UNION and UNION ALL?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 66. `UNION` removes duplicate rows and is slower because it requires sorting results. `UNION ALL` retains all duplicate rows and appends results directly, making it significantly faster.</p>
+        </div>
+      </div>
+
+      <!-- Q128 -->
+      <div class="q-block" id="q128">
+        <h3 class="question-title"><span class="q-num">128</span> What is the difference between INNER JOIN and LEFT JOIN?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 78. `INNER JOIN` returns only records that have matching values in both tables, discarding unmatched rows. `LEFT JOIN` returns all records from the left table, populating missing matches from the right table with `NULL` values.</p>
+        </div>
+      </div>
+
+      <!-- Q129 -->
+      <div class="q-block" id="q129">
+        <h3 class="question-title"><span class="q-num">129</span> What is the difference between a View and a Materialized View?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 109. Regular views are virtual and execute their queries on the fly with each call. Materialized views physically cache their query results on disk, providing fast access to pre-calculated data.</p>
+        </div>
+      </div>
+
+      <!-- Q130 -->
+      <div class="q-block" id="q130">
+        <h3 class="question-title"><span class="q-num">130</span> What is the difference between a correlated and non-correlated subquery?</h3>
+        <div class="answer">
+          <p>The difference lies in whether the inner query relies on values from the outer query to execute.</p>
+          <ul class="bullets">
+            <li><strong>Non-Correlated:</strong> Independent; the subquery executes once first, and its results are used by the outer query.</li>
+            <li><strong>Correlated:</strong> Dependent; the subquery executes repeatedly—once for each row processed by the outer query—making it slower for larger datasets.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Non-correlated subqueries are generally more efficient because they run once and avoid row-by-row execution loops.</p>
+        </div>
+      </div>
+
+      <!-- Q131 -->
+      <div class="q-block" id="q131">
+        <h3 class="question-title"><span class="q-num">131</span> What is the difference between 2NF and 3NF?</h3>
+        <div class="answer">
+          <p>Both normal forms eliminate redundancies, but they target different types of functional dependencies.</p>
+          <ul class="bullets">
+            <li><strong>2NF (Second Normal Form):</strong> Eliminates partial dependencies (where non-prime attributes depend on only a portion of a composite primary key).</li>
+            <li><strong>3NF (Third Normal Form):</strong> Eliminates transitive dependencies (where non-prime attributes determine other non-prime attributes).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Designing tables to meet 3NF compliance resolves the majority of common data modification anomalies.</p>
+        </div>
+      </div>
+
+      <!-- Q132 -->
+      <div class="q-block" id="q132">
+        <h3 class="question-title"><span class="q-num">132</span> What is the difference between OLTP and OLAP?</h3>
+        <div class="answer">
+          <p>This comparison highlights the difference between operational transaction processing and analytical data reporting.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>OLTP (Operational)</th>
+                <th>OLAP (Analytical)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Primary Focus</td>
+                <td>Handles fast, high-frequency CRUD transactions (e.g., placing orders).</td>
+                <td>Runs complex, long-running read queries for business intelligence.</td>
+              </tr>
+              <tr>
+                <td>Data Model</td>
+                <td>Highly normalized schemas to ensure write consistency.</td>
+                <td>Denormalized, star schemas to optimize read query speeds.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> OLTP manages day-to-day transaction processing, while OLAP powers large data warehouses and analytics dashboards.</p>
+        </div>
+      </div>
+
+      <!-- Q133 -->
+      <div class="q-block" id="q133">
+        <h3 class="question-title"><span class="q-num">133</span> What is the difference between a shared lock and an exclusive lock?</h3>
+        <div class="answer">
+          <p>This comparison was detailed in Question 98. Shared locks are acquired for read operations and are compatible with other shared locks. Exclusive locks are acquired for write operations and block all other concurrent locks on the resource.</p>
+        </div>
+      </div>
+
+      <!-- Q134 -->
+      <div class="q-block" id="q134">
+        <h3 class="question-title"><span class="q-num">134</span> What is the difference between conflict serializable and view serializable?</h3>
+        <div class="answer">
+          <p>These terms describe how databases validate the safety of concurrent transaction schedules.</p>
+          <ul class="bullets">
+            <li><strong>Conflict Serializable:</strong> A strict validation standard that ensures a schedule can be transformed into a serial schedule by swapping non-conflicting adjacent operations.</li>
+            <li><strong>View Serializable:</strong> A more relaxed standard that ensures a schedule produces identical results to a serial schedule by verifying initial reads, intermediate updates, and final writes.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> All conflict-serializable schedules are view-serializable, but not all view-serializable schedules meet conflict-serializable standards.</p>
+        </div>
+      </div>
+
+      <!-- Q135 -->
+      <div class="q-block" id="q135">
+        <h3 class="question-title"><span class="q-num">135</span> What is the difference between stored procedure and a function?</h3>
+        <div class="answer">
+          <p>Both are pre-compiled database code blocks, but they are executed differently.</p>
+          <table class="sketchy-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Stored Procedure</th>
+                <th>User-Defined Function</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Return Value</td>
+                <td>Optional; can return zero, one, or multiple values.</td>
+                <td>Mandatory; must return a single, scalar value or table.</td>
+              </tr>
+              <tr>
+                <td>Permitted Queries</td>
+                <td>Can run all DDL/DML operations (including writes).</td>
+                <td>Limited to read-only operations; cannot modify data.</td>
+              </tr>
+              <tr>
+                <td>Calling Method</td>
+                <td>Executed independently using the <code>CALL</code> statement.</td>
+                <td>Called directly inside standard SQL statements (e.g., <code>SELECT</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Yaad rakho:</strong> Use stored procedures for complex, multi-step transaction operations, and functions for simple calculations inside queries.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 10: Practical and Scenario-Based
+         ============================================== -->
+    <div id="sec10">
+      <h2 class="section-title">🛠️ SECTION 10: Practical and Scenario-Based</h2>
+
+      <!-- Q136 -->
+      <div class="q-block" id="q136">
+        <h3 class="question-title"><span class="q-num">136</span> If a query is running slow, what are the first things you would check?</h3>
+        <div class="answer">
+          <p>When troubleshooting slow query performance, use a structured checklist to identify issues:</p>
+          <ul class="bullets">
+            <li>Check the query execution plan using the `EXPLAIN` keyword to see if it is running slow full-table scans.</li>
+            <li>Verify if columns used in `WHERE`, `JOIN`, or `ORDER BY` clauses have indexes defined.</li>
+            <li>Monitor system resources to check for locks, blockages, or resource constraints.</li>
+            <li>Ensure table statistics are up to date so the query optimizer can plan efficient search paths.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Always run `EXPLAIN SELECT ...` first to understand and optimize slow-running queries.</p>
+        </div>
+      </div>
+
+      <!-- Q137 -->
+      <div class="q-block" id="q137">
+        <h3 class="question-title"><span class="q-num">137</span> You have a table with duplicate rows — how would you find and remove them?</h3>
+        <div class="answer">
+          <p>Identifying and removing duplicate rows from a table can be done cleanly using SQL queries.</p>
+          <p><strong>To Find Duplicates:</strong> Group by the columns that should contain unique values and filter for groups with a count greater than one.</p>
+          <div class="code-block">SELECT Email, COUNT(*) FROM Users GROUP BY Email HAVING COUNT(*) > 1;</div>
+          <p><strong>To Remove Duplicates:</strong> Use a Common Table Expression (CTE) and the `ROW_NUMBER()` window function to delete duplicates while retaining a single unique record.</p>
+          <div class="code-block">WITH CTE AS (
+    SELECT ID, ROW_NUMBER() OVER (PARTITION BY Email ORDER BY ID) as row_num 
+    FROM Users
+)
+DELETE FROM Users WHERE ID IN (SELECT ID FROM CTE WHERE row_num > 1);</div>
+          <p><strong>Yaad rakho:</strong> Back up your tables before running massive delete operations on production data.</p>
+        </div>
+      </div>
+
+      <!-- Q138 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q138">
+        <h3 class="question-title">
+          <span class="q-num">138</span> How would you find the second highest salary from an Employee table? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>This is one of the most common SQL query questions asked in technical interviews.</p>
+          <p><strong>Approach 1 (Using Subquery - Highly Compatible):</strong> Find the maximum salary that is strictly less than the absolute maximum salary in the table.</p>
+          <div class="code-block">SELECT MAX(Salary) FROM Employee 
+WHERE Salary &lt; (SELECT MAX(Salary) FROM Employee);</div>
+          <p><strong>Approach 2 (Using LIMIT & OFFSET - Simple):</strong> Sort the salaries in descending order and skip the first row to return the second record.</p>
+          <div class="code-block">SELECT Salary FROM Employee 
+ORDER BY Salary DESC LIMIT 1 OFFSET 1; -- skips first, gets second row</div>
+          <p><strong>Yaad rakho:</strong> The subquery approach is highly compatible and works across almost all relational database engines.</p>
+        </div>
+      </div>
+
+      <!-- Q139 -->
+      <div class="q-block" id="q139">
+        <h3 class="question-title"><span class="q-num">139</span> How would you find the Nth highest salary?</h3>
+        <div class="answer">
+          <p>You can find the Nth highest salary using a correlated subquery or SQL window functions.</p>
+          <p><strong>Using Window Functions (Recommended):</strong> Use `DENSE_RANK()` to rank salaries dynamically, handling duplicate values cleanly.</p>
+          <div class="code-block">WITH RankedSalaries AS (
+    SELECT Salary, DENSE_RANK() OVER (ORDER BY Salary DESC) as rnk 
+    FROM Employee
+)
+SELECT Salary FROM RankedSalaries WHERE rnk = :N; -- replace :N with target rank</div>
+          <p><strong>Yaad rakho:</strong> `DENSE_RANK()` is preferred over `RANK()` because it does not skip rank positions when duplicate values are present.</p>
+        </div>
+      </div>
+
+      <!-- Q140 -->
+      <div class="q-block" id="q140">
+        <h3 class="question-title"><span class="q-num">140</span> How would you find employees who earn more than their manager? (Self Join scenario)</h3>
+        <div class="answer">
+          <p>This scenario is resolved by joining the employee table to itself to compare rows within the same table.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Use table aliases to treat the employee table as two separate entities (one for employees, one for managers) to compare salaries.</p>
+          <div class="code-block">SELECT e.Name AS Employee_Name, e.Salary, m.Name AS Manager_Name, m.Salary 
+FROM Employee e 
+INNER JOIN Employee m ON e.Manager_ID = m.ID -- joins table to itself
+WHERE e.Salary > m.Salary;</div>
+          <p><strong>Yaad rakho:</strong> Self joins are a powerful way to query hierarchical relationships stored within a single table.</p>
+        </div>
+      </div>
+
+      <!-- Q141 -->
+      <div class="q-block" id="q141">
+        <h3 class="question-title"><span class="q-num">141</span> A table has millions of records and SELECT is very slow — what would you do?</h3>
+        <div class="answer">
+          <p>To optimize slow read performance on massive tables, implement several standard techniques:</p>
+          <ul class="bullets">
+            <li>Run `EXPLAIN SELECT ...` to see if the query plan can be optimized.</li>
+            <li>Create appropriate indexes on columns frequently used in `WHERE` and `JOIN` clauses.</li>
+            <li>Implement horizontal partitioning to split massive tables into smaller, more manageable physical segments.</li>
+            <li>Introduce caching layers (like Redis) to store frequently queried data in memory.</li>
+            <li>Archive outdated records to historical cold-storage tables to keep active tables small and fast.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Optimizing massive tables requires balancing appropriate indexing, partitioning, and caching strategies.</p>
+        </div>
+      </div>
+
+      <!-- Q142 -->
+      <div class="q-block" id="q142">
+        <h3 class="question-title"><span class="q-num">142</span> When would you choose Denormalization over Normalization?</h3>
+        <div class="answer">
+          <p>This trade-off was detailed in Question 40. Choose denormalization for read-heavy analytical databases (OLAP systems, reporting dashboards, data warehouses) where joining highly normalized tables is slow and resource-intensive.</p>
+        </div>
+      </div>
+
+      <!-- Q143 -->
+      <div class="q-block" id="q143">
+        <h3 class="question-title"><span class="q-num">143</span> You need to ensure referential integrity — how would you design the relationship?</h3>
+        <div class="answer">
+          <p>To guarantee referential integrity, define foreign key constraints on your tables with clear cascading rules.</p>
+          <div class="code-block">ALTER TABLE Orders 
+ADD CONSTRAINT fk_user 
+FOREIGN KEY (User_ID) REFERENCES Users(ID) 
+ON DELETE CASCADE -- deletes orders if parent user is deleted
+ON UPDATE CASCADE;</div>
+          <p><strong>Yaad rakho:</strong> Defining clear constraints and cascading rules prevents orphan records, keeping your database clean and consistent.</p>
+        </div>
+      </div>
+
+      <!-- Q144 -->
+      <div class="q-block" id="q144">
+        <h3 class="question-title"><span class="q-num">144</span> How would you design a database for a library management system?</h3>
+        <div class="answer">
+          <p>Designing a library database involves defining core entities, identifying attributes, and mapping relationships:</p>
+          <ul class="bullets">
+            <li><strong>Books:</strong> Core attributes (`Book_ID`, `Title`, `Author`, `ISBN`, `Quantity`).</li>
+            <li><strong>Members:</strong> Core attributes (`Member_ID`, `Name`, `Email`, `Join_Date`).</li>
+            <li><strong>Loans (Junction Table):</strong> Links books to members, tracking transaction history (`Loan_ID`, `Book_ID` [FK], `Member_ID` [FK], `Issue_Date`, `Return_Date`).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Creating a dedicated loans table resolves the many-to-many relationship between books and members cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q145 -->
+      <div class="q-block" id="q145">
+        <h3 class="question-title"><span class="q-num">145</span> How would you count the number of employees in each department?</h3>
+        <div class="answer">
+          <p>You can count employees within departments using the `GROUP BY` clause and the `COUNT()` aggregate function.</p>
+          <div class="code-block">SELECT Dept_ID, COUNT(*) AS Employee_Count 
+FROM Employees 
+GROUP BY Dept_ID;</div>
+          <p><strong>Yaad rakho:</strong> This consolidates employees sharing matching department IDs, returning a clean summary count for each department.</p>
+        </div>
+      </div>
+
+      <!-- Q146 -->
+      <div class="q-block" id="q146">
+        <h3 class="question-title"><span class="q-num">146</span> Write a query to find all employees whose name starts with 'A'.</h3>
+        <div class="answer">
+          <p>You can find names starting with a specific letter using the `LIKE` operator and the `%` wildcard character.</p>
+          <div class="code-block">SELECT * FROM Employees WHERE Name LIKE 'A%';</div>
+          <p><strong>Yaad rakho:</strong> The `%` wildcard matches any characters following the letter 'A', filtering results cleanly.</p>
+        </div>
+      </div>
+
+      <!-- Q147 -->
+      <div class="q-block" id="q147">
+        <h3 class="question-title"><span class="q-num">147</span> Write a query to display departments that have more than 5 employees.</h3>
+        <div class="answer">
+          <p>This query requires grouping employees by department and filtering the summarized groups using a `HAVING` clause.</p>
+          <div class="code-block">SELECT Dept_ID, COUNT(*) AS Emp_Count 
+FROM Employees 
+GROUP BY Dept_ID 
+HAVING COUNT(*) > 5; -- filters aggregated group output</div>
+          <p><strong>Yaad rakho:</strong> Use `HAVING` (rather than `WHERE`) to filter aggregated values calculated across grouped rows.</p>
+        </div>
+      </div>
+
+      <!-- Q148 -->
+      <div class="q-block" id="q148">
+        <h3 class="question-title"><span class="q-num">148</span> You perform a DELETE without a WHERE clause — what happens?</h3>
+        <div class="answer">
+          <p>Running a `DELETE` query without filters removes **every single row** from the table, leaving you with an empty table structure.</p>
+          <p><strong>Matlab yeh hai ki:</strong> The query planner empties the table but retains its indexes and constraints intact.</p>
+          <div class="callout mistake">
+            <div class="callout-title">Common Mistake ❌</div>
+            Running `DELETE FROM users;` accidentally in production will delete all user data. Always wrap modifications in active transactions and double-check your filters!
+          </div>
+          <p><strong>Yaad rakho:</strong> Safe database clients often run with strict safety updates turned on, which blocks any delete queries that omit `WHERE` filters.</p>
+        </div>
+      </div>
+
+      <!-- Q149 -->
+      <div class="q-block" id="q149">
+        <h3 class="question-title"><span class="q-num">149</span> What happens if you try to insert a duplicate value in a PRIMARY KEY column?</h3>
+        <div class="answer">
+          <p>If you attempt to insert a duplicate value into a primary key column, the database engine will reject the update and throw a constraint violation error.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Primary key columns strictly enforce uniqueness; duplicate entries are blocked, and your transaction is aborted.</p>
+          <p><strong>Yaad rakho:</strong> Ensure your application logic validates values or uses auto-incrementing IDs to prevent primary key collisions.</p>
+        </div>
+      </div>
+
+      <!-- Q150 -->
+      <div class="q-block" id="q150">
+        <h3 class="question-title"><span class="q-num">150</span> What happens if you try to delete a parent row that has child references via Foreign Key?</h3>
+        <div class="answer">
+          <p>Deleting a parent row that has active child references triggers different behaviors based on the foreign key's defined cascading rules:</p>
+          <ul class="bullets">
+            <li><strong>ON DELETE RESTRICT / NO ACTION (Default):</strong> The database engine blocks the deletion, throwing a foreign key constraint violation error.</li>
+            <li><strong>ON DELETE CASCADE:</strong> The engine allows the deletion and automatically deletes all associated child records from the child table.</li>
+            <li><strong>ON DELETE SET NULL:</strong> The engine allows the deletion and sets the foreign key column values in all associated child rows to `NULL`.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Configure appropriate cascading rules on your foreign key constraints to prevent orphan records while managing data updates safely.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 11: Design and Architecture Basics
+         ============================================== -->
+    <div id="sec11">
+      <h2 class="section-title">🏢 SECTION 11: Design and Architecture Basics</h2>
+
+      <!-- Q151 -->
+      <div class="q-block" id="q151">
+        <h3 class="question-title"><span class="q-num">151</span> What are the components / modules of a DBMS architecture?</h3>
+        <div class="answer">
+          <p>A DBMS engine is built on several key modules that manage query execution, transactions, and storage:</p>
+          <ul class="bullets">
+            <li><strong>Query Processor:</strong> Compiles, optimizes, and plans efficient execution paths for SQL statements.</li>
+            <li><strong>Storage Manager:</strong> Manages memory buffer allocations, disk space, and physical data layouts on disk.</li>
+            <li><strong>Transaction Manager:</strong> Guarantees ACID compliance by coordinating transaction states, schedules, and logging.</li>
+            <li><strong>Lock Manager:</strong> Manages locks to isolate concurrent operations and prevent data conflicts.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> These modular systems work together to keep query execution fast, consistent, and secure.</p>
+        </div>
+      </div>
+
+      <!-- Q152 -->
+      <div class="q-block" id="q152">
+        <h3 class="question-title"><span class="q-num">152</span> What is the difference between a 2-tier and 3-tier database architecture?</h3>
+        <div class="answer">
+          <p>This architectural comparison focuses on where application logic is executed relative to the database.</p>
+          <ul class="bullets">
+            <li><strong>2-Tier Architecture (Client-Server):</strong> The client application connects and runs queries directly against the database server (e.g., legacy desktop apps).</li>
+            <li><strong>3-Tier Architecture (Web-Based):</strong> An intermediate application server sits between the client and the database, managing business logic and API connections (e.g., modern web apps).</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> 3-tier architectures improve security and scaling by isolating your database behind an application server layer.</p>
+        </div>
+      </div>
+
+      <!-- Q153 -->
+      <div class="q-block" id="q153">
+        <h3 class="question-title"><span class="q-num">153</span> What is a stored procedure? Why is it used?</h3>
+        <div class="answer">
+          <p>A stored procedure is a precompiled block of SQL statements saved directly on the database server.</p>
+          <p><strong>Why is it used?</strong> Stored procedures improve performance by caching execution plans on the server, minimize network traffic by running operations locally, and secure access by wrapping database logic in simple execution calls.</p>
+          <p><strong>Yaad rakho:</strong> Use stored procedures to manage complex, multi-step database operations efficiently on the server.</p>
+        </div>
+      </div>
+
+      <!-- Q154 -->
+      <div class="q-block" id="q154">
+        <h3 class="question-title"><span class="q-num">154</span> What is a trigger in DBMS? When is it used?</h3>
+        <div class="answer">
+          <p>A trigger is a pre-defined database code block that executes automatically in response to specific events (such as `INSERT`, `UPDATE`, or `DELETE` operations) on a table.</p>
+          <div class="code-block">CREATE TRIGGER LogAudit 
+AFTER INSERT ON Orders 
+FOR EACH ROW 
+INSERT INTO Audits VALUES (NEW.ID, 'Created');</div>
+          <p><strong>When is it used?</strong> Use triggers to maintain audit logs, enforce complex business constraints, or synchronize denormalized tables automatically.</p>
+          <p><strong>Yaad rakho:</strong> Use triggers sparingly, as complex, nested triggers can slow down write operations and make debugging difficult.</p>
+        </div>
+      </div>
+
+      <!-- Q155 -->
+      <div class="q-block" id="q155">
+        <h3 class="question-title"><span class="q-num">155</span> What is a cursor in DBMS?</h3>
+        <div class="answer">
+          <p>A cursor is a temporary control structure used to traverse and process query result rows one-by-one sequentially.</p>
+          <p><strong>Matlab yeh hai ki:</strong> While standard SQL queries operate on whole datasets at once, cursors allow you to write row-by-row loops inside stored procedures.</p>
+          <p><strong>Yaad rakho:</strong> Cursors require extra memory resources; avoid using them on massive tables, as set-based SQL queries are generally faster and more efficient.</p>
+        </div>
+      </div>
+
+      <!-- Q156 (Top 20) -->
+      <div class="q-block" data-top20="true" id="q156">
+        <h3 class="question-title">
+          <span class="q-num">156</span> What is referential integrity? <span class="top-20-badge">Top 20</span>
+        </h3>
+        <div class="answer">
+          <p>Referential integrity is a database constraint that guarantees relationships between tables remain consistent, preventing orphan records.</p>
+          <p><strong>Matlab yeh hai ki:</strong> If a foreign key column in a child table references a primary key value in a parent table, that parent value **must** exist.</p>
+          <p><strong>Enforced Via:</strong> Defining foreign key constraints with strict delete and update cascading rules.</p>
+          <p><strong>Yaad rakho:</strong> Referential integrity prevents broken links and keeps your relational database consistent.</p>
+        </div>
+      </div>
+
+      <!-- Q157 -->
+      <div class="q-block" id="q157">
+        <h3 class="question-title"><span class="q-num">157</span> What is entity integrity?</h3>
+        <div class="answer">
+          <p>Entity integrity is an integrity constraint that requires every table to have a unique primary key to identify its rows.</p>
+          <p><strong>Matlab yeh hai ki:</strong> Column values assigned to a primary key must be unique and cannot contain `NULL` values, ensuring every row is a distinct, identifiable record.</p>
+          <p><strong>Yaad rakho:</strong> Entity integrity guarantees that every row in your database is uniquely identifiable and accessible.</p>
+        </div>
+      </div>
+
+      <!-- Q158 -->
+      <div class="q-block" id="q158">
+        <h3 class="question-title"><span class="q-num">158</span> What is data integrity? What are the types?</h3>
+        <div class="answer">
+          <p>Data integrity is the overall accuracy, consistency, and reliability of data stored inside your database.</p>
+          <p><strong>Core Integrity Types:</strong></p>
+          <ul class="bullets">
+            <li><strong>Entity Integrity:</strong> Requires unique, non-NULL primary keys for every table row.</li>
+            <li><strong>Referential Integrity:</strong> Guarantees foreign key relationships link matching records consistently.</li>
+            <li><strong>Domain Integrity:</strong> Restricts columns to permissible values using appropriate data types and constraints.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Enforcing data integrity constraints at the database level keeps your data accurate and reliable throughout its lifecycle.</p>
+        </div>
+      </div>
+
+      <!-- Q159 -->
+      <div class="q-block" id="q159">
+        <h3 class="question-title"><span class="q-num">159</span> What is a database schema design? What are star and snowflake schemas?</h3>
+        <div class="answer">
+          <p>These dimensional schemas are used to organize data warehouses for fast analysis and reporting.</p>
+          <ul class="bullets">
+            <li><strong>Star Schema:</strong> Features a central fact table (containing quantitative data) surrounded by simplified, denormalized dimension tables, resembling a star. Provides fast query performance.</li>
+            <li><strong>Snowflake Schema:</strong> An extension of the star schema where dimension tables are normalized into sub-dimension tables, resembling a snowflake. Conserves disk space but requires more complex queries.</li>
+          </ul>
+          <p><strong>Yaad rakho:</strong> Star schemas are preferred for fast query performance, while snowflake schemas optimize storage efficiency.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider">〰️〰️〰️ 🖊️ 〰️〰️〰️</div>
+
+    <!-- ==============================================
+         SECTION 12: Rapid Fire (Short One-Liners)
+         ============================================== -->
+    <div id="sec12">
+      <h2 class="section-title">⚡ SECTION 12: Rapid Fire (Short One-Liners)</h2>
+
+      <!-- Q160 -->
+      <div class="q-block" id="q160">
+        <h3 class="question-title"><span class="q-num">160</span> Can a Primary Key contain NULL?</h3>
+        <div class="answer">
+          <p>No, primary key columns strictly prohibit NULL entries to guarantee row identity.</p>
+        </div>
+      </div>
+
+      <!-- Q161 -->
+      <div class="q-block" id="q161">
+        <h3 class="question-title"><span class="q-num">161</span> Can a Unique Key contain NULL?</h3>
+        <div class="answer">
+          <p>Yes, unique key columns allow single NULL values (or multiple NULLs, depending on the database engine).</p>
+        </div>
+      </div>
+
+      <!-- Q162 -->
+      <div class="q-block" id="q162">
+        <h3 class="question-title"><span class="q-num">162</span> Can a table have multiple Unique Keys?</h3>
+        <div class="answer">
+          <p>Yes, you can define multiple unique constraints across different columns in a single table.</p>
+        </div>
+      </div>
+
+      <!-- Q163 -->
+      <div class="q-block" id="q163">
+        <h3 class="question-title"><span class="q-num">163</span> Can a Foreign Key reference a non-primary key?</h3>
+        <div class="answer">
+          <p>Yes, a foreign key can reference any column in a parent table, as long as that column is marked with a unique constraint.</p>
+        </div>
+      </div>
+
+      <!-- Q164 -->
+      <div class="q-block" id="q164">
+        <h3 class="question-title"><span class="q-num">164</span> What does the DISTINCT keyword do?</h3>
+        <div class="answer">
+          <p>It filters query results to remove duplicate rows, returning only unique records.</p>
+        </div>
+      </div>
+
+      <!-- Q165 -->
+      <div class="q-block" id="q165">
+        <h3 class="question-title"><span class="q-num">165</span> What is the default sorting order of ORDER BY?</h3>
+        <div class="answer">
+          <p>Ascending (`ASC`) order is used by default if no sorting direction is specified.</p>
+        </div>
+      </div>
+
+      <!-- Q166 -->
+      <div class="q-block" id="q166">
+        <h3 class="question-title"><span class="q-num">166</span> What does the LIMIT / TOP clause do?</h3>
+        <div class="answer">
+          <p>It restricts the total number of rows returned in a query's result set.</p>
+        </div>
+      </div>
+
+      <!-- Q167 -->
+      <div class="q-block" id="q167">
+        <h3 class="question-title"><span class="q-num">167</span> Can we rollback a TRUNCATE statement?</h3>
+        <div class="answer">
+          <p>No, TRUNCATE cannot be rolled back easily in most databases because it is a DDL command that bypasses row transaction logging.</p>
+        </div>
+      </div>
+
+      <!-- Q168 -->
+      <div class="q-block" id="q168">
+        <h3 class="question-title"><span class="q-num">168</span> What does AUTO_INCREMENT do?</h3>
+        <div class="answer">
+          <p>It automatically generates a unique, sequential number for a column with each new row inserted.</p>
+        </div>
+      </div>
+
+      <!-- Q169 -->
+      <div class="q-block" id="q169">
+        <h3 class="question-title"><span class="q-num">169</span> What is NULL in SQL? Is NULL equal to 0 or empty string?</h3>
+        <div class="answer">
+          <p>NULL represents an empty, unknown, or missing value. It is not equal to zero or an empty string, which are valid data values.</p>
+        </div>
+      </div>
+
+      <!-- Q170 -->
+      <div class="q-block" id="q170">
+        <h3 class="question-title"><span class="q-num">170</span> What is the purpose of the IS NULL operator?</h3>
+        <div class="answer">
+          <p>It is used to check for empty or unknown values in a column, as standard equality comparisons (`= NULL`) do not work with NULL.</p>
+        </div>
+      </div>
+
+      <!-- Q171 -->
+      <div class="q-block" id="q171">
+        <h3 class="question-title"><span class="q-num">171</span> Can we use WHERE clause with aggregate functions?</h3>
+        <div class="answer">
+          <p>No, you cannot filter aggregate calculations using `WHERE`; use the `HAVING` clause instead.</p>
+        </div>
+      </div>
+
+      <!-- Q172 -->
+      <div class="q-block" id="q172">
+        <h3 class="question-title"><span class="q-num">172</span> What command is used to add a column to an existing table?</h3>
+        <div class="answer">
+          <p>Use the `ALTER TABLE ... ADD ...` command to append new columns to an existing table structure.</p>
+        </div>
+      </div>
+
+      <!-- Q173 -->
+      <div class="q-block" id="q173">
+        <h3 class="question-title"><span class="q-num">173</span> What is the default constraint behavior of FOREIGN KEY on delete?</h3>
+        <div class="answer">
+          <p>It defaults to `ON DELETE RESTRICT` (or `NO ACTION`), which blocks parent row deletions if active child references exist.</p>
+        </div>
+      </div>
+
+      <!-- Q174 -->
+      <div class="q-block" id="q174">
+        <h3 class="question-title"><span class="q-num">174</span> What is the difference between RENAME and ALTER?</h3>
+        <div class="answer">
+          <p>`RENAME` is used specifically to rename a table or column, while `ALTER` is a broader DDL command used to modify, add, or drop database table structures.</p>
+        </div>
+      </div>
+
+      <!-- Q175 -->
+      <div class="q-block" id="q175">
+        <h3 class="question-title"><span class="q-num">175</span> What is a composite key?</h3>
+        <div class="answer">
+          <p>A composite key is a primary key that combines two or more columns to uniquely identify rows in a table.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Final Stamp footer -->
+    <div style="text-align: center; margin-top: 4rem;">
+      <div style="display: inline-block; border: 3px dashed var(--marker-red); padding: 10px 20px; border-radius: 8px; transform: rotate(-2deg); font-family: 'Permanent Marker', cursive; color: var(--marker-red); font-size: 1.4rem;">
+        SAB EXAMS CLEAR HONGE! STUDY HARD! 🚀🎓
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Search function to filter questions dynamically by keyword
+    function searchNotes() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const blocks = document.querySelectorAll('.q-block');
+      
+      blocks.forEach(block => {
+        const title = block.querySelector('.question-title').innerText.toLowerCase();
+        const body = block.querySelector('.answer').innerText.toLowerCase();
+        
+        if (title.includes(query) || body.includes(query)) {
+          block.style.display = 'block';
+        } else {
+          block.style.display = 'none';
+        }
+      });
+    }
+
+    // Filter by Priority: Top 20 or All
+    function filterPriority(mode) {
+      const blocks = document.querySelectorAll('.q-block');
+      
+      blocks.forEach(block => {
+        if (mode === 'top20') {
+          if (block.getAttribute('data-top20') === 'true') {
+            block.style.display = 'block';
+          } else {
+            block.style.display = 'none';
+          }
+        } else {
+          block.style.display = 'block';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1880 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI - Topper's Scanned Interview Notebook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Patrick+Hand&family=Architects+Daughter&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-bg: #fbf9f3;
+            --line-color: #e5dec9;
+            --margin-line: #ff8597;
+            --marker-red: #d11a1a;
+            --gel-blue: #0f40b5;
+            --pencil-gray: #4b5563;
+            --highlight-yellow: rgba(254, 240, 138, 0.9);
+            --highlight-pink: rgba(252, 165, 165, 0.4);
+            --hand-font: 'Patrick Hand', cursive;
+            --heading-font: 'Caveat', cursive;
+            --doodle-font: 'Architects Daughter', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #2e2d2a;
+            font-family: var(--hand-font);
+            font-size: 20px;
+            color: var(--gel-blue);
+            line-height: 1.5;
+            padding: 20px 10px;
+        }
+
+        /* Top Bar */
+        .action-bar {
+            max-width: 1000px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e1e1d;
+            padding: 10px 20px;
+            border-radius: 6px;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .action-bar h3 {
+            font-family: sans-serif;
+            font-size: 14px;
+            color: #a1a1aa;
+        }
+
+        .btn {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-family: sans-serif;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: #16a34a;
+            transform: scale(1.02);
+        }
+
+        /* Interactive Sticky Navigation Index */
+        .sticky-tabs {
+            position: fixed;
+            right: 15px;
+            top: 90px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .tab-flag {
+            background: #fbcfe8;
+            color: #be185d;
+            padding: 8px 10px;
+            font-family: var(--hand-font);
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px 0 0 4px;
+            cursor: pointer;
+            box-shadow: -2px 2px 5px rgba(0,0,0,0.15);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transition: all 0.2s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .tab-flag:hover {
+            transform: translateX(-4px);
+        }
+
+        .tab-blue { background: #bae6fd; color: #0369a1; }
+        .tab-green { background: #bbf7d0; color: #15803d; }
+        .tab-yellow { background: #fef08a; color: #a16207; }
+        .tab-purple { background: #e9d5ff; color: #7e22ce; }
+        .tab-orange { background: #fed7aa; color: #c2410c; }
+
+        /* Scanned Ruled Paper Layout */
+        .notebook {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--paper-bg);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            border-radius: 6px;
+            position: relative;
+            padding: 60px 40px 60px 90px;
+            background-image: linear-gradient(var(--line-color) 1px, transparent 1px);
+            background-size: 100% 28px;
+            overflow: hidden;
+        }
+
+        /* Left Margin Line */
+        .notebook::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 75px;
+            width: 2px;
+            height: 100%;
+            background-color: var(--margin-line);
+        }
+
+        /* Paper Fiber Noise overlay */
+        .notebook::after {
+            content: '';
+            position: absolute;
+            top:0; left:0; width:100%; height:100%;
+            opacity: 0.04;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Binder Rings Visual styling */
+        .binder-holes {
+            position: absolute;
+            left: 15px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 55px;
+            z-index: 10;
+        }
+
+        .hole {
+            width: 22px;
+            height: 22px;
+            background: #2e2d2a;
+            border-radius: 50%;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.85), 1px 1px 1px rgba(255,255,255,0.4);
+        }
+
+        /* Title block */
+        h1.notebook-title {
+            font-family: var(--heading-font);
+            color: var(--marker-red);
+            font-size: 46px;
+            text-align: center;
+            margin-bottom: 5px;
+            transform: rotate(-0.5deg);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .notebook-subtitle {
+            font-family: var(--doodle-font);
+            color: var(--pencil-gray);
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        h2.section-heading {
+            font-family: var(--heading-font);
+            color: var(--marker-red);
+            font-size: 34px;
+            margin-top: 50px;
+            margin-bottom: 25px;
+            border-bottom: 3px dashed var(--marker-red);
+            display: inline-block;
+            transform: rotate(-0.5deg);
+        }
+
+        /* Q&A Structure Card */
+        .qa-card {
+            margin-bottom: 42px;
+            position: relative;
+            page-break-inside: avoid;
+        }
+
+        .q-num {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 26px;
+            font-weight: bold;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .q-text {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 26px;
+            font-weight: bold;
+            display: inline;
+        }
+
+        .answer-body {
+            margin-top: 10px;
+            padding-left: 15px;
+            text-align: justify;
+        }
+
+        /* Highlight classes */
+        .hl {
+            background-color: var(--highlight-yellow);
+            padding: 2px 5px;
+            border-radius: 10px 4px 12px 3px / 4px 12px 4px 10px;
+            display: inline;
+        }
+
+        .rough-circle {
+            border: 2px dashed #dc2626;
+            border-radius: 46% 54% 40% 60% / 40% 60% 40% 60%;
+            padding: 1px 5px;
+            display: inline-block;
+            transform: rotate(-0.8deg);
+        }
+
+        .wavy-underline {
+            text-decoration: underline wavy #ca0a0a;
+        }
+
+        /* Bullet Points Lists */
+        .notes-list {
+            list-style: none;
+            margin: 10px 0 10px 15px;
+        }
+
+        .notes-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 6px;
+        }
+
+        .notes-list li::before {
+            content: "➔";
+            position: absolute;
+            left: 0;
+            color: var(--marker-red);
+            font-size: 15px;
+        }
+
+        /* Handdrawn-style boxes */
+        .post-it {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 4px 5px 8px rgba(0,0,0,0.08);
+            font-size: 18px;
+            border-left: 6px solid transparent;
+            transform: rotate(0.3deg);
+            position: relative;
+        }
+
+        .post-it::before {
+            content: "📌";
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            font-size: 18px;
+        }
+
+        .post-it-tip {
+            background: #fffbeb;
+            border-left-color: #f59e0b;
+            color: #78350f;
+            transform: rotate(-0.5deg);
+        }
+
+        .post-it-mistake {
+            background: #fef2f2;
+            border-left-color: #ef4444;
+            color: #7f1d1d;
+            transform: rotate(0.8deg);
+        }
+
+        .post-it-remember {
+            background: #f0f9ff;
+            border-left-color: #0284c7;
+            color: #075985;
+            transform: rotate(-0.3deg);
+        }
+
+        .star-tag {
+            background: #fef3c7;
+            border: 1px dashed #d97706;
+            color: #b45309;
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            transform: rotate(-1.5deg);
+        }
+
+        /* Sketched Diagrams and Tables */
+        .diagram-container {
+            background: #ffffff;
+            border: 2px solid var(--pencil-gray);
+            border-radius: 10px 14px 12px 15px / 14px 12px 15px 10px;
+            padding: 15px;
+            margin: 20px 0;
+            box-shadow: 2px 3px 6px rgba(0,0,0,0.04);
+            text-align: center;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .diagram-title {
+            font-family: var(--doodle-font);
+            font-size: 14px;
+            color: var(--pencil-gray);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .sketchy-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--hand-font);
+        }
+
+        .sketchy-table th, .sketchy-table td {
+            border: 2px solid var(--pencil-gray);
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        .sketchy-table th {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 21px;
+            background: #fafaf7;
+        }
+
+        .sketchy-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 8px 0;
+        }
+
+        .sketch-box {
+            border: 2px solid var(--pencil-gray);
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            padding: 5px 10px;
+            background: #ffffff;
+            font-family: var(--heading-font);
+            font-size: 21px;
+            font-weight: bold;
+            color: var(--gel-blue);
+        }
+
+        .sketch-arrow {
+            color: var(--marker-red);
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .sketch-code {
+            border: 1px dashed var(--pencil-gray);
+            border-radius: 8px;
+            padding: 10px;
+            background: #fafafa;
+            font-family: monospace;
+            font-size: 15px;
+            color: #1e3a8a;
+            text-align: left;
+            white-space: pre;
+            overflow-x: auto;
+            margin-top: 10px;
+            line-height: 1.3;
+        }
+
+        /* Divider lines */
+        .divider {
+            text-align: center;
+            margin: 45px 0;
+            color: var(--line-color);
+            font-size: 24px;
+            letter-spacing: 8px;
+            user-select: none;
+        }
+
+        /* Margin Doodles */
+        .doodle {
+            position: absolute;
+            font-family: var(--doodle-font);
+            font-size: 20px;
+            opacity: 0.25;
+            color: var(--pencil-gray);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Responsive Layouts */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+                font-size: 18px;
+            }
+            .notebook {
+                padding: 40px 15px 40px 55px;
+            }
+            .notebook::before {
+                left: 45px;
+            }
+            .binder-holes {
+                left: 5px;
+                gap: 40px;
+            }
+            .sticky-tabs {
+                display: none;
+            }
+            h1.notebook-title {
+                font-size: 30px;
+            }
+            h2.section-heading {
+                font-size: 24px;
+            }
+            .q-text, .q-num {
+                font-size: 21px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: #000;
+                padding: 0;
+            }
+            .action-bar, .sticky-tabs, .binder-holes {
+                display: none;
+            }
+            .notebook {
+                box-shadow: none;
+                padding: 40px;
+                background-color: #fff;
+                background-image: none;
+            }
+            .notebook::before {
+                display: none;
+            }
+            .hl {
+                background: none;
+                text-decoration: underline;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STICKY TOP ACTIONS -->
+    <div class="action-bar">
+        <h3>📖 FastAPI & System Design Handwritten Notes (Premium Binder)</h3>
+        <button class="btn" onclick="window.print()">Print / Save as PDF 📄</button>
+    </div>
+
+    <!-- QUICK JUMP FLAGGED TABS -->
+    <div class="sticky-tabs">
+        <div class="tab-flag" onclick="document.getElementById('sec1').scrollIntoView({behavior: 'smooth'})">FastAPI Basics</div>
+        <div class="tab-flag tab-blue" onclick="document.getElementById('sec2').scrollIntoView({behavior: 'smooth'})">Core Concept</div>
+        <div class="tab-flag tab-green" onclick="document.getElementById('sec3').scrollIntoView({behavior: 'smooth'})">Comparisons</div>
+        <div class="tab-flag tab-yellow" onclick="document.getElementById('sec4').scrollIntoView({behavior: 'smooth'})">Practical Scenarios</div>
+        <div class="tab-flag tab-purple" onclick="document.getElementById('sec5').scrollIntoView({behavior: 'smooth'})">Architecture</div>
+        <div class="tab-flag tab-orange" onclick="document.getElementById('sec6').scrollIntoView({behavior: 'smooth'})">Mistakes</div>
+        <div class="tab-flag" onclick="document.getElementById('sec7').scrollIntoView({behavior: 'smooth'})">Rapid Fire</div>
+    </div>
+
+    <!-- BINDER CONTAINER -->
+    <div class="notebook">
+        <!-- Binder Rings Graphics -->
+        <div class="binder-holes">
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div>
+        </div>
+
+        <h1 class="notebook-title">🐍 FastAPI & Python Microservices Notes</h1>
+        <div class="notebook-subtitle">Topper's Personal Interview Ready Revision Blueprint</div>
+
+        <!-- ==================== SECTION 1 ==================== -->
+        <h2 id="sec1" class="section-heading">Section 1: Basics / Fundamentals</h2>
+
+        <!-- Q1 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">1.</div>
+            <div class="q-text">What is FastAPI?</div>
+            <div class="answer-body">
+                FastAPI ek high-performance, modern, and light-weight Python web framework hai jisse hum REST APIs build karte hain.<br>
+                <strong>Matlab yeh hai ki:</strong> Purane frameworks (like Flask) mein validation aur documentation manually karna padta tha. FastAPI mein Python type hints use karke validation (via Pydantic) aur dynamic Swagger documentation <span class="hl">automatically create ho jata hai</span>.<br>
+                <strong>Key highlights:</strong>
+                <ul class="notes-list">
+                    <li>Bohot fast hai, iski performance NodeJS aur Go ke level ki hai.</li>
+                    <li>Asynchronous execution (`async/await`) ko natively support karta hai.</li>
+                    <li>Code bugs ko almost 40% tak reduce karta hai.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="qa-card">
+            <div class="q-num">2.</div>
+            <div class="q-text">Who created FastAPI and what language is it built on?</div>
+            <div class="answer-body">
+                FastAPI ko <span class="hl">Sebastián Ramírez</span> (Tiangolo) ne 2018 mein design kiya tha. Yeh completely Python programming language par built hai aur isme Python 3.6+ ke modern features jaise type hints use hote hain.</div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">3.</div>
+            <div class="q-text">What are the key features of FastAPI that make it popular?</div>
+            <div class="answer-body">
+                FastAPI ke popular hone ki sabse badi wajah uski auto-utilities hain:<br>
+                <ul class="notes-list">
+                    <li><strong>Fast:</strong> Starlette aur Pydantic ki wajah se fastest web framework hai Python ka.</li>
+                    <li><strong>Autodocs:</strong> Swagger UI aur ReDoc auto-generated milte hain. No manual API documentation code!</li>
+                    <li><strong>Type-safe validations:</strong> Pydantic model types galat input data ko request entry par hi reject kar dete hain.</li>
+                    <li><strong>Asynchronous support:</strong> Standard single-threaded event loops handle fast IO bound connections easily.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="qa-card">
+            <div class="q-num">4.</div>
+            <div class="q-text">What Python version is minimally required to use FastAPI and why?</div>
+            <div class="answer-body">
+                FastAPI ke liye minimum <span class="hl">Python 3.8+</span> required hai. Wajah yeh hai ki FastAPI Python ke type-hinting, async/await functionality, and modern standard async generators dependencies parameters par heavily rely karta hai jo purane python versions mein primitive the.</div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="qa-card">
+            <div class="q-num">5.</div>
+            <div class="q-text">What is ASGI and how does FastAPI relate to it?</div>
+            <div class="answer-body">
+                ASGI stands for <span class="hl">Asynchronous Server Gateway Interface</span>. Yeh WSGI ka successor hai.<br>
+                <strong>Matlab yeh hai ki:</strong> ASGI Python applications ko asynchronous operations support, WebSockets handling, and long lived connections (like SSE) maintain karne ki continuous capability deta hai. FastAPI ek native ASGI application web framework hai.</div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">6.</div>
+            <div class="q-text">What is Uvicorn and why do we need it to run a FastAPI application?</div>
+            <div class="answer-body">
+                Uvicorn ek light-weight, blazing-fast <span class="hl">ASGI web server implementation</span> hai.<br>
+                <strong>Matlab yeh hai ki:</strong> FastAPI sirf ek software framework blueprint hai (ispe code logic rehta hai), use internet over requests serve karne ke liye ek process server chahiye. Uvicorn use incoming HTTP and WebSocket packets directly route karke dynamic environment setup deta hai.<br>
+                <div class="sketch-code">uvicorn main:app --reload</div>
+            </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="qa-card">
+            <div class="q-num">7.</div>
+            <div class="q-text">What is the difference between ASGI and WSGI?</div>
+            <div class="answer-body">
+                <div class="diagram-container">
+                    <div class="diagram-title">WSGI (Synchronous) vs ASGI (Asynchronous) Gateway</div>
+                    <table class="sketchy-table">
+                        <tr>
+                            <th>Feature</th>
+                            <th>WSGI (Web Server Gateway Interface)</th>
+                            <th>ASGI (Asynchronous Server Gateway Interface)</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Concurrency</strong></td>
+                            <td>Synchronous (One thread per request model). Blocks threads on I/O.</td>
+                            <td>Asynchronous (Event loop driven concurrency model). Multi-connections on single thread.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>WebSockets</strong></td>
+                            <td>Natively support nahi karta. Needs custom patches hacks.</td>
+                            <td>Full native dynamic support holds WebSockets and SSE.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Examples</strong></td>
+                            <td>Gunicorn (standard), uWSGI servers.</td>
+                            <td>Uvicorn, Daphne, Hypercorn servers.</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="qa-card">
+            <div class="q-num">8.</div>
+            <div class="q-text">How do you install FastAPI and its recommended server?</div>
+            <div class="answer-body">
+                Aap terminal par pip package manager se normal execution installation run kar sakte hain:<br>
+                <div class="sketch-code">pip install fastapi
+pip install "uvicorn[standard]"</div>
+                Standard brackets parameters installing dependencies like WebSockets and dynamic reload libraries globally build kar dete hain.</div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="qa-card">
+            <div class="q-num">9.</div>
+            <div class="q-text">What does a minimal "Hello World" FastAPI application look like?</div>
+            <div class="answer-body">
+                Minimal FastAPI configuration script look strictly like this:<br>
+                <div class="sketch-code">from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/")
+def read_root():
+    return {"message": "Hello World"}</div>
+            </div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="qa-card">
+            <div class="q-num">10.</div>
+            <div class="q-text">What is the role of the `@app.get("/")` decorator in FastAPI?</div>
+            <div class="answer-body">
+                Yeh decorator FastAPI engine ko batata hai ki jab bhi client HTTP GET request triggers karega root URL path `/` par, toh exact niche mapped function execution handle logic run process kare. Decorator maps routes to functional operations.</div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="qa-card">
+            <div class="q-num">11.</div>
+            <div class="q-text">What are path operations in FastAPI?</div>
+            <div class="answer-body">
+                Path Operations basically endpoints URLs paths are associated directly with HTTP request methods (GET, POST, PUT, DELETE). <br>
+                <strong>Matlab:</strong> `POST /users/register` ya `GET /items/{id}` path operations hain, jahan request hits logical action sequences run map structures design trigger karti hain.</div>
+        </div>
+
+        <!-- Q12 -->
+        <div class="qa-card">
+            <div class="q-num">12.</div>
+            <div class="q-text">What HTTP methods does FastAPI support as path operation decorators?</div>
+            <div class="answer-body">
+                FastAPI supports all standard RFC specifications HTTP methods decorators out of the box:<br>
+                <ul class="notes-list">
+                    <li>`@app.get()`, `@app.post()`, `@app.put()`, `@app.delete()`</li>
+                    <li>`@app.patch()`, `@app.options()`, `@app.head()`, `@app.trace()`</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q13 -->
+        <div class="qa-card">
+            <div class="q-num">13.</div>
+            <div class="q-text">What is the `FastAPI()` application instance?</div>
+            <div class="answer-body">
+                `app = FastAPI()` basically main framework object container object instance hai jisse pure backend applications system, state variables, middlewares integration config, route files references mapping, and dynamic doc configs tie down hook rehte hain.</div>
+        </div>
+
+        <!-- Q14 -->
+        <div class="qa-card">
+            <div class="q-num">14.</div>
+            <div class="q-text">What is Starlette and what is FastAPI's relationship with it?</div>
+            <div class="answer-body">
+                Starlette ek extremely light-weight high performance toolkit engine toolkit libraries toolkit package hai. <br>
+                <strong>Relationship:</strong> FastAPI <span class="hl">Starlette ke top par wraps as an extension layer</span>. Routing systems, exception handlers logic, WebSocket pipelines directly Starlette engine manage karta hai, jabki validations, data formatting, serialization, auto documentation checks logic FastAPI extra add-on layer run karti hai.</div>
+        </div>
+
+        <!-- Q15 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">15.</div>
+            <div class="q-text">What is Pydantic and why is it fundamental to FastAPI?</div>
+            <div class="answer-body">
+                Pydantic Python data validations and parsing system library package hai. <br>
+                <strong>Matlab:</strong> Pydantic models request details inside schemas constraints structure format (String type checks, number validations). FastAPI uses Pydantic <span class="hl">natively to validate request bodies on incoming gates</span>, automatically rejecting data mismatches with clean client response alerts error status codes models.</div>
+        </div>
+
+        <!-- Q16 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">16.</div>
+            <div class="q-text">What is automatic interactive API documentation and which tools does FastAPI provide for it?</div>
+            <div class="answer-body">
+                FastAPI automatically parses internal route configurations methods schemas attributes and converts descriptions instantly into dynamic, runnable Web OpenAPI documentations without developers writing secondary documentation codes. It uses **Swagger UI** and **ReDoc** engines directly in background layers.</div>
+        </div>
+
+        <!-- Q17 -->
+        <div class="qa-card">
+            <div class="q-num">17.</div>
+            <div class="q-text">What is Swagger UI and what is ReDoc in the context of FastAPI?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Swagger UI:</strong> Interactive dashboard where you see API routes, expand structures, type inputs, click 'Try it out' to execute endpoints tests live inside browser directly.</li>
+                    <li><strong>ReDoc:</strong> Beautiful, static, clean looking three-panel UI documentation, highly preferred for publishing clean production design api specifications models layout guidelines.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q18 -->
+        <div class="qa-card">
+            <div class="q-num">18.</div>
+            <div class="q-text">What URL paths serve the auto-generated docs by default in FastAPI?</div>
+            <div class="answer-body">
+                FastAPI delivers dynamic Swagger web client assets interface natively at <span class="hl">`/docs`</span> URL endpoint path, and clean ReDoc interface directly at <span class="hl">`/redoc`</span>.</div>
+        </div>
+
+        <!-- Q19 -->
+        <div class="qa-card">
+            <div class="q-num">19.</div>
+            <div class="q-text">What is OpenAPI specification and how does FastAPI use it?</div>
+            <div class="answer-body">
+                OpenAPI specifications (OAS) REST APIs structures schemas definitions documents attributes boundaries define and structure karne ki global standard specs framework hai. FastAPI parse types hints models and auto complies OpenAPI schema schema JSON document inside `/openapi.json` to configure docs.</div>
+        </div>
+
+        <!-- Q20 -->
+        <div class="qa-card">
+            <div class="q-num">20.</div>
+            <div class="q-text">What does it mean that FastAPI provides "automatic data validation"?</div>
+            <div class="answer-body">
+                Iska matlab hai ki agar kisi end point route parameter `item_id: int` configured data types validation parameters list hai, and client passes `item_id="abcd"`, FastAPI routing check instantly intercept errors payload rejected blocks, returning dynamic clean JSON validation error `422 Unprocessable Entity` status. Devs do not write manually nested conditions variables parsing rules anymore.</div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 2 ==================== -->
+        <h2 id="sec2" class="section-heading">Section 2: Core Concepts</h2>
+
+        <h3 style="color: var(--marker-red); margin-top:15px; border-bottom: 1px dashed var(--pencil-gray); font-family: var(--heading-font); font-size:28px;">Type Hints and Validation</h3>
+
+        <!-- Q21 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">21.</div>
+            <div class="q-text">How does FastAPI use Python type hints?</div>
+            <div class="answer-body">
+                FastAPI Python modern type hinting mechanics (like `name: str`, `age: int`) ko multi utility tool lines parse execute karta hai:<br>
+                <ul class="notes-list">
+                    <li>Parsing incoming request query parameter values formats.</li>
+                    <li>Triggering Pydantic validations constraints checks.</li>
+                    <li>Compiling dynamic interactive OpenAPI models schemas automatically backend maps interfaces.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q22 -->
+        <div class="qa-card">
+            <div class="q-num">22.</div>
+            <div class="q-text">What happens if a request sends data that does not match the declared type hint?</div>
+            <div class="answer-body">
+                System bypass execution pathways, completely avoiding hits towards target function logic, and instantly triggers standardized detailed dynamic json error schema alerts payload back towards user client with <span class="hl">HTTP 422 standard status code checks</span> details.</div>
+        </div>
+
+        <!-- Q23 -->
+        <div class="qa-card">
+            <div class="q-num">23.</div>
+            <div class="q-text">What is a Pydantic model and how do you define one for FastAPI?</div>
+            <div class="answer-body">
+                Pydantic Model class objects are blueprints defining shape, schema validations constraints parameters fields metrics for request payloads structures.<br>
+                <div class="sketch-code">from pydantic import BaseModel
+
+class UserSchema(BaseModel):
+    id: int
+    username: str
+    email: str | None = None</div>
+            </div>
+        </div>
+
+        <!-- Q24 -->
+        <div class="qa-card">
+            <div class="q-num">24.</div>
+            <div class="q-text">What is the difference between a Pydantic model and a Python dictionary in the context of FastAPI?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Pydantic Model:</strong> Enforces strong type systems checks, auto dynamic parsing properties, dynamic model fields validations rules constraints.</li>
+                    <li><strong>Python Dictionary:</strong> Pure arbitrary key-value flat container holding no native runtime structural validation guarantees or static analyzer safety parameters.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q25 -->
+        <div class="qa-card">
+            <div class="q-num">25.</div>
+            <div class="q-text">How do you define optional fields in a Pydantic model?</div>
+            <div class="answer-body">
+                Standard modern Python approach uses pipe operator fallback `None` values patterns or `Optional` class type hints libraries:<br>
+                <div class="sketch-code">from typing import Optional
+# Method A (Modern Python 3.10+)
+description: str | None = None
+# Method B (Traditional Optional imports)
+description: Optional[str] = None</div>
+            </div>
+        </div>
+
+        <!-- Q26 -->
+        <div class="qa-card">
+            <div class="q-num">26.</div>
+            <div class="q-text">How do you set default values for fields in a Pydantic model?</div>
+            <div class="answer-body">
+                Simply assign parameters default inline evaluations configurations within class schemes properties:<br>
+                <div class="sketch-code">class Product(BaseModel):
+    name: str
+    price: float
+    is_active: bool = True # Default boolean lock is set</div>
+            </div>
+        </div>
+
+        <!-- Q27 -->
+        <div class="qa-card">
+            <div class="q-num">27.</div>
+            <div class="q-text">What is the `Field()` function from Pydantic and when would you use it?</div>
+            <div class="answer-body">
+                `Field()` function is used to declare granular validation constraints metrics, descriptions, default allocations, or formatting overrides directly inside Pydantic model fields definitions: <br>
+                <div class="sketch-code">price: float = Field(gt=0, description="Price must be greater than zero")</div>
+            </div>
+        </div>
+
+        <!-- Q28 -->
+        <div class="qa-card">
+            <div class="q-num">28.</div>
+            <div class="q-text">How does FastAPI handle nested Pydantic models?</div>
+            <div class="answer-body">
+                FastAPI recursively processes deep nested structured Pydantic models inside models configurations automatically. (e.g., A `User` model holding a field variable of custom type list of `Address` model sub schemas maps safely). Autodocs maps nested trees properly.</div>
+        </div>
+
+        <!-- Q29 -->
+        <div class="qa-card">
+            <div class="q-num">29.</div>
+            <div class="q-text">What validators does Pydantic provide and how can you create custom validators?</div>
+            <div class="answer-body">
+                Pydantic handles basic number validations natively, and supports dynamic complex checking parameters with `@field_validator` decorations wrappers classes:<br>
+                <div class="sketch-code">@field_validator('username')
+@classmethod
+def must_not_contain_spaces(cls, v: str) -> str:
+    if ' ' in v:
+        raise ValueError('No spaces allowed in username')
+    return v</div>
+            </div>
+        </div>
+
+        <!-- Q30 -->
+        <div class="qa-card">
+            <div class="q-num">30.</div>
+            <div class="q-text">What is data serialization and deserialization in the context of FastAPI?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Deserialization (Parsing):</strong> Conversion incoming request JSON string raw payloads maps into validated Python class model objects instances.</li>
+                    <li><strong>Serialization (Dumping):</strong> Conversion internal python application database models models outputs objects back to clean standard serializable JSON strings. FastAPI coordinates dumps through Pydantic's underlying model dump pathways.</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3 style="color: var(--marker-red); margin-top:15px; border-bottom: 1px dashed var(--pencil-gray); font-family: var(--heading-font); font-size:28px;">Parameters and Requests</h3>
+
+        <!-- Q31 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">31.</div>
+            <div class="q-text">What are path parameters in FastAPI? Give an example.</div>
+            <div class="answer-body">
+                Path parameters variables values are injected directly <span class="hl">within URL string endpoint path</span> templates structures segments:<br>
+                <strong>Example route:</strong> `/items/{item_id}`<br>
+                <div class="sketch-code">@app.get("/items/{item_id}")
+def get_item(item_id: int):
+    return {"item_id": item_id}</div>
+            </div>
+        </div>
+
+        <!-- Q32 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">32.</div>
+            <div class="q-text">What are query parameters in FastAPI? Give an example.</div>
+            <div class="answer-body">
+                Query parameters key-value specifications are dynamic options sent <span class="hl">at the end of URL path after `?` symbol separator</span>:<br>
+                <strong>Example URL:</strong> `/items/?limit=10&skip=2`<br>
+                <div class="sketch-code">@app.get("/items/")
+def query_items(limit: int = 10, skip: int = 0):
+    return {"limit": limit, "skip": skip}</div>
+            </div>
+        </div>
+
+        <!-- Q33 -->
+        <div class="qa-card">
+            <div class="q-num">33.</div>
+            <div class="q-text">How does FastAPI distinguish between a path parameter and a query parameter?</div>
+            <div class="answer-body">
+                Very simple logic thumb rule: <br>
+                <ul class="notes-list">
+                    <li>If parameter name is declared *inside URL path template strings* decorator route (e.g., `/{item_id}`), it is treated strictly as **Path Parameter**.</li>
+                    <li>If parameter name is declared inside function argument definitions but *not exists inside URL path template strings*, it is treated as **Query Parameter**.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q34 -->
+        <div class="qa-card">
+            <div class="q-num">34.</div>
+            <div class="q-text">How do you make a query parameter required vs optional?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Required:</strong> Declare function arguments without allocating default baseline fallback values: `q: str`.</li>
+                    <li><strong>Optional:</strong> Assign default parameters fallback inline definitions like: `q: str | None = None` or `q: str = "default_value"`.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q35 -->
+        <div class="qa-card">
+            <div class="q-num">35.</div>
+            <div class="q-text">What is a request body and how do you define one using a Pydantic model?</div>
+            <div class="answer-body">
+                Request body blocks hold raw complex transactional payload details sent inside HTTP request data packet structures. We define bodies models by passing Pydantic subclasses models parameters directly inside endpoint signatures definitions: <br>
+                <div class="sketch-code">@app.post("/users/")
+def create_user(user: UserSchema): # FastAPI parses JSON body to model
+    return {"username": user.username}</div>
+            </div>
+        </div>
+
+        <!-- Q36 -->
+        <div class="qa-card">
+            <div class="q-num">36.</div>
+            <div class="q-text">Can you use path parameters, query parameters, and request body together in a single endpoint? How does FastAPI know which is which?</div>
+            <div class="answer-body">
+                <span class="hl">Yes, completely possible!</span> FastAPI parses types definitions logic: Path variables map route template strings; standard scalar type hints (int, str) map query variables; and complex Pydantic BaseModel classes types are automatically processed as Request JSON Body payloads.</div>
+        </div>
+
+        <!-- Q37 -->
+        <div class="qa-card">
+            <div class="q-num">37.</div>
+            <div class="q-text">What is the `Query()` function and why would you use it instead of a plain type hint?</div>
+            <div class="answer-body">
+                `Query()` is used to enrich, document, and add validations rules to query parameters specifically: <br>
+                <div class="sketch-code">q: str | None = Query(default=None, min_length=3, max_length=50)</div>
+            </div>
+        </div>
+
+        <!-- Q38 -->
+        <div class="qa-card">
+            <div class="q-num">38.</div>
+            <div class="q-text">What is the `Path()` function and when would you use it?</div>
+            <div class="answer-body">
+                `Path()` serves similar utilities to `Query()`, but compiles validation constraints strictly for path parameters variables definitions (e.g., verifying `item_id` matches standard values limits):<br>
+                <div class="sketch-code">item_id: int = Path(ge=1, le=1000)</div>
+            </div>
+        </div>
+
+        <!-- Q39 -->
+        <div class="qa-card">
+            <div class="q-num">39.</div>
+            <div class="q-text">What is the `Body()` function?</div>
+            <div class="answer-body">
+                `Body()` function forces FastAPI engine to parse single scalar parameter types variables (which normally maps to Query values) straight from request JSON body block payload lines directly instead.</div>
+        </div>
+
+        <!-- Q40 -->
+        <div class="qa-card">
+            <div class="q-num">40.</div>
+            <div class="q-text">How do you add validation constraints like `min_length`, `max_length`, `ge`, `le` to parameters?</div>
+            <div class="answer-body">
+                Use helper imports `Query()`, `Path()`, or `Field()` structures within type definitions signatures allocations:<br>
+                <ul class="notes-list">
+                    <li>Strings checks: `min_length=3`, `max_length=20`</li>
+                    <li>Numbers checks: `ge` (greater than equal), `le` (less than equal), `gt` (greater than), `lt` (less than)</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3 style="color: var(--marker-red); margin-top:15px; border-bottom: 1px dashed var(--pencil-gray); font-family: var(--heading-font); font-size:28px;">Response Handling</h3>
+
+        <!-- Q41 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">41.</div>
+            <div class="q-text">What is a `response_model` in FastAPI and why is it useful?</div>
+            <div class="answer-body">
+                `response_model` property parameter is declared within decorator configuration lines level to define exact <span class="hl">output serialization schemas</span> format:<br>
+                <div class="sketch-code">@app.get("/user", response_model=UserOutSchema)</div>
+                <strong>Why useful?</strong> Automatically filters and strips out sensitive internal fields values variables (like `password_hash` column strings) from leaving backend responses gates securely, and validates outputs types.</div>
+        </div>
+
+        <!-- Q42 -->
+        <div class="qa-card">
+            <div class="q-num">42.</div>
+            <div class="q-text">What is the difference between `response_model` and the return type hint of the function?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li>`response_model` defines the schema FastAPI will use for serialization, data filtering, and documentation generation.</li>
+                    <li>The return type hint is purely for Python static analyzers (like mypy) and IDEs to understand what the code internally returns.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q43 -->
+        <div class="qa-card">
+            <div class="q-num">43.</div>
+            <div class="q-text">How do you set a custom HTTP status code for a response?</div>
+            <div class="answer-body">
+                Use `status_code` allocation directly inside decorators properties configurations configurations:<br>
+                <div class="sketch-code">@app.post("/items/", status_code=201) # or status.HTTP_201_CREATED</div>
+            </div>
+        </div>
+
+        <!-- Q44 -->
+        <div class="qa-card">
+            <div class="q-num">44.</div>
+            <div class="q-text">What is `JSONResponse` and when would you use it?</div>
+            <div class="answer-body">
+                `JSONResponse` is Starlette class container used to manually return customized JSON bodies payloads back to clients, bypass Pydantic default parsing filters entirely when sending custom response headers, or cookies maps setups.</div>
+        </div>
+
+        <!-- Q45 -->
+        <div class="qa-card">
+            <div class="q-num">45.</div>
+            <div class="q-text">How do you return different response formats (JSON, HTML, plain text, file)?</div>
+            <div class="answer-body">
+                Use explicit Response subclasses inside endpoint return operations structures:<br>
+                <ul class="notes-list">
+                    <li>HTML rendering: Return `HTMLResponse(html_content)`</li>
+                    <li>Files stream: Return `FileResponse(file_path)`</li>
+                    <li>Streaming: Return `StreamingResponse(generator_function)`</li>
+                    <li>Text formatting: Return `PlainTextResponse(text_content)`</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q46 -->
+        <div class="qa-card">
+            <div class="q-num">46.</div>
+            <div class="q-text">What is `response_model_exclude_unset` and when would you use it?</div>
+            <div class="answer-body">
+                Yeh config parameter, when set to `True`, ensures output serialization strips out model attributes which were never explicitly initialized or allocated values within returned datasets dictionaries to bypass blank null properties transfers.</div>
+        </div>
+
+        <h3 style="color: var(--marker-red); margin-top:15px; border-bottom: 1px dashed var(--pencil-gray); font-family: var(--heading-font); font-size:28px;">Dependency Injection</h3>
+
+        <!-- Q47 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">47.</div>
+            <div class="q-text">What is Dependency Injection in FastAPI?</div>
+            <div class="answer-body">
+                Dependency Injection (DI) is a structural pattern where endpoint functions state requirement modules dependencies are automatically resolved, initialized, and <span class="hl">injected directly inside function arguments</span> by the underlying framework. <br>
+                <strong>Matlab:</strong> Agar end points logic database session, user identity details or logger context operations verify rules checks execute lines parameters, we inject DI checks at function parameters.</div>
+        </div>
+
+        <!-- Q48 -->
+        <div class="qa-card">
+            <div class="q-num">48.</div>
+            <div class="q-text">How do you use the `Depends()` function?</div>
+            <div class="answer-body">
+                Import and wrap target dependency resolver method directly within endpoint parameters definitions list: <br>
+                <div class="sketch-code">def get_db(): ... # dependency target function
+
+@app.get("/items/")
+def read_items(db = Depends(get_db)): # injected database instance
+    return {"db": "connection resolved"}</div>
+            </div>
+        </div>
+
+        <!-- Q49 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">49.</div>
+            <div class="q-text">Give a practical example where dependency injection is useful in FastAPI.</div>
+            <div class="answer-body">
+                Sabse practical aur real-world use-case is **Database Session lifecycle Management** and **User Authentication Token checks**:<br>
+                We create `get_db` session generator, inject it using `Depends(get_db)` inside CRUD routes. When requests hits, session loads; operations execute; and once function terminates, dependency closes db safely automatically.</div>
+        </div>
+
+        <!-- Q50 -->
+        <div class="qa-card">
+            <div class="q-num">50.</div>
+            <div class="q-text">Can dependencies have their own dependencies (sub-dependencies)?</div>
+            <div class="answer-body">
+                <span class="hl">Yes, completely supported!</span> Dependency resolution forms dynamic DAG (Directed Acyclic Graph) trees structures. (e.g., Endpoint depends on `get_current_active_user`, which in turn depends on `get_db_session` dependency). FastAPI compiles and tracks dependencies chain calculations smoothly.</div>
+        </div>
+
+        <!-- Q51 -->
+        <div class="qa-card">
+            <div class="q-num">51.</div>
+            <div class="q-text">What are global dependencies and how do you declare them?</div>
+            <div class="answer-body">
+                Global dependencies execute checks uniformly across every route path of application cluster models configs. Declare global hooks directly on main app initialization configurations: <br>
+                <div class="sketch-code">app = FastAPI(dependencies=[Depends(verify_api_key)])</div>
+            </div>
+        </div>
+
+        <!-- Q52 -->
+        <div class="qa-card">
+            <div class="q-num">52.</div>
+            <div class="q-text">What is the `yield` keyword used for in FastAPI dependencies?</div>
+            <div class="answer-body">
+                `yield` is used to create generators properties boundaries for resources lifecycle handling inside dependencies setups:<br>
+                <div class="sketch-code">def get_db():
+    db = SessionLocal()
+    try:
+        yield db # returns connection and pauses execution
+    finally:
+        db.close() # executes cleanup teardown after response completes</div>
+            </div>
+        </div>
+
+        <!-- Q53 -->
+        <div class="qa-card">
+            <div class="q-num">53.</div>
+            <div class="q-text">How is dependency injection in FastAPI different from traditional DI frameworks like Spring?</div>
+            <div class="answer-body">
+                Traditional Spring frameworks rely on complex XML metadata sheets properties injections configurations systems or compile class decorator auto scan processes. FastAPI DI is highly local, intuitive python signature function driven, executes runtime on incoming requests dynamically and integrates fully with type annotations configurations checks.</div>
+        </div>
+
+        <h3 style="color: var(--marker-red); margin-top:15px; border-bottom: 1px dashed var(--pencil-gray); font-family: var(--heading-font); font-size:28px;">Async and Concurrency</h3>
+
+        <!-- Q54 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">54.</div>
+            <div class="q-text">What is the difference between `def` and `async def` for path operation functions in FastAPI?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>`async def`:</strong> Declares that this is an asynchronous coroutine. It runs directly on the single-threaded event loop. You must use `await` inside to yield execution during I/O block times.</li>
+                    <li><strong>`def`:</strong> Declares a synchronous endpoint. FastAPI automatically offloads its execution towards a <span class="hl">background thread pool thread threads</span>, so that blocking operations don't choke the primary async event loop process.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q55 -->
+        <div class="qa-card">
+            <div class="q-num">55.</div>
+            <div class="q-text">When should you use `async def` vs `def` for an endpoint?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Choose `async def`:</strong> When your operations use non-blocking database models (like asyncpg, motor drivers) or asynchronous HTTP requests (like httpx calls).</li>
+                    <li><strong>Choose `def`:</strong> When you use legacy synchronous ORMs (like classic SQLAlchemy, psycopg2) or CPU-bound heavy calculations operations which lack async engines.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q56 -->
+        <div class="qa-card">
+            <div class="q-num">56.</div>
+            <div class="q-text">What is `asyncio` and how does FastAPI leverage it?</div>
+            <div class="answer-body">
+                `asyncio` is standard Python library driving concurrent single-thread execution loops using coroutines tasks. FastAPI utilizes its event loops properties completely to handle massive connection concurrencies smoothly.</div>
+        </div>
+
+        <!-- Q57 -->
+        <div class="qa-card">
+            <div class="q-num">57.</div>
+            <div class="q-text">Does FastAPI run synchronous (`def`) endpoints in a thread pool?</div>
+            <div class="answer-body">
+                <span class="hl">Yes, completely true.</span> FastAPI runs sync `def` routes inside background thread pools thread groups to safeguard primary asyncio event loop. If thread pool did not execute, sync database calls would freeze every request in queue.</div>
+        </div>
+
+        <!-- Q58 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">58.</div>
+            <div class="q-text">What happens if you use blocking I/O inside an `async def` endpoint?</div>
+            <div class="answer-body">
+                Yeh sabse badi mistake hai distributed microservice design mein! <br>
+                <strong>Matlab:</strong> Agar aap `async def` function endpoint ke andar blocking sleep operation `time.sleep(10)` or blocking library execute karoge, toh <span class="rough-circle">event loop completely freeze ho jayega</span>. Backend standard operations pipelines block ho jayengi aur user requests queue mein lag jayengi waiting line state par until process releases blocking hooks. Always use non-blocking async operations (like `await asyncio.sleep(10)`).</div>
+        </div>
+
+        <!-- Q59 -->
+        <div class="qa-card">
+            <div class="q-num">59.</div>
+            <div class="q-text">What is the difference between concurrency and parallelism in the context of FastAPI?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Concurrency (Event Loop):</strong> Single process managing multiple tasks by switching context execution tasks during idle blocks (FastAPI async def coroutines execution lines). Like single cook handling multiple pans at once.</li>
+                    <li><strong>Parallelism (Multiprocessing):</strong> Running multiple hardware computing CPU cores simultaneously to execute separate processes tasks. Handled by launching Gunicorn/Uvicorn multi worker configs.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q60 -->
+        <div class="qa-card">
+            <div class="q-num">60.</div>
+            <div class="q-text">Can you use `await` inside a regular `def` function in FastAPI?</div>
+            <div class="answer-body">
+                <span class="hl">Nahi, strictly forbidden!</span> Python syntax levels enforce that `await` keyword expressions can strictly be invoked only inside functions declared using `async def` coroutines keywords lines. Calling it inside regular def triggers SyntaxError exceptions compiling scripts.</div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 3 ==================== -->
+        <h2 id="sec3" class="section-heading">Section 3: Comparisons and Trade-offs</h2>
+
+        <!-- Q61 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">61.</div>
+            <div class="q-text">What is the difference between FastAPI and Flask?</div>
+            <div class="answer-body">
+                <div class="diagram-container">
+                    <div class="diagram-title">Modern Web frameworks differences</div>
+                    <table class="sketchy-table">
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Flask Framework</th>
+                            <th>FastAPI Framework</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Model Base</strong></td>
+                            <td>Synchronous WSGI model web standard framework.</td>
+                            <td>Asynchronous ASGI modern performance framework.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Validation Tooling</strong></td>
+                            <td>Requires external manual plugins checks (WTForms, Marshmallow).</td>
+                            <td>Inbuilt schema validation engine using Pydantic.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Autodocumentation</strong></td>
+                            <td>Manual configurations setup dependencies docs properties needed.</td>
+                            <td>Fully automated instant dynamic Swagger web dashboards configurations.</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q62 -->
+        <div class="qa-card">
+            <div class="q-num">62.</div>
+            <div class="q-text">What is the difference between FastAPI and Django REST Framework?</div>
+            <div class="answer-body">
+                Django REST Framework (DRF) massive heavy batteries included design paradigm hold karta hai (integrated dynamic admin pages panel, built-in legacy active ORM migrations engines, massive features configurations models). FastAPI is highly decoupled, lightweight, focuses strictly on building high performance REST APIs interfaces, leaving database choice and migration tools selection fully custom modular to designers.</div>
+        </div>
+
+        <!-- Q63 -->
+        <div class="qa-card">
+            <div class="q-num">63.</div>
+            <div class="q-text">Why would you choose FastAPI over Flask for a new project?</div>
+            <div class="answer-body">
+                FastAPI project structures eliminate hours of repetitive manual data parsing validations coding. Instant type conversions, high request concurrency throughput processing, and 100% compliant Swagger UI docks save developers high testing efforts and speed up project lifecycles.</div>
+        </div>
+
+        <!-- Q64 -->
+        <div class="qa-card">
+            <div class="q-num">64.</div>
+            <div class="q-text">When might Flask or Django be a better choice than FastAPI?</div>
+            <div class="answer-body">
+                Flask or Django is better when dealing with legacy projects already dependent heavily upon WSGI configurations structures, or when building traditional monolithic multi-page apps (MPAs) using Jinja HTML server rendering schemas with direct django administrative tools databases panels hooks.</div>
+        </div>
+
+        <!-- Q65 -->
+        <div class="qa-card">
+            <div class="q-num">65.</div>
+            <div class="q-text">What is the difference between FastAPI and Express.js (Node.js) at a high level?</div>
+            <div class="answer-body">
+                Both are asynchronous framework models focusing heavily upon high concurrent request I/O bound processing pipelines. ExpressJS operates in JavaScript single thread engine ecosystems using traditional callbacks/promises sequences. FastAPI operates inside Python robust typed systems, utilizing Pydantic data modeling validations and out of the box doc creation panels seamlessly.</div>
+        </div>
+
+        <!-- Q66 -->
+        <div class="qa-card">
+            <div class="q-num">66.</div>
+            <div class="q-text">What is the difference between Uvicorn and Gunicorn? Can they be used together?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Uvicorn:</strong> ASGI server targeting high-speed async processing tasks execution pipelines. Excellent at async operations, lacks advanced multi process worker management controls.</li>
+                    <li><strong>Gunicorn:</strong> Robust WSGI process manager server designed exclusively to scale, monitor, and run multi worker servers processes on massive Linux infrastructure.</li>
+                </ul>
+                <strong>Yes! We can combine them:</strong> We run Gunicorn as process master manager controls, instructing its workers processes pipelines to instantiate and execute <span class="hl">Uvicorn worker classes internally</span> (`uvicorn.workers.UvicornWorker`). High process management + high async performance!</div>
+        </div>
+
+        <!-- Q67 -->
+        <div class="qa-card">
+            <div class="q-num">67.</div>
+            <div class="q-text">What is the difference between `Query()` and `Path()` in FastAPI?</div>
+            <div class="answer-body">
+                `Query()` metadata specifications are processed strictly for URL query parameters validations. `Path()` allocations strictly targets URL Path variables boundaries validations.</div>
+        </div>
+
+        <!-- Q68 -->
+        <div class="qa-card">
+            <div class="q-num">68.</div>
+            <div class="q-text">What is the difference between returning a `dict` and returning a Pydantic model from an endpoint?</div>
+            <div class="answer-body">
+                Returning Pydantic model triggers dynamic automated serialization formatting checks basis `response_model` definitions before sending JSON back. Returning plain dictionary skips serialization checks and sends keys parameters direct downstream unparsed.</div>
+        </div>
+
+        <!-- Q69 -->
+        <div class="qa-card">
+            <div class="q-num">69.</div>
+            <div class="q-text">What is the difference between `HTTPException` and returning a `JSONResponse` with an error status?</div>
+            <div class="answer-body">
+                `HTTPException` propagates exceptions triggers upwards so they can be parsed comfortably by global middleware/error handlers, maintaining unified error outputs structures. Returning `JSONResponse` manually returns a raw response directly, bypassing exception handler chains completely.</div>
+        </div>
+
+        <!-- Q70 -->
+        <div class="qa-card">
+            <div class="q-num">70.</div>
+            <div class="q-text">What is the difference between `Depends()` and manually calling a function inside an endpoint?</div>
+            <div class="answer-body">
+                Using `Depends()` instructs FastAPI dependency managers to handle caching mechanisms (ensuring single DB connection resolves per request loop even if referenced 5 times), handle mock overrides during testing, and populate Swagger OpenAPI specs docs. Manual functional calling bypasses framework utilities.</div>
+        </div>
+
+        <!-- Q71 -->
+        <div class="qa-card">
+            <div class="q-num">71.</div>
+            <div class="q-text">What is the difference between background tasks and Celery in FastAPI?</div>
+            <div class="answer-body">
+                FastAPI inbuilt `BackgroundTasks` run inside local event loop threads memory bounds (preferred for small async tasks like signup welcome emails dispatch). **Celery** is an external distributed massive task queue broker system (requires Redis/RabbitMQ brokers) used to process heavyweight asynchronous computing actions completely separate from main app memory space.</div>
+        </div>
+
+        <!-- Q72 -->
+        <div class="qa-card">
+            <div class="q-num">72.</div>
+            <div class="q-text">What is the difference between `response_model` and the return type hint of the function?</div>
+            <div class="answer-body">
+                `response_model` validates and filters returned payloads, removing properties absent in schemas configurations dynamically. Return type hint is purely standard static annotations aid for python code static analyzing tools (e.g. IDE autocomplete validations).</div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 4 ==================== -->
+        <h2 id="sec4" class="section-heading">Section 4: Practical and Scenario-based</h2>
+
+        <!-- Q73 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">73.</div>
+            <div class="q-text">How do you handle errors and exceptions in FastAPI?</div>
+            <div class="answer-body">
+                FastAPI integrates automated exceptions handlers mechanisms using `HTTPException` class directly inside functional pathways, or by writing custom global exception interception middlewares to unify validation errors outputs cleanly.</div>
+        </div>
+
+        <!-- Q74 -->
+        <div class="qa-card">
+            <div class="q-num">74.</div>
+            <div class="q-text">What is `HTTPException` and how do you use it?</div>
+            <div class="answer-body">
+                `HTTPException` is a specialized exceptions subclass module: <br>
+                <div class="sketch-code">from fastapi import HTTPException
+
+# Inside endpoint:
+if not item_exists:
+    raise HTTPException(status_code=404, detail="Item not found")</div>
+            </div>
+        </div>
+
+        <!-- Q75 -->
+        <div class="qa-card">
+            <div class="q-num">75.</div>
+            <div class="q-text">How do you create a custom exception handler in FastAPI?</div>
+            <div class="answer-body">
+                Register custom exception classes handlers globally on application container app objects:<br>
+                <div class="sketch-code">@app.exception_handler(CustomException)
+def custom_handler(request: Request, exc: CustomException):
+    return JSONResponse(status_code=400, content={"error": exc.message})</div>
+            </div>
+        </div>
+
+        <!-- Q76 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">76.</div>
+            <div class="q-text">How would you implement CORS (Cross-Origin Resource Sharing) in FastAPI?</div>
+            <div class="answer-body">
+                Cross-Origin errors block browser frontend interactions if frontend hits backend running on different port/domain names. We bypass blocks by integrating **CORSMiddleware** directly inside main app configuration checks:<br>
+                <div class="sketch-code">from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"], # frontend app URL
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)</div>
+            </div>
+        </div>
+
+        <!-- Q77 -->
+        <div class="qa-card">
+            <div class="q-num">77.</div>
+            <div class="q-text">What middleware is used to enable CORS and what parameters does it accept?</div>
+            <div class="answer-body">
+                Use `CORSMiddleware`. Key configuration parameters parameters include: `allow_origins` (origins allowed), `allow_methods` (GET, POST limits allowed), `allow_headers` (Auth headers limits allowed), and `allow_credentials` (cookies setups verification allowed).</div>
+        </div>
+
+        <!-- Q78 -->
+        <div class="qa-card">
+            <div class="q-num">78.</div>
+            <div class="q-text">How do you handle file uploads in FastAPI?</div>
+            <div class="answer-body">
+                Define endpoint parameters using types `File` and `UploadFile` to ingest dynamic file binary multi-part requests:<br>
+                <div class="sketch-code">@app.post("/upload")
+def upload_img(file: UploadFile = File(...)):
+    return {"filename": file.filename}</div>
+            </div>
+        </div>
+
+        <!-- Q79 -->
+        <div class="qa-card">
+            <div class="q-num">79.</div>
+            <div class="q-text">What are `File()` and `UploadFile` in FastAPI? What is the difference between them?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>`File()`:</strong> Form validation handler telling FastAPI to ingest raw multipart file binary stream directly into memory (not preferred for heavy files as it chokes RAM).</li>
+                    <li><strong>`UploadFile`:</strong> Highly optimized file handler class stream. Stores chunks in a temporary file on disk if file size exceeds memory boundaries, offers helpers parameters (filename, file metadata, content_type) and uses file-like stream objects methods (`read()`, `write()`).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q80 -->
+        <div class="qa-card">
+            <div class="q-num">80.</div>
+            <div class="q-text">How do you serve static files in FastAPI?</div>
+            <div class="answer-body">
+                Use `StaticFiles` package middleware from Starlette directly on app sub routes:<br>
+                <div class="sketch-code">from fastapi.staticfiles import StaticFiles
+app.mount("/static", StaticFiles(directory="static"), name="static")</div>
+            </div>
+        </div>
+
+        <!-- Q81 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">81.</div>
+            <div class="q-text">How do you organize a large FastAPI project using routers?</div>
+            <div class="answer-body">
+                Large project modular structures use **APIRouter** subclass to split route logic files across distinct directory folders cleanly.<br>
+                <strong>Matlab:</strong> Users endpoints register inside `routers/users.py`, product routes reside inside `routers/products.py`. Finally, we import and register routers inside root `main.py` app objects container.</div>
+        </div>
+
+        <!-- Q82 -->
+        <div class="qa-card">
+            <div class="q-num">82.</div>
+            <div class="q-text">What is `APIRouter` and how does it work?</div>
+            <div class="answer-body">
+                `APIRouter` is sub-application routing manager class. Create local router instances in modules and bind routes, prefixes, security parameters and dynamic schemas locally: <br>
+                <div class="sketch-code">router = APIRouter(prefix="/users", tags=["Users"])</div>
+            </div>
+        </div>
+
+        <!-- Q83 -->
+        <div class="qa-card">
+            <div class="q-num">83.</div>
+            <div class="q-text">How do you add a prefix and tags to a router?</div>
+            <div class="answer-body">
+                Simply declare route prefix parameters during router initialization definitions level: <br>
+                <div class="sketch-code">router = APIRouter(prefix="/items", tags=["Items Dashboard"])</div>
+                This groups all route paths under path prefix `/items` and logs routes cleanly inside dynamic OpenAPI Swagger dashboard lists under single common tags group.</div>
+        </div>
+
+        <!-- Q84 -->
+        <div class="qa-card">
+            <div class="q-num">84.</div>
+            <div class="q-text">How do you implement authentication in FastAPI?</div>
+            <div class="answer-body">
+                FastAPI handles auth dynamically using standard security helpers (like `HTTPBearer` or `OAuth2PasswordBearer`) injected inside endpoints function parameter fields using Depends() framework DI methods: <br>
+                <div class="sketch-code">def get_current_user(token: str = Depends(oauth2_scheme)): ...</div>
+            </div>
+        </div>
+
+        <!-- Q85 -->
+        <div class="qa-card">
+            <div class="q-num">85.</div>
+            <div class="q-text">What is OAuth2 password flow and how does FastAPI support it?</div>
+            <div class="answer-body">
+                OAuth2 password flow checks auth credentials (username + password) at login path, returning dynamic secure signature tokens (JWT). FastAPI provides direct classes configurations `OAuth2PasswordRequestForm` parsing login inputs, making standard flow setups highly fast.</div>
+        </div>
+
+        <!-- Q86 -->
+        <div class="qa-card">
+            <div class="q-num">86.</div>
+            <div class="q-text">What is the `OAuth2PasswordBearer` class?</div>
+            <div class="answer-body">
+                It's a security dependency helper class. Tell endpoint signature where login URL endpoint lies; the framework automatically intercepts incoming headers looking for `Authorization: Bearer <token>` strings payloads. If missing, raises HTTP 401 unauthenticated errors.</div>
+        </div>
+
+        <!-- Q87 -->
+        <div class="qa-card">
+            <div class="q-num">87.</div>
+            <div class="q-text">How would you integrate JWT (JSON Web Token) authentication with FastAPI?</div>
+            <div class="answer-body">
+                Create login route using `OAuth2PasswordRequestForm` ➔ Verify credentials against DB ➔ Encode payload claims to dynamic JWT token with signing keys (using PyJWT or python-jose libraries) ➔ Send token as JSON body response ➔ In subsequent routes, inject authentication dependencies to decode incoming tokens payloads using `OAuth2PasswordBearer` safely.</div>
+        </div>
+
+        <!-- Q88 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">88.</div>
+            <div class="q-text">How do you connect FastAPI to a database?</div>
+            <div class="answer-body">
+                Database integration in FastAPI commonly leverages modern ORM systems (like SQLAlchemy or Tortoise ORM). <br>
+                <strong>Matlab:</strong> Create engine link ➔ setup `SessionLocal` factories ➔ create dependency `get_db` yielding session instances ➔ use `Depends(get_db)` in routes to fetch open transactional context databases. <br>
+                <div class="sketch-code">def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()</div>
+            </div>
+        </div>
+
+        <!-- Q90 -->
+        <div class="qa-card">
+            <div class="q-num">89 & 90.</div>
+            <div class="q-text">What is SQLAlchemy and what ORM tools are commonly used with FastAPI?</div>
+            <div class="answer-body">
+                <strong>SQLAlchemy:</strong> Highly mature, extremely robust relational mapping database engine. Commonly integrated alongside FastAPI to represent database tables mappings. <br>
+                Other popular ORM tools includes: **SQLModel** (built by FastAPI creator, merges Pydantic and SQLAlchemy models together into single schema model), **Tortoise ORM** (native async-friendly python ORM mirroring Django ORM syntax), and **Prisma Client Python**.</div>
+        </div>
+
+        <!-- Q91 -->
+        <div class="qa-card">
+            <div class="q-num">91.</div>
+            <div class="q-text">What is Tortoise ORM and how is it different from SQLAlchemy for FastAPI?</div>
+            <div class="answer-body">
+                Tortoise ORM is designed with native asyncio async execution loop priorities from ground zero (built for async def routes cleanly). SQLAlchemy was traditionally synchronous WSGI based, requiring custom async sessions wrappers setups (`async_sessionmaker`) inside FastAPI to run asynchronous operations safely.</div>
+        </div>
+
+        <!-- Q92 & 93 -->
+        <div class="qa-card">
+            <div class="q-num">92 & 93.</div>
+            <div class="q-text">What is Alembic and how do you perform database migrations in a FastAPI project?</div>
+            <div class="answer-body">
+                Alembic is specialized databases structural schemas migrations utility tool designed specifically to sync codebase SQLAlchemy database class modifications with actual physical database tables structures.<br>
+                <strong>Why important:</strong> Developer modifies column inside `models.py` class ➔ runs `alembic revision --autogenerate` ➔ Alembic generates database schema update scripts ➔ runs `alembic upgrade head` to safely apply database structural updates safely inside production environments.</div>
+        </div>
+
+        <!-- Q94 & 95 -->
+        <div class="qa-card">
+            <div class="q-num">94 & 95.</div>
+            <div class="q-text">How do you run background tasks in FastAPI? What is `BackgroundTasks`?</div>
+            <div class="answer-body">
+                FastAPI has built-in helper class `BackgroundTasks` enabling asynchronous calculations/tasks to run in background after returning response JSON payload. <br>
+                <div class="sketch-code">@app.post("/register")
+def register(email: str, background_tasks: BackgroundTasks):
+    background_tasks.add_task(send_welcome_email, email) # schedules async run
+    return {"status": "User created, email scheduled"}</div>
+            </div>
+        </div>
+
+        <!-- Q96 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">96.</div>
+            <div class="q-text">How do you write tests for a FastAPI application?</div>
+            <div class="answer-body">
+                FastAPI integrates fully with test libraries like **pytest**. We create test cases using FastAPIs native API test client **TestClient** to mock real-world endpoint requests and assertions:<br>
+                <strong>Example test script:</strong><br>
+                <div class="sketch-code">from fastapi.testclient import TestClient
+from main import app
+
+client = TestClient(app)
+
+def test_read_main():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.json() == {"message": "Hello World"}</div>
+            </div>
+        </div>
+
+        <!-- Q97 -->
+        <div class="qa-card">
+            <div class="q-num">97.</div>
+            <div class="q-text">What is `TestClient` in FastAPI and which library does it come from?</div>
+            <div class="answer-body">
+                `TestClient` is programmatic mock HTTP runner utility. It is imported from standard Starlette module, utilizing python **httpx** libraries backend interfaces under the hood to mock client-server execution cycles.</div>
+        </div>
+
+        <!-- Q98 -->
+        <div class="qa-card">
+            <div class="q-num">98.</div>
+            <div class="q-text">How do you test an endpoint that requires authentication?</div>
+            <div class="answer-body">
+                FastAPI test clients mock authorizations using custom headers payloads passed directly inside test requests assertions calls, or by leveraging `app.dependency_overrides` dictionary keys setups to completely bypass real token validators during test execution loops.</div>
+        </div>
+
+        <!-- Q99 -->
+        <div class="qa-card">
+            <div class="q-num">99.</div>
+            <div class="q-text">How do you use environment variables and configuration management in FastAPI?</div>
+            <div class="answer-body">
+                Use **Pydantic Settings** library module to parse env configurations securely. Create `Settings` class extending base settings models configurations: <br>
+                <div class="sketch-code">from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    db_url: str
+    secret_key: str
+    class Config:
+        env_file = ".env"</div>
+            Framework parses variables automatically matching properties configurations keys types constraints.</div>
+        </div>
+
+        <!-- Q100 -->
+        <div class="qa-card">
+            <div class="q-num">100.</div>
+            <div class="q-text">How would you implement pagination in a FastAPI endpoint?</div>
+            <div class="answer-body">
+                We handle paginated lookups by implementing standard query parameters (like `limit` and `offset`) inside list fetching route operations signatures: <br>
+                <div class="sketch-code">@app.get("/items")
+def list_items(limit: int = 10, offset: int = 0, db: Session = Depends(get_db)):
+    return db.query(Item).offset(offset).limit(limit).all()</div>
+            </div>
+        </div>
+
+        <!-- Q101 & 102 -->
+        <div class="qa-card">
+            <div class="q-num">101 & 102.</div>
+            <div class="q-text">What is middleware in FastAPI and how do you create custom middleware?</div>
+            <div class="answer-body">
+                Middleware is a request-response interceptor wrapper running logic code before request reaches routes, and after route returns response maps. <br>
+                <strong>Custom Middleware Example:</strong><br>
+                <div class="sketch-code">@app.middleware("http")
+async def add_process_time_header(request: Request, call_next):
+    # logic before endpoint runs:
+    start_time = time.time()
+    response = await call_next(request) # calling endpoint
+    # logic after endpoint finishes:
+    process_time = time.time() - start_time
+    response.headers["X-Process-Time"] = str(process_time)
+    return response</div>
+            </div>
+        </div>
+
+        <!-- Q103 -->
+        <div class="qa-card">
+            <div class="q-num">103.</div>
+            <div class="q-text">How do you handle form data in FastAPI?</div>
+            <div class="answer-body">
+                Declare endpoint parameter variables wrapped in `Form` class targets (requires `python-multipart` installation pipelines) to ingest standard web HTML forms key-value datasets directly: <br>
+                <div class="sketch-code">@app.post("/login")
+def login(username: str = Form(...), password: str = Form(...)): ...</div>
+            </div>
+        </div>
+
+        <!-- Q104 -->
+        <div class="qa-card">
+            <div class="q-num">104.</div>
+            <div class="q-text">How do you implement WebSockets in FastAPI?</div>
+            <div class="answer-body">
+                Expose dedicated WebSocket endpoint paths mapping signatures using `WebSocket` parameter classes targets: <br>
+                <div class="sketch-code">@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    while True:
+        data = await websocket.receive_text()
+        await websocket.send_text(f"Message text was: {data}")</div>
+            </div>
+        </div>
+
+        <!-- Q105 -->
+        <div class="qa-card">
+            <div class="q-num">105.</div>
+            <div class="q-text">What are lifespan events (startup and shutdown) in FastAPI and how are they defined?</div>
+            <div class="answer-body">
+                Lifespan events manage resource setup and tear-down logic (like database connection pools loading/closing) around application lifecycle events. They are defined using `@asynccontextmanager` context managers decorators:<br>
+                <div class="sketch-code">@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup: Initialize db pooling
+    db.init_pool()
+    yield
+    # Shutdown: Clean pool connections
+    db.close_pool()</div>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 5 ==================== -->
+        <h2 id="sec5" class="section-heading">Section 5: Design and Architecture Basics</h2>
+
+        <!-- Q106 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">106.</div>
+            <div class="q-text">How do you structure a FastAPI project with multiple modules (recommended folder structure)?</div>
+            <div class="answer-body">
+                A clean, scalable enterprise-level FastAPI project folder layout: <br>
+                <div class="diagram-container" style="text-align: left;">
+                    <div class="diagram-title">Modular Folder Tree Blueprint</div>
+                    <pre style="font-family: monospace; font-size: 14px; color: #1e40af; line-height:1.2;">
+my_fastapi_app/
+├── app/
+│   ├── main.py              # Main entry application initialization
+│   ├── config.py            # Environment parameters config schemas
+│   ├── database.py          # Session engines, local connections setups
+│   ├── routers/             # Sub modules endpoints folders
+│   │   ├── users.py
+│   │   └── items.py
+│   ├── schemas/             # Pydantic input/output schemas (BaseModel)
+│   │   ├── user_schema.py
+│   │   └── item_schema.py
+│   ├── models/              # SQLAlchemy Database Models models blueprints
+│   │   ├── user_model.py
+│   │   └── item_model.py
+│   └── services/            # Custom business algorithms logic files
+│       ├── auth_service.py
+│       └── item_service.py
+├── .env                     # Local settings credentials sheet
+├── requirements.txt         # Active libraries versions dump
+└── alembic.ini              # Alembic configs parameters mapping sheets
+                    </pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q107 -->
+        <div class="qa-card">
+            <div class="q-num">107.</div>
+            <div class="q-text">What is the typical separation of concerns in a FastAPI project (routes, models, schemas, services)?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Routers (Controllers):</strong> Intercept incoming network paths, trigger authentication checks, call services logic, serialize outputs.</li>
+                    <li><strong>Schemas (Pydantic):</strong> Enforce incoming/outgoing data validation and serialization constraints formats rules.</li>
+                    <li><strong>Models (SQLAlchemy):</strong> Map logical database schemas directly to physical table rows structures.</li>
+                    <li><strong>Services:</strong> Pure decoupled Python functions handling core business rules calculations and workflows.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q108 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">108.</div>
+            <div class="q-text">What is the difference between a Pydantic schema and a database model (SQLAlchemy model) in project architecture?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Pydantic Schema:</strong> It is used for <span class="hl">runtime validation and data serialization</span> of request/response payloads. Lives in API layer memory.</li>
+                    <li><strong>SQLAlchemy Model:</strong> It is used for <span class="hl">ORM database mapping</span> to define database table structures and relationships. Lives in database layer memory.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q109 -->
+        <div class="qa-card">
+            <div class="q-num">109.</div>
+            <div class="q-text">How do you manage database sessions properly using dependency injection in FastAPI?</div>
+            <div class="answer-body">
+                We create generator helper methods utilizing `yield` keyword wrappers. Every endpoint requests thread pulls active database session from connection pool, performs writes operations, and safely triggers connection releases inside `finally` blocks when request lifecycle completes. No connection leaks!</div>
+        </div>
+
+        <!-- Q110 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">110.</div>
+            <div class="q-text">How would you design a simple CRUD REST API using FastAPI?</div>
+            <div class="answer-body">
+                Simple CRUD logic steps outline: <br>
+                <div class="sketch-code"># POST: Create entity
+@app.post("/items", status_code=201)
+def create_item(payload: ItemCreate, db = Depends(get_db)):
+    return item_service.add(db, payload)
+
+# GET: Fetch entity
+@app.get("/items/{id}")
+def read_item(id: int, db = Depends(get_db)):
+    return item_service.fetch(db, id)
+
+# PUT: Update entity
+@app.put("/items/{id}")
+def update_item(id: int, payload: ItemUpdate, db = Depends(get_db)):
+    return item_service.modify(db, id, payload)
+
+# DELETE: Destroy entity
+@app.delete("/items/{id}", status_code=204)
+def delete_item(id: int, db = Depends(get_db)):
+    item_service.remove(db, id)</div>
+            </div>
+        </div>
+
+        <!-- Q111 & 112 -->
+        <div class="qa-card">
+            <div class="q-num">111 & 112.</div>
+            <div class="q-text">What are tags and how do you handle versioning of APIs in FastAPI?</div>
+            <div class="answer-body">
+                <strong>Tags:</strong> Help logical groupings of related routes collections (e.g., tags=['User Settings']) visible within Swagger UI pages panels. <br>
+                <strong>Versioning:</strong> Safely handled by defining prefixes boundaries when mount routers endpoints or using path parameters strategies (e.g., mount `/v1` routes using API v1 routers, and `/v2` using API v2 routers separately).</div>
+        </div>
+
+        <!-- Q113 & 114 -->
+        <div class="qa-card">
+            <div class="q-num">113 & 114.</div>
+            <div class="q-text">How would you deploy a FastAPI application in production behind Nginx?</div>
+            <div class="answer-body">
+                In production: Run FastAPI utilizing Gunicorn server processes coordinator holding multi dynamic Uvicorn workers instances process to utilize multiple CPU cores ➔ Map Gunicorn processes ports (like internal port 8000) ➔ Bind **Nginx as Reverse Proxy** sitting on external port 80/443 checking SSL termination, forwarding valid traffic towards Gunicorn workers.</div>
+        </div>
+
+        <!-- Q115 -->
+        <div class="qa-card">
+            <div class="q-num">115.</div>
+            <div class="q-text">How do you dockerize a FastAPI application?</div>
+            <div class="answer-body">
+                Write a clean production-grade `Dockerfile` configuration script: <br>
+                <div class="sketch-code">FROM python:3.10-slim
+WORKDIR /code
+COPY ./requirements.txt /code/requirements.txt
+RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
+COPY ./app /code/app
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]</div>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 6 ==================== -->
+        <h2 id="sec6" class="section-heading">Section 6: Common Mistakes</h2>
+
+        <!-- Q116-120 Core Block -->
+        <div class="qa-card">
+            <div class="answer-body">
+                <div class="post-it post-it-mistake">
+                    <strong>116 to 120. Top Crucial Production Landmines ❌:</strong><br>
+                    <ul class="notes-list" style="color: #7f1d1d; margin-top: 5px;">
+                        <li><strong>116. Blocking inside `async def`:</strong> Calling synchronous functions or blocking libraries (e.g., `requests`, `time.sleep`) inside an `async def` function endpoint chokes the entire event loop. If it's a sync function, use `def` without `async` keyword so FastAPI offloads it to a thread pool.</li>
+                        <li><strong>117. New DB Sessions manually:</strong> Creating manually database connections `SessionLocal()` inside functions bypasses DI context manager rules, leaking connections and crashing the database under scale loads. Always use standard `Depends(get_db)` to cleanly open/close database connections.</li>
+                        <li><strong>118. Missing `await` triggers:</strong> Forgetting `await` before asynchronous calls inside `async def` routes results in coroutines not executing physically, returning un-awaited objects and leading to severe logic breakages.</li>
+                        <li><strong>119. Missing CORSMiddleware configuration:</strong> Skipping CORS configurations during startup blocks frontend apps running on different domains from fetching backend API data, showing red security console errors to users.</li>
+                        <li><strong>120. Returning Database Models directly:</strong> Returning database models directly from routes instead of using Pydantic schemas risks leaking sensitive fields (like password_hash) to public responses. Always define a safe `response_model` wrapper class.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 7 ==================== -->
+        <h2 id="sec7" class="section-heading">Section 7: Rapid Fire (Short One-Liners)</h2>
+        <div class="qa-card">
+            <div class="answer-body" style="font-size: 21px;">
+                <ul class="notes-list">
+                    <li><strong>121. Is FastAPI synchronous or asynchronous?</strong> Natively asynchronous supporting full async operations pipelines.</li>
+                    <li><strong>122. What does FastAPI use for data validation?</strong> Pydantic library models parsing rules.</li>
+                    <li><strong>123. What server is recommended to run FastAPI?</strong> Uvicorn ASGI server process.</li>
+                    <li><strong>124. What auto-generated documentation formats does FastAPI support?</strong> Swagger UI and ReDoc.</li>
+                    <li><strong>125. What Python version is the minimum for FastAPI?</strong> Python 3.8+ minimum.</li>
+                    <li><strong>126. What does ASGI stand for?</strong> Asynchronous Server Gateway Interface.</li>
+                    <li><strong>127. What does the `status_code=201` parameter mean in a POST endpoint?</strong> Successfully created resource status.</li>
+                    <li><strong>128. What library is `TestClient` based on?</strong> Starlette module utilizing Python **httpx** library.</li>
+                    <li><strong>129. Can FastAPI handle WebSocket connections?</strong> Yes, natively supports full duplex websocket channels.</li>
+                    <li><strong>130. What decorator is used for a GET request in FastAPI?</strong> `@app.get("/")`.</li>
+                    <li><strong>131. What module is used for database migrations with SQLAlchemy?</strong> Alembic migration scripts.</li>
+                    <li><strong>132. What is the default response format of FastAPI endpoints?</strong> application/json payload formats.</li>
+                    <li><strong>133. Is Pydantic a part of FastAPI or a separate library?</strong> Completely independent third-party Python parsing package library.</li>
+                    <li><strong>134. What does `Depends()` do?</strong> Declares and triggers Dependency Injection resolution.</li>
+                    <li><strong>135. What is the default URL for Swagger UI docs in FastAPI?</strong> Served natively at `/docs` path.</li>
+                </ul>
+            </div>
+        </div>
+
+        <p style="text-align: center; margin-top: 60px; font-family: var(--heading-font); font-size: 30px; color: var(--marker-red); font-weight: bold; transform: rotate(-0.5deg);">
+            ★ ★ ★ End of FastAPI & System Design Comprehensive Handwritten Revision Binder --- Good luck on your placements! ★ ★ ★
+        </p>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topper's Scanned Alembic Notes - 125 Qs Master Kit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Patrick+Hand&family=Schoolbell&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS RESET & VARIABLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --paper-bg: #fdfaf2;
+            --paper-line: #cfe2f3;
+            --margin-line: #fca5a5;
+            --blue-pen: #1e3a8a;
+            --red-marker: #c02626;
+            --pencil-gray: #374151;
+            --highlighter: rgba(254, 240, 138, 0.9);
+            --desk-bg: #cbd5e1;
+            --card-shadow: 0 10px 30px -5px rgba(0,0,0,0.1), 0 8px 12px -6px rgba(0,0,0,0.1);
+        }
+
+        .dark-study-mode {
+            --paper-bg: #2b2827;
+            --paper-line: #44403c;
+            --margin-line: #78716c;
+            --blue-pen: #93c5fd;
+            --red-marker: #f87171;
+            --pencil-gray: #e7e5e4;
+            --highlighter: rgba(234, 179, 8, 0.4);
+            --desk-bg: #1e1b18;
+            --card-shadow: 0 12px 30px rgba(0,0,0,0.6);
+        }
+
+        body {
+            background-color: var(--desk-bg);
+            font-family: 'Patrick Hand', cursive;
+            color: var(--pencil-gray);
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        /* LAPTOP SCREEN SPLIT LAYOUT */
+        .workspace {
+            max-width: 100%;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR LEFT PANEL */
+        .sidebar {
+            background: #ffffff;
+            border-right: 2px solid #e2e8f0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-dark {
+            background: #242427;
+            border-color: #3f3f46;
+            color: #f4f4f5;
+        }
+
+        .sidebar h2 {
+            color: #c02626;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            border-bottom: 2px dashed #c02626;
+            padding-bottom: 6px;
+            text-align: center;
+        }
+
+        .progress-container {
+            margin-bottom: 15px;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .sidebar-dark .progress-container {
+            background: #3f3f46;
+            border-color: #52525b;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #22c55e;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex-grow: 1;
+        }
+
+        .stack-title {
+            font-size: 0.95rem;
+            color: #4b5563;
+            margin-top: 8px;
+            margin-bottom: 2px;
+            padding-left: 6px;
+            border-left: 3px solid #2563eb;
+            font-weight: bold;
+        }
+
+        .sidebar-dark .stack-title {
+            color: #d1d5db;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            text-align: left;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.05rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: inherit;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #fef08a;
+            color: #854d0e;
+            transform: translateX(4px);
+        }
+
+        .sidebar-dark .nav-btn:hover, .sidebar-dark .nav-btn.active {
+            background: #eab308;
+            color: #1c1917;
+        }
+
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-action {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            font-family: 'Schoolbell', cursive;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-action:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-accent {
+            background: #ea580c;
+        }
+        .btn-accent:hover {
+            background: #c2410c;
+        }
+
+        /* NOTEBOOK MAIN WRAPPER */
+        .notebook-wrapper {
+            height: 100vh;
+            overflow-y: auto;
+            padding: 20px 30px;
+        }
+
+        .notebook-page {
+            background-color: var(--paper-bg);
+            min-height: calc(100vh - 40px);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            padding: 40px 40px 40px 110px;
+            background-image: 
+                radial-gradient(var(--paper-bg) 20%, transparent 20%),
+                radial-gradient(var(--paper-bg) 20%, transparent 20%),
+                linear-gradient(var(--paper-line) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 2.2rem;
+            line-height: 2.2rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .notebook-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 85px;
+            bottom: 0;
+            width: 2px;
+            border-left: 2px solid var(--margin-line);
+        }
+
+        .binder-holes {
+            position: absolute;
+            top: 30px;
+            left: 28px;
+            bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            height: calc(100% - 60px);
+        }
+
+        .hole {
+            width: 18px;
+            height: 18px;
+            background: #0f172a;
+            border-radius: 50%;
+            border: 2px solid #64748b;
+            box-shadow: inset 3px 3px 6px rgba(0,0,0,0.6);
+        }
+
+        .handwritten-red {
+            color: var(--red-marker);
+            font-family: 'Kalam', cursive;
+            font-weight: 700;
+            font-size: 1.55rem;
+            margin-top: 0.8rem;
+            margin-bottom: 0.4rem;
+            line-height: 2.2rem;
+            letter-spacing: -0.4px;
+            transform: rotate(-0.2deg);
+        }
+
+        .handwritten-blue {
+            color: var(--blue-pen);
+            font-family: 'Caveat', cursive;
+            font-weight: 600;
+            font-size: 1.5rem;
+            line-height: 2.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .highlight {
+            background: var(--highlighter);
+            border-radius: 12px 6px 14px 4px;
+            padding: 1px 6px;
+            display: inline;
+        }
+
+        .question-card {
+            margin-bottom: 3rem;
+            position: relative;
+            padding-bottom: 1.8rem;
+            border-bottom: 2px dashed rgba(148, 163, 184, 0.2);
+        }
+
+        .q-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background: #c02626;
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Schoolbell', cursive;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .checkbox-mastered {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #22c55e;
+        }
+
+        .sketch-diagram {
+            border: 2px solid var(--pencil-gray);
+            border-radius: 20px 12px 28px 14px/12px 28px 14px 20px;
+            background: rgba(255, 255, 255, 0.45);
+            padding: 15px;
+            margin: 1.2rem 0;
+            max-width: 580px;
+            display: block;
+        }
+
+        .sketch-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.15rem;
+            margin: 10px 0;
+        }
+
+        .sketch-table th, .sketch-table td {
+            border: 2px dashed var(--pencil-gray);
+            padding: 6px 12px;
+            text-align: left;
+        }
+
+        .sketch-table th {
+            background-color: rgba(0,0,0,0.05);
+            color: var(--red-marker);
+        }
+
+        .callout-sticky {
+            background: #fef08a;
+            border: 1px solid #facc15;
+            box-shadow: 5px 5px 10px rgba(0,0,0,0.1);
+            padding: 14px;
+            border-radius: 4px;
+            transform: rotate(-1deg);
+            max-width: 340px;
+            margin: 1.2rem 0;
+            color: #1e293b !important;
+            font-family: 'Caveat', cursive;
+            font-size: 1.35rem;
+            line-height: 1.6rem;
+        }
+
+        .callout-mistake {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #7f1d1d !important;
+            transform: rotate(0.8deg);
+        }
+
+        .callout-remember {
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            color: #0369a1 !important;
+            transform: rotate(-0.5deg);
+        }
+
+        .stamp-star {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fef08a;
+            border: 2px dashed #ca8a04;
+            color: #854d0e;
+            padding: 1px 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: 'Schoolbell', cursive;
+            transform: rotate(-1deg);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+
+        @media print {
+            body {
+                overflow: auto;
+                height: auto;
+            }
+            .sidebar, .notebook-wrapper {
+                height: auto;
+                overflow: auto;
+            }
+            .workspace {
+                display: block;
+                grid-template-columns: none;
+            }
+            .notebook-page {
+                box-shadow: none;
+                border: none;
+                background-color: white !important;
+                padding-left: 90px;
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="workspace">
+        <aside class="sidebar" id="sidebar">
+            <h2>📐 Alembic Migration Notes</h2>
+            <input type="text" id="search" class="search-box" placeholder="🔍 Search notes (e.g. env.py, revision, head)...">
+            
+            <div class="progress-container">
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                    <span>Revision Mastery:</span>
+                    <span id="progress-pct">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="nav-btn active" onclick="filterSection('all')">📚 Complete Notebook (125 Qs)</button>
+                <button class="nav-btn" onclick="filterSection('top20')">⭐ Top 20 Must-Know Targets</button>
+                
+                <div class="stack-title">📘 Section 1: Fundamentals</div>
+                <button class="nav-btn" onclick="filterSection('sec1')">&bull; Migration Basics & Files</button>
+
+                <div class="stack-title">📗 Section 2: Core Concepts</div>
+                <button class="nav-btn" onclick="filterSection('sec2')">&bull; Upgrade, Chains & `op`</button>
+
+                <div class="stack-title">📙 Section 3: Comparisons</div>
+                <button class="nav-btn" onclick="filterSection('sec3')">&bull; Frameworks & Trade-offs</button>
+
+                <div class="stack-title">📕 Section 4: Practical Scenarios</div>
+                <button class="nav-btn" onclick="filterSection('sec4')">&bull; Conflict Resolution & Branching</button>
+
+                <div class="stack-title">📒 Section 5: Architecture</div>
+                <button class="nav-btn" onclick="filterSection('sec5')">&bull; CI/CD & Structure Best Practices</button>
+
+                <div class="stack-title">🛡️ Section 6: Pitfalls & Short</div>
+                <button class="nav-btn" onclick="filterSection('sec6')">&bull; Common Mistakes</button>
+                <button class="nav-btn" onclick="filterSection('sec7')">&bull; Rapid Fire One-Liners</button>
+            </nav>
+
+            <div class="controls">
+                <button class="btn-action" onclick="window.print()">🖨️ Export Scanned PDF</button>
+                <button class="btn-action btn-accent" onclick="toggleDarkStudyMode()">🌙 Late Night Study Mode</button>
+                <button class="btn-action" style="background:#22c55e;" onclick="markAllMastered()">✅ Mark All Mastered</button>
+            </div>
+        </aside>
+
+        <div class="notebook-wrapper">
+            <main class="notebook-page">
+                <div class="binder-holes">
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h1 class="handwritten-red" style="font-size: 2.4rem; border-bottom: 4px double var(--red-marker); display: inline-block; padding: 2px 15px;">
+                        Alembic Database Migration Blueprint
+                    </h1>
+                    <p class="handwritten-blue" style="font-size: 1.35rem; font-style: italic; color: #4b5563;">
+                        Topper's Personal Revision Scans &bull; Complete Fresh Hinglish Ledger
+                    </p>
+                </div>
+
+                <div id="questions-wrapper">
+                    </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const alembicDatabase = [
+            // SECTION 1: Basics / Fundamentals (1-20)
+            {
+                id: 1, sec: "sec1", top20: true,
+                q: "What is Alembic?",
+                a: "Alembic ek database migration tool hai jo Python ke SQLAlchemy ORM ke sath primary standard use hota hai.",
+                matlab: "Jaise Git code changes ka version control karta hai, bilkul waise hi Alembic tumhare database schema definitions (tables, columns) ke changes ko tracks aur version control karta hai.",
+                bullets: [
+                    "SQLAlchemy models me hone wale updates ko track karke unke continuous incremental raw SQL deployment scripts taiyar karta hai.",
+                    "Backend databases changes rollout aur rollback processes ko highly automated and painless bana deta hai."
+                ]
+            },
+            {
+                id: 2, sec: "sec1", top20: true,
+                q: "Why do we need Alembic when we already have SQLAlchemy?",
+                a: "SQLAlchemy models se tables toh bana deta hai (`db.create_all()`), lekin agar tum kisi model me naya column add karo ya purana type badlo, toh wo existing database structure ko modify nahi kar sakta.",
+                matlab: "Bina Alembic ke, tumhe ya toh manually database console me jaakar `ALTER TABLE` commands likhne padenge, ya fir data drop karke poori table dobara banani padegi, jo production me absolute disaster hai."
+            },
+            {
+                id: 3, sec: "sec1",
+                q: "What problem does Alembic solve in software development?",
+                a: "Alembic manual schema tracking aur hardcoded SQL alterations ke pain points ko completely khatam karta hai.",
+                bullets: [
+                    "Multi-developer teams me database schema alignment strictly consistent rakhta hai.",
+                    "Production servers par safely bina data lose kiye schema rollouts pipeline execute karne ki capability deta hai."
+                ]
+            },
+            {
+                id: 4, sec: "sec1", top20: true,
+                q: "What is a database migration?",
+                a: "Database migration ek programmatic managed process hai jiske zariye database structure/schema ko ek state (version) se dusri state me safely transition kiya jata hai.",
+                eg: "Socho tumne App version 1.0 se version 2.0 me upgrade kiya, aur ek naya feature ke liye users table me `phone_number` add hona hai - is automatic execution script ko hi database migration bolte hain.",
+                diagram: "migration_flow"
+            },
+            {
+                id: 5, sec: "sec1",
+                q: "Who created Alembic and what ecosystem does it belong to?",
+                a: "Alembic ko Mike Bayer ne banaya hai (jo SQLAlchemy ke bhi creator hain). Yeh pure Python SQL-toolkit ecosystem ka ek premium core part hai.",
+                remember: "Isliye iska synchronization SQLAlchemy models ke metadata ke sath seamless and tight rehta hai."
+            },
+            {
+                id: 6, sec: "sec1", top20: true,
+                q: "What is the relationship between Alembic and SQLAlchemy?",
+                a: "SQLAlchemy database models ke structure ka blueprint define karta hai (Python classes ke roop me), aur Alembic us blueprint ke structural changes ko compute karke real database layout me incrementally reflect karta hai.",
+                diagram: "migration_flow"
+            },
+            {
+                id: 7, sec: "sec1",
+                q: "Can Alembic be used without SQLAlchemy?",
+                a: "Ha, technically kiya ja sakta hai kyunki migration scripts me pure raw SQL operations run karne ke liye options open rehte hain.",
+                remember: "But, aisa karne se autogeneration feature (`--autogenerate`) poori tarah kaam nahi karega, kyunki autogeneration purely SQLAlchemy declarative models metadata comparisons par hi depend karta hai."
+            },
+            {
+                id: 8, sec: "sec1",
+                q: "What does the command `alembic init` do?",
+                a: "`alembic init` command tumhare active project root folder ke andar ek complete brand new migration environment setup stand up kar deta hai.",
+                eg: "alembic init alembic (Yeh root me 'alembic' directory aur configuration files compile kar dega)."
+            },
+            {
+                id: 9, sec: "sec1",
+                q: "What is the purpose of the `alembic.ini` file?",
+                a: "`alembic.ini` file migration environment ki primary configuration hub file hai.",
+                matlab: "Iske andar database connection configuration targets, trace log formatting variables, target file location pathways, aur multiple environment execution rules patterns set kiye jate hain.",
+                eg: "sqlalchemy.url = postgresql://user:pass@localhost/db_name"
+            },
+            {
+                id: 10, sec: "sec1",
+                q: "What is the `env.py` file in Alembic and what role does it play?",
+                a: "`env.py` ek Python script hai jo har migration run ke time execute hoti hai aur real database engines connection drivers setups coordinate karti hai.",
+                bullets: [
+                    "Isi file me SQLAlchemy models ka `Base.metadata` connect kiya jata hai autogeneration pipelines active karne ke liye.",
+                    "Online aur offline modes execution paths ki detailed configurations handles yahan predefined rehti hain."
+                ]
+            },
+            {
+                id: 11, sec: "sec1",
+                q: "What is the `versions/` directory in an Alembic project?",
+                a: "Yeh directory tumhare project ka version control room hai jahan saare historical individual migration delta scripts securely save hote hain.",
+                matlab: "Har ek layout modification action jo tum database pe generate karte ho, uski ek customized timestamped file is architecture container folder me save hoti chali jati hai."
+            },
+            {
+                id: 12, sec: "sec1",
+                q: "What is a revision in Alembic?",
+                a: "Revision database timeline ka ek unique chronological timestamp marker point ya savepoint hai.",
+                eg: "Revision ID: `a8b27c39d1e0` (Ek unique alphanumeric token code jisse database increments safely step-by-step track hote hain)."
+            },
+            {
+                id: 13, sec: "sec1",
+                q: "What is a migration script in Alembic?",
+                a: "Migration script ek auto or manually written Python file hai jo versions directory me baithti hai, jisme do specific methods `upgrade()` aur `downgrade()` defined hote hain.",
+                diagram: "revision_file"
+            },
+            {
+                id: 14, sec: "sec1",
+                q: "What command is used to create a new migration revision?",
+                a: "Naya state change script file track register karne ke liye standard revision command call run ki jati hai.",
+                eg: "alembic revision -m 'add_profile_table' (Ya autogenerate flag ke sath generate kiya jata hai)."
+            },
+            {
+                id: 15, sec: "sec1",
+                q: "What is the default directory structure created by `alembic init`?",
+                a: "Alembic init run karte hi project folder hierarchy cleanly organize ho jati hai.",
+                eg: "Structure:\n├── alembic.ini\n└── alembic/\n    ├── README\n    ├── env.py\n    ├── script.py.mako\n    └── versions/"
+            },
+            {
+                id: 16, sec: "sec1",
+                q: "How does Alembic track which migrations have been applied to a database?",
+                a: "Alembic target connected database ke andar ek private hidden internal tracker meta table automatically look up and maintain karta hai.",
+                matlab: "Is single cell tracking framework ke zariye backend engine bina application source code read kiye bhi instant detect kar leta hai ki live DB filhal kis precise version pe standing hai."
+            },
+            {
+                id: 17, sec: "sec1",
+                q: "What is the `alembic_version` table?",
+                a: "Yeh wahi single row meta table hai jo target database schemas tables me active rehti hai.",
+                bullets: [
+                    "Isme strictly EK column hota hai named `version_num`.",
+                    "Jo last successfully applied migration revision token string code ko hold rakhta hai."
+                ]
+            },
+            {
+                id: 18, sec: "sec1",
+                q: "What does the `revision` identifier look like in Alembic (format)?",
+                a: "Yeh standard hexadecimal or alphanumeric format mapping sequence random unique string token format me hota hai.",
+                eg: "`1a2b3c4d5e6f` (Typically a clean unique 12 character token string pattern)."
+            },
+            {
+                id: 19, sec: "sec1",
+                q: "How do you install Alembic?",
+                a: "Python environments terminal dependency package manager standard commands tool layers call se execute hota hai.",
+                eg: "pip install alembic"
+            },
+            {
+                id: 20, sec: "sec1",
+                q: "What Python versions does Alembic support?",
+                a: "Modern production architectures requirements standard compliance ke mutabik Alembic completely Python 3.7+ versions environments and systems pipelines matrix ko support karta hai."
+            },
+
+            // SECTION 2: Core Concepts (21-53)
+            {
+                id: 21, sec: "sec2",
+                q: "What is the difference between `upgrade()` and `downgrade()` functions in a migration script?",
+                a: "`upgrade()` instructions timeline parameters ko state advance karne me apply hoti hain, jabki `downgrade()` exactly reverse operational commands execute karke structural rollbacks perform karta hai.",
+                eg: "Inside script: upgrade() calls `op.add_column()`, then its symmetrical downgrade() block must call `op.drop_column()` configurations.",
+                diagram: "revision_file"
+            },
+            {
+                id: 22, sec: "sec2", top20: true,
+                q: "What does `alembic upgrade head` do?",
+                a: "Yeh command saare outstanding pending version code alteration files scans run karke database schema updates ko absolute latest upcoming operational savepoint tier state par push up kar deta hai.",
+                matlab: "Iska matlab, versions directory me jitne bhi naye files bache hain jo current version table me logged nahi hain, unke upgrade loops trigger ho jayenge step-by-step."
+            },
+            {
+                id: 23, sec: "sec2",
+                q: "What does `alembic downgrade -1` do?",
+                a: "Yeh command database layout version structural change sequence history ko strictly ek solid level backward step status roll back karta hai.",
+                eg: "Wipes out last applied migration metrics execution running dynamic downgrade block logic lines."
+            },
+            {
+                id: 24, sec: "sec2", top20: true,
+                q: "What does `head` mean in Alembic terminology?",
+                a: "`head` ka matlab hai tumhare migration revision chain timeline ka absolute latest, newest, upcoming version token node map point.",
+                remember: "Alembic upgrade head run karne par target schema code parity state framework completely capture kar leta hai tracking parameters parameters loops."
+            },
+            {
+                id: 25, sec: "sec2",
+                q: "What does `base` mean in Alembic terminology?",
+                a: "`base` represents absolute ground zero initialization point database timeline layout structure state parameters.",
+                matlab: "Iska matlab empty schema status position boundaries rules checks, jahan koi bhi table creation files models loaded nahi the."
+            },
+            {
+                id: 26, sec: "sec2",
+                q: "What is autogeneration in Alembic?",
+                a: "Autogeneration ek smart engine optimization system feature hai jo developer model modifications files code updates ko automation parse trees pipeline de deta hai.",
+                bullets: [
+                    "Saves us from writing boring repetitive manual tables definitions schema codes templates logs.",
+                    "Compares live database layout straight away against your current active SQLAlchemy metadata model file states."
+                ]
+            },
+            {
+                id: 27, sec: "sec2", top20: true,
+                q: "How does `alembic revision --autogenerate` work?",
+                a: "Alembic live targeted database schemas scan maps inspect karta hai, use check code structural parameters state context matching checks map model fields mapping layers variables se compare karta hai.",
+                bullets: [
+                    "If discrepancies detected (like a missing column in active DB vs fresh model properties), it constructs the operational codes automatically inside fresh files strings.",
+                    "Generates the final file code cleanly inside versions tracker room paths parameters workflows modules setups."
+                ]
+            },
+            {
+                id: 28, sec: "sec2", top20: true,
+                q: "What is the difference between manual migration scripts and autogenerated migration scripts?",
+                a: "Manual scripts inside parameters written code elements manually line-by-line using precise `op` operations, whereas autogenerated scripts are built entirely by algorithmic differential engine scans lookups profiles metrics.",
+                remember: "Autogenerate behaves like a helpful peer assistant but can miss complex triggers definitions or constraints adjustments - manual validation reviews are mandatory always before production execution lines!"
+            },
+            {
+                id: 29, sec: "sec2",
+                q: "What metadata does Alembic compare during autogeneration?",
+                a: "Compares primary indices settings definitions, columns constraints attributes configurations parameters rules trackers, table existence mappings, check constraints profiles, and column variable types updates.",
+                diagram: "migration_flow"
+            },
+            {
+                id: 30, sec: "sec2",
+                q: "What does the `target_metadata` variable in `env.py` refer to?",
+                a: "Yeh variable tumhare project ke primary core master declarative base meta repository mapping data registry pointers definitions context object link data collection ko point karta hai.",
+                eg: "target_metadata = Base.metadata links actual models configuration maps straight to migration engine workflows systems."
+            },
+            {
+                id: 31, sec: "sec2",
+                q: "What is the migration chain or revision chain in Alembic?",
+                a: "Yeh ek sequential directional timeline chain parameters arrays list map pattern trace path hai jo saare revision blocks savepoint identifiers ko linked tracking parameters order me structure setup organize karke rakhta hai.",
+                diagram: "revision_chain"
+            },
+            {
+                id: 32, sec: "sec2",
+                q: "How are migration revisions linked to each other?",
+                a: "Linked data tracking structure sequence list parameters pointers rules properties! Har ek script file header explicit declarations codes variables parameters carry karti hai point layers locks rules maps.",
+                bullets: [
+                    "Carries its personal target hash code identifier token string.",
+                    "Points backwards safely straight towards previous antecedent link token index using historical tracker pointers data configurations."
+                ],
+                diagram: "revision_chain"
+            },
+            {
+                id: 33, sec: "sec2", top20: true,
+                q: "What is the `down_revision` attribute in a migration file?",
+                a: "`down_revision` variable state value token target script ka backward linear linkage pointer path identity string indicator block data model format settings mapping parameters context checking system trace context indicator parameter checks variable hai.",
+                eg: "down_revision = '3c8e9b110a2f' (Yeh define karta hai ki current operation block execute hone se pehle is parent hash code script validation completion must block pipeline execute check runs rules checking targets parameters variables values checking logic loops metrics sets standard setups)."
+            },
+            {
+                id: 34, sec: "sec2",
+                q: "What happens if `down_revision` is set to `None`?",
+                a: "Alembic is unique parameter indicator parameter validation tracking block logic system instructions state patterns trace check ko pure system timeline architecture history baseline structural absolute initialization first node block marker identify kar lega (First Root node link pointer execution chain boundaries)."
+            },
+            {
+                id: 35, sec: "sec2",
+                q: "What is the `revision` attribute in a migration file?",
+                a: "Yeh variables tokens parameter current standalone migration file execution block identity unique alphanumeric hash validation registry token value properties maps carry coordinates sets logic lines setups parameters validations fields parameters checking systems paths options metrics tracking systems designs frames configurations options fields.",
+                eg: "revision = 'd4e5f6a7b8c9'"
+            },
+            {
+                id: 36, sec: "sec2",
+                q: "What is an offline migration in Alembic?",
+                a: "Offline migration operations run contexts variables processing loops metrics execute completely independent without creating real interactive live socket connections lines straight down targeting live physical database servers nodes checks profiles.",
+                bullets: [
+                    "Instead of triggering operations live, engine outputs string outputs script tracking commands raw SQL arrays blocks onto outputs text files parameters checking pipelines configurations setups styles."
+                ]
+            },
+            {
+                id: 37, sec: "sec2",
+                q: "What is an online migration in Alembic?",
+                a: "Online mode is standard target execution blueprint pipeline tracking methods establishing true operational database connectivity socket pools handles, transmitting migration command commands parameters values straight down directly to update real database engine structures frames patterns parameters.",
+                diagram: "migration_flow"
+            },
+            {
+                id: 38, sec: "sec2",
+                q: "What is the difference between offline mode and online mode in Alembic?",
+                a: "Offline mode compiles structure parameters logic instructions directly into flat standalone static raw SQL script sheets (`--sql` flag parameters configurations), online execution modifies databases active instances layout parameters immediately over runtime network lines.",
+                diagram: "table"
+            },
+            {
+                id: 39, sec: "sec2",
+                q: "What does `alembic current` show?",
+                a: "Queries and outputs the exact current dynamic version identifier token value stored inside the target active databse meta tracking repository systems (`alembic_version` checks execution marks tracking lines profiles setups)."
+            },
+            {
+                id: 40, sec: "sec2", top20: true,
+                q: "What does `alembic history` show?",
+                a: "Prints a chronological transaction log sequence mapping listing out all independent target revision migration files entries nested within versions tracker repository directory layout cleanly from start points up to head milestones checking pipelines.",
+                bullets: [
+                    "Shows human readable descriptions tags accompanying every alphanumeric version sequence markers checking options parameters."
+                ]
+            },
+            {
+                id: 41, sec: "sec2",
+                q: "What does `alembic heads` show?",
+                a: "Lists active terminating endpoints nodes available inside version scripts logs directories frameworks. Helps identify split branch situations maps directly tracking coordinates variables parameters options fields.",
+                remember: "Ideally should show strictly single individual hash code target block if chain has zero conflicts pipelines checks data."
+            },
+            {
+                id: 42, sec: "sec2", top20: true,
+                q: "What are Alembic operations (the `op` object)?",
+                a: "The `op` object is the unified transactional runtime operation proxy gateway engine token that provides internal methods routines to construct table changes parameters dynamically without writing verbose hard raw native SQL commands lines strings metrics.",
+                eg: "op.add_column('users', sa.Column('age', sa.Integer()))"
+            },
+            { id: 43, sec: "sec2", q: "What does `op.create_table()` do?", a: "Generates explicit structural database table layouts models configurations inside schema bounds metrics parameters tracking structures." },
+            { id: 44, sec: "sec2", q: "What does `op.drop_table()` do?", a: "Destroys absolute database table structures components completely including all nested row elements payloads data records indices validations parameters." },
+            { id: 45, sec: "sec2", q: "What does `op.add_column()` do?", a: "Appends fresh target attribute properties columns definitions straight targeting existing live database table matrices layouts maps checking metrics tracking loops options lines." },
+            { id: 46, sec: "sec2", q: "What does `op.drop_column()` do?", a: "Slices out and flushes specified columns variables straight from dynamic tables configurations models records data." },
+            { id: 47, sec: "sec2", q: "What does `op.alter_column()` do?", a: "Modifies type mappings settings definitions properties default constraints configurations or nullability limits boundaries rules straight onto active target columns parameters checks." },
+            { id: 48, sec: "sec2", q: "What does `op.create_index()` do?", a: "Builds fast performance tuning index index structures over select column elements rows arrays targets optimization paths checks metrics channels." },
+            { id: 49, sec: "sec2", q: "What does `op.create_foreign_key()` do?", a: "Enforces strict relational linkage boundaries constraints coordinating data coordination targets between distinct related schema tables records parameters checking rules parameters." },
+            {
+                id: 50, sec: "sec2",
+                q: "How do you run raw SQL inside an Alembic migration?",
+                a: "By leveraging the proxy engine direct statement execution command parameters hooks straight inside script upgrade methods parameters checking options loops layouts.",
+                eg: "op.execute('UPDATE users SET status = \\'active\\' WHERE registration_year = 2026;')"
+            },
+            { id: 51, sec: "sec2", q: "What is `op.execute()` used for?", a: "Executing custom raw complex query codes patterns modifications or operational database scripting sequences parameters adjustments where default proxy methods lack built-in macros hooks calculations." },
+            { id: 52, sec: "sec2", q: "What is a stamp in Alembic? What does `alembic stamp head` do?", a: "`alembic stamp` directly forces rewrites actions onto database metadata metrics trackers without compiling or executing structural transformation scripts operations commands, forcing row variables to arbitrary versions hashes.",
+                bullets: [
+                    "alembic stamp head jumps system status indicators straight to absolute newest points tags without editing existing physical hardware tables inside databases."
+                ]
+            },
+            { id: 53, sec: "sec2", q: "When would you use `alembic stamp` instead of `alembic upgrade`?", a: "When you manually sync schemas databases models elements out from band tracks using native database dump recoveries layers, or when setting up tracking logs systems over legacy schemas where data structures are already physically standing up matching model configurations parameters updates paths logs loops." },
+
+            // SECTION 3: Comparisons and Trade-offs (54-67)
+            {
+                id: 54, sec: "sec3", top20: true,
+                q: "What is the difference between Alembic and Django migrations?",
+                a: "Framework integration design paradigm splits models properties options checked lines metrics calculations workflows.",
+                bullets: [
+                    "Django migrations are fully baked directly into single framework system models core architectures tightly coupling all configurations variables properties styles.",
+                    "Alembic operates fully standalone modular tool parameter design setups, giving agile robust custom migrations pipelines management support to lightweight or multi-tier asynchronous frameworks (like FastAPI, Flask deployments ecosystem layouts)."
+                ],
+                diagram: "table"
+            },
+            { id: 55, sec: "sec3", q: "What is the difference between Alembic and Flyway?", a: "Flyway relies purely on organizing raw hard written custom sequential native SQL scripts blocks files layout mappings to version databases structures, whereas Alembic coordinates state management using pure scalable object structures python models files scripting parameters checks." },
+            { id: 56, sec: "sec3", q: "What is the difference between Alembic and Liquibase?", a: "Liquibase wraps configurations definitions inside heavy structured abstract formats templates like XML, YAML or JSON streams checks, Alembic lets programmers write clean object code structures parameters natively inside standard developer friendly python files workflows." },
+            { id: 57, sec: "sec3", q: "Alembic autogenerate vs. manually writing migration scripts — when would you choose each?", a: "Deploy autogenerate rules heavily during rapid early prototyping milestones when mapping common new data tables or basic text columns additions properties data sets lines loops. Shift to strict manual migration script design blocks when computing high security structural alterations data migrations or dropping non nullable fields over active rows tables parameters." },
+            { id: 58, sec: "sec3", q: "What is the difference between `alembic upgrade head` and `alembic upgrade +1`?", a: "upgrade head processes absolutely all outstanding version delta files up streams up to edge limits parameters, upgrade +1 executes precisely single standalone forward version increment step execution tracking loops cleanly tracking parameters calibrations checks." },
+            { id: 59, sec: "sec3", q: "What is the difference between `alembic downgrade base` and `alembic downgrade -1`?", a: "downgrade base wipes data tables layouts reversing states entirely back to ground zero absolute empty database configurations, downgrade -1 rolls back exactly single latest operational state migration step block variables options." },
+            { id: 60, sec: "sec3", q: "What is the difference between `alembic stamp` and `alembic upgrade`? [Reinforcement]", a: "upgrade runs the python transformation blocks script executing real physical column alterations steps inside tables, stamp purely rewrites hash tracking numbers digits inside meta version rows cell records skipping adjustments operations." },
+            {
+                id: 61, sec: "sec3", top20: true,
+                q: "Why use Alembic for migrations instead of dropping and recreating all tables?",
+                a: "Dropping tables destroys absolute all enterprise transactional historical production datasets records completely instantly in single passes.",
+                matlab: "Production environments me live business systems data elements locked hote hain. Alembic schema structure data layouts ko dynamic inject transform and alter karta hai bina touch kiye ya wipe kiye user credentials datasets records entries columns matrices grids parameters controls properties.",
+                diagram: "migration_flow"
+            },
+            {
+                id: 62, sec: "sec3", top20: true,
+                q: "What is the difference between schema migrations and data migrations?",
+                a: "Structural blueprint transformations vs inside database cell records operations payloads configurations options metrics checkboxes trackers.",
+                bullets: [
+                    "Schema migration changes data table layout architecture blueprints geometries (e.g. adding new VARCHAR columns fields definitions parameters checking steps).",
+                    "Data migration processes transformations straight over existing cells rows variables data records (e.g. encrypting user password strings inside rows or updating default states tokens columns structures logs checking parameters)."
+                ]
+            },
+            { id: 63, sec: "sec3", q: "Can Alembic handle data migrations? How?", a: "Ha! Perfectly managed inside custom written migration scripts upgrade scopes by utilizing direct op.execute parameters expressions loops queries or binding active context hooks data connections managers parameters straight over records payload grids." },
+            { id: 64, sec: "sec3", q: "What are the trade-offs of using autogenerate heavily versus writing manual migrations?", a: "Autogenerate speeds up baseline feature shipping metrics heavily but hazards undetected configuration omissions drops (like index configurations anomalies or field renames mis-evaluations). Manual guarantees absolute granular bulletproof execution safety controls over enterprise data structures profiles logs checking lines." },
+            { id: 65, sec: "sec3", q: "What is the difference between `op.alter_column()` and dropping and recreating a column?", a: "alter_column mutates target indices types attributes securely in place preserving data records lines, dropping plus recreating flushes all existing columns historical cell data points completely out from records blocks parameters values checks." },
+            { id: 66, sec: "sec3", q: "Online mode vs. offline mode — when would you use each? [Reinforcement]", a: "Use online mode for development sandboxes or typical automated CI/CD micro rollouts paths. Deploy offline mode (`--sql` script outputs generation) when enterprise database admins demand absolute manual query scanning verification passes before clear deployment permissions activate." },
+            { id: 67, sec: "sec3", q: "Why would you choose Alembic over raw SQL migration scripts?", a: "Alembic gives you programmatic database independence (the same Python migration script auto translates to Postgres dialect, MySQL dialect or SQLite rules flawlessly), keeping migration codes portable, reviewable, and unified parameters checks options." },
+
+            // SECTION 4: Practical and Scenario-Based (68-87)
+            {
+                id: 68, sec: "sec4",
+                q: "You cloned a project with Alembic configured. How do you set up the database from scratch?",
+                a: "Configure database connection indicators variables inside local template `alembic.ini` file paths rules, then fire terminal update instruction.",
+                eg: "alembic upgrade head maps entire architectural schemas structures elements straight down on fresh databases targets instantly parameters checking loops profiles."
+            },
+            {
+                id: 69, sec: "sec4", top20: true,
+                q: "You added a new column to your SQLAlchemy model. What steps do you follow to create and apply a migration?",
+                a: "A regular 3 step engineering workflow paradigm to update databases schemas layout controls configurations targets.",
+                bullets: [
+                    "Step 1: Save model modifications changes inside python codebase files checks metrics.",
+                    "Step 2: Generate dynamic migration delta file via autogenerate command loops: `alembic revision --autogenerate -m 'append_phone_field'` variables checking loops styles.",
+                    "Step 3: Execute adjustments instructions live to update database instances: `alembic upgrade head` processing paths parameters values metrics logs checking setups grids."
+                ]
+            },
+            {
+                id: 70, sec: "sec4", top20: true,
+                q: "An autogenerated migration is empty even though you changed a model. What could be wrong?",
+                a: "A classic junior backend developer configuration trap scenario in FastAPI/Flask deployments layers frameworks.",
+                bullets: [
+                    "Target metadata pointer inside `env.py` has completely missing model imports definitions: `target_metadata = None` or forgot importing models files scripts.",
+                    "The database engine connection URL is targeting an alternate incorrect database file sandbox context, showing false parity synchronization match states loops."
+                ],
+                mistake: "Always make sure all models files are imported explicitly inside env.py before triggering autogeneration runs!"
+            },
+            { id: 71, sec: "sec4", q: "You accidentally ran a migration that you didn't want. How do you undo it?", a: "Roll back target local state step immediately using downgrade parameters checks (`alembic downgrade -1`), verify physical database table structures reversion looks correct, then safely delete target script file from versions folder metrics loops structures checks." },
+            {
+                id: 72, sec: "sec4",
+                q: "Two developers on the same team created migration revisions at the same time. What problem can occur and how do you resolve it?",
+                a: "Triggers Multiple Heads Concurrency Error during merge passes because two distinct independent script files point backwards safely straight to identical down_revision code targets.",
+                bullets: [
+                    "Alembic pipeline locks up because tracking timelines split branches dynamically parameters rules checkers pipelines.",
+                    "Resolve securely by generating an explicit automated merge revision script node mapping parameters using merge utilities options."
+                ],
+                diagram: "revision_branches"
+            },
+            { id: 73, sec: "sec4", q: "What is a branch in Alembic and when does it occur?", a: "A split timeline fork inside version histories where multiple active revision files share identical down_revision parent targets anchors. Occurs frequently when parallel feature branches merge into main branch channels configurations.",
+                diagram: "revision_branches" },
+            { id: 74, sec: "sec4", q: "How do you merge two migration branches in Alembic?", a: "Trigger the internal merge directive tracking utility to combine terminal endpoints nodes back into single tracking head checkpoints rules.",
+                eg: "alembic merge -m 'merge_heads' hashA hashB compiles fresh converging bridge file node.",
+                diagram: "revision_branches" },
+            { id: 75, sec: "sec4", q: "What does `alembic merge` do?", a: "Creates a dedicated synthetic bridging migration file node whose explicit down_revision parameter points to multiple ancestral parent hashes concurrently, unifying branched timelines into standard tracks.",
+                diagram: "revision_branches" },
+            { id: 76, sec: "sec4", q: "What happens if you try to run `alembic upgrade head` and there are multiple heads?", a: "Aborts compile pass completely throwing error trace: `alembic.util.exc.CommandError: Branch has multiple bases/heads; specify a revision explicitly` metrics loops controls setups lines." },
+            { id: 77, sec: "sec4", q: "You need to rename a column. Can autogenerate detect this? If not, how do you handle it?", a: "Nahi! Autogenerate cannot automatically detect custom column renames safely; it interprets activity as dropping old fields name and injecting fresh column fields name, wiping data variables inside paths completely! Handle by opening file manually, refactoring text to explicit `op.alter_column(new_name=...)` statement maps checking protocols." },
+            {
+                id: 78, sec: "sec4", top20: true,
+                q: "You want to add a NOT NULL column to an existing table with data. What challenges arise and how do you solve them?",
+                a: "Adding static NOT NULL constraints over tables containing existing rows crashes database systems immediately because historical rows lack data values cells inputs.",
+                bullets: [
+                    "Step 1: Add column initially allowing optional NULL elements inside definitions loops checks.",
+                    "Step 2: Run data updates query `op.execute()` to inject default data variables placeholders across all blank historical cell entries records data points.",
+                    "Step 3: Modify column schema property to strictly enforce NOT NULL constraints using `op.alter_column()` configurations tracking parameters metrics hooks."
+                ],
+                tip: "An absolute favorite high probability senior/junior screening question! Master this 3-step lifecycle flow perfectly!"
+            },
+            { id: 79, sec: "sec4", q: "Your alembic_version table shows a revision that no longer exists in the versions/ folder. What do you do?", a: "The version database status metrics are out of sync code traces. Fix by calling stamp directive to reset database state targets safely straight onto closest valid standing revision script code file configurations (`alembic stamp target_hash`)." },
+            { id: 80, sec: "sec4", q: "How do you configure Alembic to connect to different databases for different environments?", a: "Refactor database URL extraction pipelines inside `env.py` to fetch dynamic parameters URLs strings out from environment configuration variables (`os.environ.get('DATABASE_URL')`) instead of hardcoding static configurations text labels strings templates inside alembic.ini files layers." },
+            { id: 81, sec: "sec4", q: "You need to populate a new table with seed data as part of a migration. How would you do this in Alembic?", a: "Utilize bulk operations insertion helper macros inside upgrade function blocks structures pipelines, passing dictionaries lists mappings parameters safely down wire configurations (`op.bulk_insert(table_object, [{'col': 'val'}])` structures controls)." },
+            { id: 82, sec: "sec4", q: "How do you test an Alembic migration before applying it to production?", a: "Launch temporary docker containers databases sandboxes, run complete migration upgrade paths up to head milestones, evaluate schema behaviors integrity metrics, and execute rollback down scripts back to check stability lines properties checked." },
+            { id: 83, sec: "sec4", q: "You need to change a column type from Integer to String. How do you write this migration?", a: "Open script, deploy alter column directive parameter modifications specifications loops: `op.alter_column('table', 'column', type_=sa.String(length=50))` checks validations metrics profiles maps." },
+            { id: 84, sec: "sec4", q: "A migration fails halfway through. What happens to the database state?", a: "Depends heavily on core database support engines characteristics guidelines. Advanced transactional systems (like PostgreSQL) wrap modifications inside transactions, executing complete clean rollbacks of schema alterations midway failure blocks. Non-transactional systems (like MySQL) leave schemas fractured half applied, requiring manual structural cleanup sweeps hooks traps structures." },
+            { id: 85, sec: "sec4", q: "How do you handle migrations when using Alembic in a CI/CD pipeline?", a: "Embed automated rollout commands triggers inside application container startup runner entry scripts files (`alembic upgrade head`) preceding host application bootstrap activation milestones pipelines guards parameters validations." },
+            { id: 86, sec: "sec4", q: "You want to squash multiple migration files into one. Is this possible in Alembic?", a: "Ha! Done by calling stamp base properties to clear indicators, deleting chaotic intermediate versions folder code blocks text sheets, and compiling a clean single combined migration consolidation block mapping current production schema configurations directly tracking variables parameters." },
+            { id: 87, sec: "sec4", q: "How do you generate an SQL script from Alembic migrations without applying them?", a: "Deploy standard offline migration parameters pipeline instructions passing explicit code command thresholds ranges markers (`alembic upgrade base:head --sql > structural_schema_output.sql`)." },
+
+            // SECTION 5: Design and Architecture Basics (88-99)
+            { id: 88, sec: "sec5", q: "Where should Alembic migration files be stored in a project repository?", a: "Kept inside standardized centralized system repository context folders nested straight alongside master code branches layouts (typically `/migrations` or `/alembic` configurations layouts tracking folder scopes)." },
+            {
+                id: 89, sec: "sec5", top20: true,
+                q: "Should migration files be committed to version control? Why?",
+                a: "Ha! Absolutely mandatory software architecture guidelines benchmark requirement loops configurations pipelines checks.",
+                bullets: [
+                    "Migration scripts trace system architecture development history variables timelines.",
+                    "Guarantees baki development team mates and automated staging servers instances deploy identical synchronized matching relational layouts structures seamlessly checks parameters."
+                ]
+            },
+            { id: 90, sec: "sec5", q: "How do you organize Alembic in a project that has multiple databases?", a: "Initialize multi environment multi layout structures setups using custom configuration templates models (like `alembic init --template multidb` framework profiles configurations parameters)." },
+            { id: 91, sec: "sec5", q: "What is the recommended workflow when multiple developers are working on migrations simultaneously?", a: "Pull master branches frequently before compiling fresh local revisions scripts, communicate naming schemas changes, and fix dynamic branches collisions using merge command macros before push routines activate loops tracking pipelines lines." },
+            { id: 92, sec: "sec5", q: "How does Alembic fit into a typical Flask or FastAPI project structure?", a: "Acts as a standalone background CLI utility service component, where database layout alterations track variables from repository directories completely decoupled from core fast server operational threads workflows parameters checks." },
+            {
+                id: 93, sec: "sec5", top20: true,
+                q: "What is Flask-Migrate and how does it relate to Alembic?",
+                a: "Flask-Migrate is a customized wrapper extension designed to blend Alembic's CLI tools experience straight inside standard Flask application command structures seamlessly.",
+                eg: "Brings simple commands shortcuts mapping `flask db migrate` or `flask db upgrade` running Alembic engines underneath data layers configurations."
+            },
+            { id: 94, sec: "sec5", q: "Can Alembic be used in a project that doesn't use Flask?", a: "Ha! Completely independent framework-agnostic Python package utility, running beautifully inside pure Python environments, FastAPI microservices apps, or arbitrary scripts pipelines workflows." },
+            { id: 95, sec: "sec5", q: "How should you handle environment-specific database URLs in Alembic configuration? [Reinforcement]", a: "Extract keys strings variables dynamically inside `env.py` using standard environment readers blocks like `os.environ.get()` parameters, completely keeping raw string credentials values passwords out from hard coded ini documents variables settings." },
+            {
+                id: 96, sec: "sec5", top20: true,
+                q: "Should you ever edit a migration file after it has been applied to production?",
+                a: "Nahi! Absolute strict architectural restriction guidelines boundary checks metrics.",
+                mistake: "Editing old historical applied version code records corrupts integrity chains references for team mates, triggering hard checksum mismatch failures and crashing production environments configurations tracking pipelines loops.",
+                remember: "If structural adjustments or repairs are required downstream, ALWAYS build and compile a fresh standalone next step revision script file to advance states forward safely panels."
+            },
+            { id: 97, sec: "sec5", q: "What is the best practice for naming migration revision messages?", a: "Use clean self documenting explicit contextual action descriptions strings tokens (e.g., `add_status_to_orders_table` or `modify_user_email_unique_constraint` specifications metrics controls)." },
+            { id: 98, sec: "sec5", q: "How do you handle migrations in a microservices architecture where each service has its own database?", a: "Each microservice repository package maintains its personal internal decoupled private Alembic environment context completely independent from sibling services systems architecture paths rules profiles." },
+            { id: 99, sec: "sec5", q: "Is it a good practice to include data migrations in the same file as schema migrations?", a: "Separate them out into isolated independent files streams if possible to isolate transactional schema risks variables from calculation heavy cell records manipulation steps safety boundaries setups tracks." },
+
+            // SECTION 6: Common Mistakes and Pitfalls (100-109)
+            {
+                id: 100, sec: "sec6", top20: true,
+                q: "What are the common things that autogenerate CANNOT detect?",
+                a: "Autogeneration scanning algorithms hold critical baseline visibility limits limitations boundaries benchmarks parameters checks rules.",
+                bullets: [
+                    "Cannot track custom column or table name alterations (interprets as drop + create actions metrics).",
+                    "Misses dynamic specific data type constraints changes (like some deep enum checks configurations or customized checks conditions depending on target RDBMS engines).",
+                    "Ignores separate standalone secondary custom schema spaces tables structures if unmapped inside parameters choices overrides."
+                ]
+            },
+            { id: 101, sec: "sec6", q: "What happens if you delete a migration file from the versions/ folder without downgrading first?", a: "Leaves database `alembic_version` state rows table pointing to an orphaned missing hash target code block, throwing errors locks next time upgrade scripts attempt passes checks loops metrics pipelines." },
+            { id: 102, sec: "sec6", q: "What mistakes can occur if target_metadata is not set correctly in env.py?", a: "Autogenerate engine scans fail to discover any models schemas blueprints data, compiling completely blank empty upgrade/downgrade methods code blocks functions despite massive database adjustments models updates workflows lines checking structures." },
+            { id: 103, sec: "sec6", q: "What happens if you manually modify the alembic_version table?", a: "Desynchronizes state mappings framework completely, forcing Alembic engine to skip pending version scripts or throw command errors execution crashes because historical continuity links break parameters targets." },
+            { id: 104, sec: "sec6", q: "Why is it dangerous to reorder or change the down_revision chain manually?", a: "Destroys graph topological sorting sequences capabilities inside engines paths, creating cyclic loop traps or broken nodes links that completely invalidate database upgrade history frameworks calculations models data sets lines." },
+            { id: 105, sec: "sec6", q: "What are common issues when running Alembic migrations on a production database?", a: "Long running table alterations locks block concurrent app queries triggering database saturation timeouts, or missing constraint checks fail over massive active cell arrays fields crashing live pipelines mid way workflows channels." },
+            { id: 106, sec: "sec6", q: "What error do you get when Alembic detects multiple heads, and how do you fix it? [Reinforcement]", a: "Throws CommandError identifying split version heads boundaries tracks setups. Fixed securely by running `alembic merge` to consolidate forks back into single tracking timelines pipelines lines checks." },
+            { id: 107, sec: "sec6", q: "What happens if you forget to import your models before autogeneration?", a: "Autogenerate engine compiles empty delta outputs files tracking zero code components because models classes were completely hidden from compiler initialization scan lookups lines maps hooks." },
+            { id: 108, sec: "sec6", q: "Why might alembic downgrade fail even if alembic upgrade succeeded?", a: "Because developers frequently forget to write corresponding rollback reverse instructions inside custom manual downgrade methods blocks, leaving them empty or throwing NotImplementedError tracks." },
+            { id: 109, sec: "sec6", q: "What are the risks of using op.execute() with raw SQL in migrations?", a: "Breaks database multi vendor independence portability contracts immediately (e.g. running explicit Postgres syntax crashes if testing suites run local memory SQLite blocks setups profiles lines metrics)." },
+
+            // SECTION 7: Rapid Fire (110-125)
+            { id: 110, sec: "sec7", q: "What command creates a new Alembic environment?", a: "`alembic init <directory_name>` initializes complete ecosystem environments pipelines paths checks structures loops." },
+            { id: 111, sec: "sec7", q: "What command generates a new revision?", a: "`alembic revision -m 'message'` compiles fresh timestamped version tracking code blocks text sheets targets." },
+            { id: 112, sec: "sec7", q: "What command applies all pending migrations?", a: "`alembic upgrade head` shifts database instances up to absolute newest matching version markers properties parameters." },
+            { id: 113, sec: "sec7", q: "What command rolls back the last migration?", a: "`alembic downgrade -1` reverses exactly single historical applied step migrations block tracking loops cleanly." },
+            { id: 114, sec: "sec7", q: "What command shows the current migration revision?", a: "`alembic current` extracts active alphanumeric version keys from databases tracking cell metadata grids parameters." },
+            { id: 115, sec: "sec7", q: "What command shows the migration history?", a: "`alembic history` logs continuous sequential listing maps of all script entries stored inside folder structures parameters." },
+            { id: 116, sec: "sec7", q: "What command shows all current heads?", a: "`alembic heads` captures terminating endpoint nodes active inside version folders maps tracking pipelines constraints." },
+            { id: 117, sec: "sec7", q: "What command merges two branch heads?", a: "`alembic merge <hashA> <hashB> -m 'merge'` consolidates timeline loops forks back safely parameters checks." },
+            { id: 118, sec: "sec7", q: "What table does Alembic create in the database?", a: "`alembic_version` hidden meta reference tracking rows table parameters controls validations." },
+            { id: 119, sec: "sec7", q: "What file contains the database connection URL for Alembic?", a: "`alembic.ini` file holds global baseline configurations variables mappings data channels strings." },
+            { id: 120, sec: "sec7", q: "What file contains the migration environment configuration logic?", a: "`env.py` script orchestrates execution loops connection pools hooks setups and metadata registrations lines data structures." },
+            { id: 121, sec: "sec7", q: "What object provides migration operations like create_table?", a: "The programmatic `op` operation proxy object provides direct database manipulation macros models metrics variables controls." },
+            { id: 122, sec: "sec7", q: "What flag enables autogeneration when creating a revision?", a: "`--autogenerate` flag compiler parameters trigger checks options fields trackers setups graphics." },
+            { id: 123, sec: "sec7", q: "Can Alembic detect table renames automatically?", a: "Nahi, treats operation as a separate drop table action plus next step fresh create table command lines safely parameters." },
+            { id: 124, sec: "sec7", q: "Can Alembic detect column renames automatically?", a: "Nahi, autogeneration requires manual code intervention to switch statements to explicit alter column macro adjustments inputs." },
+            { id: 125, sec: "sec7", q: "What does alembic stamp head do without running any migrations?", a: "Directly overwrites current version cells number straight to newest head hash digit value skipping actual script changes operations constraints maps checks." }
+        ];
+
+        const wrapper = document.getElementById('questions-wrapper');
+        const searchInput = document.getElementById('search');
+        let activeSectionFilter = 'all';
+
+        function loadRevisionState() {
+            const masteredKeys = JSON.parse(localStorage.getItem('mastered_alembic_vault_qs') || '[]');
+            masteredKeys.forEach(id => {
+                const el = document.getElementById(`chk-${id}`);
+                if (el) {
+                    el.checked = true;
+                    const card = document.getElementById(`card-${id}`);
+                    if (card) card.style.opacity = '0.75';
+                }
+            });
+            updateProgressPercentage();
+        }
+
+        function updateProgressPercentage() {
+            const checkboxes = document.querySelectorAll('.checkbox-mastered');
+            const checked = Array.from(checkboxes).filter(c => c.checked).length;
+            const pct = checkboxes.length > 0 ? Math.round((checked / checkboxes.length) * 100) : 0;
+            document.getElementById('progress-pct').innerText = `${pct}%`;
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+        }
+
+        function toggleMastered(id) {
+            const card = document.getElementById(`card-${id}`);
+            const chk = document.getElementById(`chk-${id}`);
+            let masteredKeys = JSON.parse(localStorage.getItem('mastered_alembic_vault_qs') || '[]');
+
+            if (chk.checked) {
+                if(card) card.style.opacity = '0.75';
+                if (!masteredKeys.includes(id)) masteredKeys.push(id);
+            } else {
+                if(card) card.style.opacity = '1';
+                masteredKeys = masteredKeys.filter(k => k !== id);
+            }
+            localStorage.setItem('mastered_alembic_vault_qs', JSON.stringify(masteredKeys));
+            updateProgressPercentage();
+        }
+
+        function toggleCheck(id) {
+            const chk = document.getElementById(`chk-${id}`);
+            if (chk) {
+                chk.checked = !chk.checked;
+                toggleMastered(id);
+            }
+        }
+
+        function markAllMastered() {
+            const checkboxes = document.querySelectorAll('.checkbox-mastered');
+            const masteredKeys = [];
+            checkboxes.forEach(chk => {
+                chk.checked = true;
+                const id = parseInt(chk.id.split('-')[1]);
+                const card = document.getElementById(`card-${id}`);
+                if(card) card.style.opacity = '0.75';
+                masteredKeys.push(id);
+            });
+            localStorage.setItem('mastered_alembic_vault_qs', JSON.stringify(masteredKeys));
+            updateProgressPercentage();
+        }
+
+        function getDiagramHTML(type) {
+            if (type === "migration_flow") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: SQLAlchemy Models vs Alembic Sync Architecture</div>
+                    <svg viewBox="0 0 520 150" style="width:100%; height:auto;">
+                        <rect x="15" y="45" width="130" height="70" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="25" y="75" font-family="Caveat" font-size="16" fill="var(--blue-pen)">SQLAlchemy Models</text>
+                        <text x="25" y="95" font-family="Courier" font-size="12" fill="gray">(Python Code Blueprints)</text>
+
+                        <path d="M 145,80 L 210,80" stroke="var(--red-marker)" stroke-width="2" marker-end="url(#arrow)"/>
+                        <circle cx="245" cy="80" r="35" fill="none" stroke="var(--red-marker)" stroke-width="2" stroke-dasharray="4,4"/>
+                        <text x="222" y="85" font-family="Schoolbell" font-size="14">Alembic Engine</text>
+
+                        <path d="M 280,80 L 345,80" stroke="var(--red-marker)" stroke-width="2" marker-end="url(#arrow)"/>
+                        <rect x="345" y="45" width="155" height="70" fill="var(--highlighter)" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <text x="355" y="75" font-family="Caveat" font-size="16" fill="#000">Physical Target DB</text>
+                        <text x="355" y="95" font-family="Courier" font-size="12" fill="var(--blue-pen)">(Live Table Layouts Altered)</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "revision_file") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Inside an Alembic Revision Script File</div>
+                    <div style="border: 2px dashed var(--pencil-gray); padding: 10px; border-radius: 6px; font-family: 'Courier New'; font-size:0.95rem; background:rgba(255,255,255,0.6); line-height:1.3rem;">
+                        revision = <span style="color: blue;">'a8b2c3d4e5f6'</span><br>
+                        down_revision = <span style="color: purple;">'7a8b9c0d1e2f'</span><br><br>
+                        def <span style="color: green; font-weight:bold;">upgrade()</span>:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;op.add_column(<span style="color: brown;">'users'</span>, sa.Column(<span style="color: brown;">'phone'</span>, sa.String()))<br><br>
+                        def <span style="color: red; font-weight:bold;">downgrade()</span>:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;op.drop_column(<span style="color: brown;">'users'</span>, <span style="color: brown;">'phone'</span>)
+                    </div>
+                </div>`;
+            }
+            if (type === "revision_chain") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Directed Version Control History Chain (DAG)</div>
+                    <svg viewBox="0 0 500 100" style="width:100%; height:auto;">
+                        <rect x="20" y="30" width="80" height="40" rx="5" fill="none" stroke="var(--pencil-gray)" stroke-width="2"/>
+                        <text x="30" y="55" font-family="Courier" font-size="12">Base (None)</text>
+                        
+                        <path d="M 100,50 L 150,50" stroke="var(--pencil-gray)" stroke-width="2"/>
+                        <rect x="150" y="30" width="80" height="40" rx="5" fill="none" stroke="var(--pencil-gray)" stroke-width="2"/>
+                        <text x="175" y="55" font-family="Courier" font-size="14" fill="var(--blue-pen)">v1_hash</text>
+
+                        <path d="M 230,50 L 280,50" stroke="var(--pencil-gray)" stroke-width="2"/>
+                        <rect x="280" y="30" width="80" height="40" rx="5" fill="none" stroke="var(--pencil-gray)" stroke-width="2"/>
+                        <text x="305" y="55" font-family="Courier" font-size="14" fill="var(--blue-pen)">v2_hash</text>
+
+                        <path d="M 360,50 L 410,50" stroke="var(--red-marker)" stroke-width="2"/>
+                        <rect x="410" y="30" width="80" height="40" rx="5" fill="var(--highlighter)" stroke="var(--red-marker)" stroke-width="2"/>
+                        <text x="430" y="55" font-family="Courier" font-size="14" font-weight="bold">Head (v3)</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "revision_branches") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Resolving Concurrency Split Branch Heads (Forks)</div>
+                    <svg viewBox="0 0 500 140" style="width:100%; height:auto;">
+                        <rect x="20" y="50" width="70" height="35" rx="4" fill="none" stroke="var(--pencil-gray)" stroke-width="2"/>
+                        <text x="35" y="72" font-family="Courier" font-size="13">Common</text>
+
+                        <path d="M 90,50 L 150,25" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <rect x="150" y="10" width="90" height="35" rx="4" fill="none" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <text x="160" y="32" font-family="Courier" font-size="12" fill="var(--blue-pen)">Dev_1_head</text>
+
+                        <path d="M 90,80 L 150,105" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <rect x="150" y="90" width="90" height="35" rx="4" fill="none" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <text x="160" y="112" font-family="Courier" font-size="12" fill="var(--blue-pen)">Dev_2_head</text>
+
+                        <path d="M 240,25 L 320,60" stroke="var(--red-marker)" stroke-width="1.5"/>
+                        <path d="M 240,105 L 320,80" stroke="var(--red-marker)" stroke-width="1.5"/>
+                        
+                        <rect x="320" y="50" width="160" height="40" rx="6" fill="var(--highlighter)" stroke="var(--red-marker)" stroke-width="2"/>
+                        <text x="330" y="75" font-family="Schoolbell" font-size="14" font-weight="bold">Merged Unified Head Node</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "table") {
+                return `
+                <div class="sketch-diagram">
+                    <table class="sketch-table">
+                        <thead>
+                            <tr>
+                                <th>Operational Dynamic</th>
+                                <th>Blueprint Architecture A</th>
+                                <th>Blueprint Architecture B</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Resource Access</td>
+                                <td>Programmatic state maps lookups</td>
+                                <td>Raw string direct query streams runs</td>
+                            </tr>
+                            <tr>
+                                <td>Pipeline Tracking</td>
+                                <td>Incremental tracking nodes chains</td>
+                                <td>Full table recreation drops actions</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>`;
+            }
+            return '';
+        }
+
+        function renderTemplateLayouts(items) {
+            wrapper.innerHTML = '';
+            if(items.length === 0) {
+                wrapper.innerHTML = '<p class="handwritten-blue" style="text-align:center; margin-top:2rem; font-size:1.6rem;">Zero notes match your query tokens! Try checking terms spelling rules.</p>';
+                return;
+            }
+
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `card-${item.id}`;
+
+                let stampHTML = item.top20 ? `<span class="stamp-star">🏆 Top 20 High-Probability Target</span>` : '';
+                let diagramHTML = item.diagram ? getDiagramHTML(item.diagram) : '';
+                
+                let bulletsHTML = '';
+                if (item.bullets && item.bullets.length > 0) {
+                    bulletsHTML = `<ul style="margin-left: 25px; margin-bottom: 10px; list-style-type: square; color: var(--blue-pen);">`;
+                    item.bullets.forEach(b => {
+                        bulletsHTML += `<li>${b}</li>`;
+                    });
+                    bulletsHTML += `</ul>`;
+                }
+
+                let calloutHTML = '';
+                if (item.tip) {
+                    calloutHTML += `<div class="callout-sticky">💡 <strong>Interview Blueprint Tip:</strong> ${item.tip}</div>`;
+                }
+                if (item.remember) {
+                    calloutHTML += `<div class="callout-sticky callout-remember">🔖 <strong>Remember Explicitly:</strong> ${item.remember}</div>`;
+                }
+                if (item.mistake) {
+                    calloutHTML += `<div class="callout-sticky callout-mistake">❌ <strong>Anti-Pattern Trap:</strong> ${item.mistake}</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="q-header">
+                        <input type="checkbox" class="checkbox-mastered" id="chk-${item.id}" onchange="toggleMastered(${item.id})">
+                        <span class="q-num">${index + 1}</span>
+                        <h3 class="handwritten-red" style="display:inline; vertical-align:middle; cursor:pointer;" onclick="toggleCheck(${item.id})">${item.q}</h3>
+                        ${stampHTML}
+                    </div>
+                    <div class="handwritten-blue" style="margin-left: 40px; margin-top: 5px;">
+                        <p style="margin-bottom: 8px;"><span class="highlight">${item.a}</span></p>
+                        ${item.matlab ? `<p style="margin-bottom:6px; font-style:italic;"><strong>Core Concept Breakdown:</strong> ${item.matlab}</p>` : ''}
+                        ${item.eg ? `<p style="margin-bottom:6px; font-family:'Schoolbell', cursive; color:#4b5563;"><strong>Practical Code / Scenario Anchor:</strong> <br><pre style="background:rgba(0,0,0,0.03); padding:8px; border-radius:4px; font-family:Courier, monospace; line-height:1.2rem; font-size:0.9rem; white-space:pre-wrap;">${item.eg}</pre></p>` : ''}
+                        ${bulletsHTML}
+                        ${diagramHTML}
+                        ${calloutHTML}
+                    </div>
+                `;
+                wrapper.appendChild(card);
+            });
+            loadRevisionState();
+        }
+
+        function filterSection(sectionId) {
+            activeSectionFilter = sectionId;
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const targetBtn = Array.from(document.querySelectorAll('.nav-btn')).find(b => {
+                if (sectionId === 'all' && b.innerText.includes('Complete')) return true;
+                if (sectionId === 'top20' && b.innerText.includes('Top 20')) return true;
+                return b.onclick.toString().includes(`'${sectionId}'`);
+            });
+            if (targetBtn) targetBtn.classList.add('active');
+
+            let filtered = alembicDatabase;
+            if (sectionId === 'top20') {
+                filtered = alembicDatabase.filter(item => item.top20);
+            } else if (sectionId !== 'all') {
+                filtered = alembicDatabase.filter(item => item.sec === sectionId);
+            }
+            renderTemplateLayouts(filtered);
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const token = e.target.value.toLowerCase();
+            let scopeData = alembicDatabase;
+
+            if (activeSectionFilter === 'top20') {
+                scopeData = alembicDatabase.filter(item => item.top20);
+            } else if (activeSectionFilter !== 'all') {
+                scopeData = alembicDatabase.filter(item => item.sec === activeSectionFilter);
+            }
+
+            const matched = scopeData.filter(item => {
+                return item.q.toLowerCase().includes(token) || 
+                       item.a.toLowerCase().includes(token) ||
+                       (item.matlab && item.matlab.toLowerCase().includes(token));
+            });
+            renderTemplateLayouts(matched);
+        });
+
+        function toggleDarkStudyMode() {
+            document.body.classList.toggle('dark-study-mode');
+            document.getElementById('sidebar').classList.toggle('sidebar-dark');
+        }
+
+        window.onload = function() {
+            renderTemplateLayouts(alembicDatabase);
+        }
+    </script>
+</body>
+</html>

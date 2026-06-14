@@ -1,0 +1,1137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning (ML) - Topper's Scanned Revision Notebook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Patrick+Hand&family=Architects+Daughter&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-bg: #fdfaf2;
+            --line-color: #e5dec9;
+            --margin-line: #ffa3b1;
+            --marker-red: #c21c1c;
+            --gel-blue: #1d4ed8;
+            --pencil-gray: #4b5563;
+            --highlight-yellow: rgba(253, 224, 71, 0.85);
+            --highlight-pink: rgba(244, 63, 94, 0.3);
+            --hand-font: 'Patrick Hand', cursive;
+            --heading-font: 'Caveat', cursive;
+            --doodle-font: 'Architects Daughter', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #2b2b2a;
+            font-family: var(--hand-font);
+            font-size: 20px;
+            color: var(--gel-blue);
+            line-height: 1.5;
+            padding: 20px 10px;
+        }
+
+        /* Sticky Action Header */
+        .top-action-bar {
+            max-width: 1000px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1c1c1b;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 101;
+        }
+
+        .top-action-bar h3 {
+            font-family: sans-serif;
+            font-size: 14px;
+            color: #d4d4d8;
+        }
+
+        .print-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            font-family: sans-serif;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .print-btn:hover {
+            background: #059669;
+            transform: scale(1.02);
+        }
+
+        /* Interactive Sticky Navigation Index Tabs */
+        .side-tabs {
+            position: fixed;
+            right: 15px;
+            top: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .tab-button {
+            background: #fbcfe8;
+            color: #9d174d;
+            padding: 10px 12px;
+            font-family: var(--hand-font);
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 5px 0 0 5px;
+            cursor: pointer;
+            box-shadow: -2px 2px 5px rgba(0,0,0,0.2);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transition: all 0.2s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .tab-button:hover {
+            transform: translateX(-5px);
+        }
+
+        .tab-blue { background: #bae6fd; color: #0369a1; }
+        .tab-green { background: #bbf7d0; color: #166534; }
+        .tab-yellow { background: #fef08a; color: #854d0e; }
+        .tab-purple { background: #e9d5ff; color: #6b21a8; }
+        .tab-orange { background: #fed7aa; color: #9a3412; }
+
+        /* Ruled Binder Page Layout */
+        .binder-page {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--paper-bg);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.45);
+            border-radius: 6px;
+            position: relative;
+            padding: 65px 40px 65px 100px;
+            background-image: linear-gradient(var(--line-color) 1px, transparent 1px);
+            background-size: 100% 28px;
+            overflow: hidden;
+        }
+
+        /* Margin Divider Line */
+        .binder-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 85px;
+            width: 2px;
+            height: 100%;
+            background-color: var(--margin-line);
+        }
+
+        /* Fiber Texture */
+        .binder-page::after {
+            content: '';
+            position: absolute;
+            top:0; left:0; width:100%; height:100%;
+            opacity: 0.05;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Binder Rings graphic */
+        .ring-binder {
+            position: absolute;
+            left: 18px;
+            top: 45px;
+            display: flex;
+            flex-direction: column;
+            gap: 55px;
+            z-index: 10;
+        }
+
+        .ring-binder .hole {
+            width: 24px;
+            height: 24px;
+            background: #2b2b2a;
+            border-radius: 50%;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.85), 1px 1px 1px rgba(255,255,255,0.45);
+        }
+
+        /* Custom Handdrawn Headers */
+        h1.notebook-title {
+            font-family: var(--heading-font);
+            color: var(--marker-red);
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 5px;
+            transform: rotate(-0.5deg);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .notebook-tagline {
+            font-family: var(--doodle-font);
+            color: var(--pencil-gray);
+            font-size: 15px;
+            text-align: center;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        h2.section-heading {
+            font-family: var(--heading-font);
+            color: var(--marker-red);
+            font-size: 35px;
+            margin-top: 55px;
+            margin-bottom: 25px;
+            border-bottom: 3px dashed var(--marker-red);
+            display: inline-block;
+            transform: rotate(-0.5deg);
+        }
+
+        /* QA Layout Card */
+        .qa-card {
+            margin-bottom: 40px;
+            position: relative;
+            page-break-inside: avoid;
+        }
+
+        .q-num {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 26px;
+            font-weight: bold;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .q-text {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 26px;
+            font-weight: bold;
+            display: inline;
+        }
+
+        .answer-body {
+            margin-top: 10px;
+            padding-left: 15px;
+            text-align: justify;
+        }
+
+        /* Handdrawn formatting helpers */
+        .hl {
+            background-color: var(--highlight-yellow);
+            padding: 2px 6px;
+            border-radius: 12px 5px 14px 4px / 4px 14px 5px 12px;
+            display: inline;
+        }
+
+        .hl-pink {
+            background-color: #fecdd3;
+            padding: 2px 6px;
+            border-radius: 8px 3px 10px 4px / 4px 10px 3px 8px;
+            display: inline;
+        }
+
+        .rough-circle {
+            border: 2px dashed #f43f5e;
+            border-radius: 46% 54% 40% 60% / 40% 60% 40% 60%;
+            padding: 1px 6px;
+            display: inline-block;
+            transform: rotate(-1deg);
+        }
+
+        .wavy-underline {
+            text-decoration: underline wavy #c21c1c;
+        }
+
+        /* Simple bullet list */
+        .bullet-items {
+            list-style: none;
+            margin: 10px 0 10px 15px;
+        }
+
+        .bullet-items li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 6px;
+        }
+
+        .bullet-items li::before {
+            content: "➔";
+            position: absolute;
+            left: 0;
+            color: var(--marker-red);
+            font-size: 15px;
+        }
+
+        /* Interactive Sticky Callout Boxes */
+        .sticky-box {
+            margin: 22px 0;
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 4px 5px 8px rgba(0,0,0,0.08);
+            font-size: 18px;
+            border-left: 6px solid transparent;
+            transform: rotate(0.4deg);
+            position: relative;
+        }
+
+        .sticky-box::before {
+            content: "📌";
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            font-size: 18px;
+        }
+
+        .sticky-tip {
+            background: #fffbeb;
+            border-left-color: #d97706;
+            color: #78350f;
+            transform: rotate(-0.5deg);
+        }
+
+        .sticky-mistake {
+            background: #fef2f2;
+            border-left-color: #ef4444;
+            color: #7f1d1d;
+            transform: rotate(0.8deg);
+        }
+
+        .sticky-remember {
+            background: #f0f9ff;
+            border-left-color: #0284c7;
+            color: #075985;
+            transform: rotate(-0.3deg);
+        }
+
+        .star-badge {
+            background: #fef3c7;
+            border: 1px dashed #d97706;
+            color: #b45309;
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            transform: rotate(-1.5deg);
+        }
+
+        /* Sketches Tables / Flows */
+        .sketchy-container {
+            background: #ffffff;
+            border: 2px solid var(--pencil-gray);
+            border-radius: 10px 14px 12px 15px / 14px 12px 15px 10px;
+            padding: 15px;
+            margin: 20px 0;
+            box-shadow: 2px 3px 6px rgba(0,0,0,0.04);
+            text-align: center;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .sketchy-title {
+            font-family: var(--doodle-font);
+            font-size: 14px;
+            color: var(--pencil-gray);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .sketchy-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--hand-font);
+        }
+
+        .sketchy-table th, .sketchy-table td {
+            border: 2px solid var(--pencil-gray);
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        .sketchy-table th {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 21px;
+            background: #fafaf7;
+        }
+
+        .sketch-flowchart {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 8px 0;
+        }
+
+        .sketch-box {
+            border: 2px solid var(--pencil-gray);
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            padding: 5px 10px;
+            background: #ffffff;
+            font-family: var(--heading-font);
+            font-size: 21px;
+            font-weight: bold;
+            color: var(--gel-blue);
+            text-align: center;
+        }
+
+        .sketch-arrow {
+            color: var(--marker-red);
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .divider-dots {
+            text-align: center;
+            margin: 45px 0;
+            color: var(--line-color);
+            font-size: 24px;
+            letter-spacing: 8px;
+            user-select: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+                font-size: 18px;
+            }
+            .binder-page {
+                padding: 40px 15px 40px 55px;
+            }
+            .binder-page::before {
+                left: 45px;
+            }
+            .ring-binder {
+                left: 5px;
+                gap: 40px;
+            }
+            .side-tabs {
+                display: none;
+            }
+            h1.notebook-title {
+                font-size: 32px;
+            }
+            h2.section-heading {
+                font-size: 24px;
+            }
+            .q-text, .q-num {
+                font-size: 21px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: #000;
+                padding: 0;
+            }
+            .top-action-bar, .side-tabs, .ring-binder {
+                display: none;
+            }
+            .binder-page {
+                box-shadow: none;
+                padding: 40px;
+                background-color: #fff;
+                background-image: none;
+            }
+            .binder-page::before {
+                display: none;
+            }
+            .hl {
+                background: none;
+                text-decoration: underline;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP CONTROL OPTIONS -->
+    <div class="top-action-bar">
+        <h3>📓 Topper's Scanned Machine Learning Interview Study Binder (175 High-Yield Sheets)</h3>
+        <button class="print-btn" onclick="window.print()">Print / Save as PDF 📄</button>
+    </div>
+
+    <!-- QUICK SECTION NAVIGATIONS -->
+    <div class="side-tabs">
+        <div class="tab-button" onclick="document.getElementById('sec1').scrollIntoView({behavior: 'smooth'})">ML Basics</div>
+        <div class="tab-button tab-blue" onclick="document.getElementById('sec2a').scrollIntoView({behavior: 'smooth'})">Algos & Cost</div>
+        <div class="tab-button tab-green" onclick="document.getElementById('sec2b').scrollIntoView({behavior: 'smooth'})">Regularisation</div>
+        <div class="tab-button tab-yellow" onclick="document.getElementById('sec2c').scrollIntoView({behavior: 'smooth'})">Evaluations</div>
+        <div class="tab-button tab-purple" onclick="document.getElementById('sec3').scrollIntoView({behavior: 'smooth'})">Comparisons</div>
+        <div class="tab-button tab-orange" onclick="document.getElementById('sec4').scrollIntoView({behavior: 'smooth'})">Preprocessing</div>
+        <div class="tab-button" onclick="document.getElementById('sec5').scrollIntoView({behavior: 'smooth'})">Scenarios</div>
+        <div class="tab-button tab-blue" onclick="document.getElementById('sec6').scrollIntoView({behavior: 'smooth'})">ML Pipelines</div>
+        <div class="tab-button tab-green" onclick="document.getElementById('sec7').scrollIntoView({behavior: 'smooth'})">Mistakes</div>
+        <div class="tab-button tab-orange" onclick="document.getElementById('sec8').scrollIntoView({behavior: 'smooth'})">One-Liners</div>
+    </div>
+
+    <!-- MAIN SCAN CONTAINER -->
+    <div class="binder-page">
+        <!-- Binder Ring Holes -->
+        <div class="ring-binder">
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        </div>
+
+        <h1 class="notebook-title">🧠 Machine Learning Interview Prep Sheets</h1>
+        <div class="notebook-tagline">Topper's Scanned Complete Revision Binder</div>
+
+        <!-- ==================== SECTION 1 ==================== -->
+        <h2 id="sec1" class="section-heading">Section 1: Basics & Core Fundamentals</h2>
+
+        <!-- Q1 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">1.</div>
+            <div class="q-text">What is Machine Learning?</div>
+            <div class="answer-body">
+                Machine Learning (ML) basically computer science ki ek branch hai jahan hum algorithms ko data se <span class="hl">seekhna (learn karna) sikhate hain</span>, bina unhe explicitly program kiye.<br>
+                <strong>Matlab yeh hai ki:</strong> Traditional programming mein hum Input + Rules likhte hain aur computer output deta hai. ML mein hum Input + Output (Data) computer ko dete hain, aur computer rules (pattern) khud generate karta hai.<br>
+                <strong>Real-Life Example:</strong> Email filters ko hazaaron spam aur non-spam emails dikhao, wo patterns (words like 'lottery', 'free') seekh kar naye emails ko automatically classify karne lagta hai.
+                <div class="sticky-box sticky-remember"><strong>Remember This 🔖:</strong> ML is all about pattern recognition. Input se parameters find out karke unseen data par predict karna is final ML objective.</div>
+            </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="qa-card">
+            <div class="q-num">2.</div>
+            <div class="q-text">What is the difference between Artificial Intelligence, Machine Learning, and Deep Learning?</div>
+            <div class="answer-body">
+                Dono terms nested collections hain:<br>
+                <ul class="bullet-items">
+                    <li><strong>Artificial Intelligence (AI):</strong> Broad picture hai, jismein machines ko intelligent banana target hai (chahe rules ho ya algorithms).</li>
+                    <li><strong>Machine Learning (ML):</strong> AI ka subset hai, jahan machines strictly <span class="hl">data se patterns seekhti hain</span> (Linear Regression, Decision Trees).</li>
+                    <li><strong>Deep Learning (DL):</strong> ML ka sub-subset hai, jo complex structures (neural networks) use karta hai human brain mimic karne ke liye (Images/Audio processing).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">3.</div>
+            <div class="q-text">What are the main types of Machine Learning?</div>
+            <div class="answer-body">
+                ML ko broad levels par hum teen types mein divide karte hain:<br>
+                <div class="sketchy-container">
+                    <div class="sketchy-title">ML Types Blueprint</div>
+                    <table class="sketchy-table">
+                        <tr>
+                            <th>Supervised Learning</th>
+                            <th>Unsupervised Learning</th>
+                            <th>Reinforcement Learning</th>
+                        </tr>
+                        <tr>
+                            <td>Input data ke sath features aur labels dono target mappings mapped hoti hain.</td>
+                            <td>Sirf raw unlabeled features data hota hai. No target variable mapping is present.</td>
+                            <td>Hit and trial system. Reward penalty feedback boundaries over agent seekhta hai.</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q4 & Q5 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">4 & 5.</div>
+            <div class="q-text">What is Supervised vs. Unsupervised Learning? Give examples.</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>Supervised:</strong> Humare paas <span class="hl">historical labels/answers are present</span>. Model features study karke labels predict karna seekhta hai. (e.g., Predicting house price basis area, email spam classification).</li>
+                    <li><strong>Unsupervised:</strong> Answers are completely missing. System parses structures to group identical points (Clustering). (e.g., customer segmentation, grouping articles by common topics).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q6-Q15 Fundamentals -->
+        <div class="qa-card">
+            <div class="q-num">6-15.</div>
+            <div class="q-text">Core Definitions (Reinforcement, Dataset, Features, Labels, Training, Prediction)</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>6. Reinforcement:</strong> Trial-error learning. Agent takes actions, gets points (Reward) or penalty (e.g., Chess bot, self-driving cars navigation).</li>
+                    <li><strong>7. Semi-Supervised:</strong> Mix dataset (thoda labeled data + heavy unlabeled data). e.g., Google Photos tagging faces, asks you to name a few, labels rest automatically.</li>
+                    <li><strong>8. Dataset:</strong> Historical collection of instances containing attributes rows features used to build model.</li>
+                    <li><strong>9 & 10. Features, Labels, Targets:</strong> Features are input parameters (size of flat, area). Label/Target is final output we predict (Price of flat).</li>
+                    <li><strong>11 & 12. Train vs Test:</strong> Splitting data (usually 80-20 ratio) keeps training separate from performance evaluation. Tests are strictly on unseen data to avoid overfitting.</li>
+                    <li><strong>13, 14 & 15. Models, Training, Predictions:</strong> Model is mathematical function containing weights. Training is mathematical weights adjustments on data. Predictions is generating outputs on new inputs using updated weights.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q16 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">16.</div>
+            <div class="q-text">What is the difference between a parameter and a hyperparameter?</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>Model Parameters:</strong> Model training ke waqt <span class="hl">khud seekhta hai (data se adjust hote hain)</span>. (e.g., slope $w$ aur intercept $b$ in Linear Regression, weights in NN).</li>
+                    <li><strong>Hyperparameters:</strong> Hum log <span class="hl">training shuru hone se pehle manually set karte hain</span>, algorithm optimization control karne. (e.g., learning rate $\alpha$, number of trees in Random Forest, K in KNN).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q17-Q19 Basics -->
+        <div class="qa-card">
+            <div class="q-num">17-19.</div>
+            <div class="q-text">Concept of Hypothesis & Objective functions</div>
+            <div class="answer-body">
+                <strong>Hypothesis:</strong> Ek mathematical equation approximation model ($h(x)$) jo inputs features ko predict labels par map karne ka optimal try karta hai. Objective is always to minimize performance loss errors.</div>
+        </div>
+
+        <!-- Q20 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">20.</div>
+            <div class="q-text">What is the difference between classification and regression?</div>
+            <div class="answer-body">
+                <div class="diagram-container">
+                    <div class="diagram-title">Classification vs Regression Mapping</div>
+                    <table class="sketchy-table">
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Classification Tasks</th>
+                            <th>Regression Tasks</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Output Type</strong></td>
+                            <td>Discrete Classes / Labels (Spam or Not Spam, Yes/No, Cat/Dog).</td>
+                            <td>Continuous Numeric quantities (Salary, Temperature, Price values).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Target Metrics</strong></td>
+                            <td>Precision, Recall, Accuracy, F1-Score.</td>
+                            <td>Mean Squared Error (MSE), R-squared ($R^2$), MAE.</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider-dots">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 2a ==================== -->
+        <h2 id="sec2a" class="section-heading">Section 2a: Algorithms, Loss Functions & Cost</h2>
+
+        <!-- Q21 & Q22 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">21 & 22.</div>
+            <div class="q-text">Linear Regression and Logistic Regression (Concepts)</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>Linear Regression:</strong> Ek straight fit line ($y = wx + b$) draw karta hai to predict continuous numerical values.<br>
+                    <strong>Matlab:</strong> Predicting target value using linear correlation lines.</li>
+                    <li><strong>Logistic Regression:</strong> <span class="rough-circle">Classification algorithm hai!</span> Regression line outputs ko **Sigmoid activation function** [$S(z) = \frac{1}{1 + e^{-z}}$] se pass karke values ko 0 and 1 probabilistic range boundaries par convert kar deta hai.<br>
+                    <strong>Use Case:</strong> Binary classification (e.g., customer churn predict, yes/no labels).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q23 -->
+        <div class="qa-card">
+            <div class="q-num">23.</div>
+            <div class="q-text">What is the difference between Linear and Logistic Regression?</div>
+            <div class="answer-body">
+                Linear Regression continuous scalar numeric values return karta hai, iska graph infinite ranges hit karta hai. Logistic Regression probability values return karta hai (bound strictly between 0 and 1), and is standard classification algorithm.</div>
+        </div>
+
+        <!-- Q24 & Q26 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">24 & 26.</div>
+            <div class="q-text">Decision Tree and Random Forest (Concepts)</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>Decision Tree:</strong> Yeh decision branches loops tree structures structure flow design karta hai. Root level nodes split hote hain to compute features impurity splits information gain parameters (Entropy / Gini impurity check parameters).</li>
+                    <li><strong>Random Forest:</strong> <span class="hl">Ensemble technique hai (Bagging)</span>. Multiple independent Decision Trees generate karta hai, aur results ka **voting/average mode** aggregate karke prediction error and variance reduce karta hai. Less prone to overfitting.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q25-Q36 Algorithms and techniques -->
+        <div class="qa-card">
+            <div class="q-num">25-36.</div>
+            <div class="q-text">Advanced Core ML Algorithms (KNN, Naive Bayes, SVM, K-Means Clustering, PCA)</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>KNN (K-Nearest Neighbors):</strong> Classify karta hai basis nearest neighborhood K instances majority votes (Lazy learner algorithm, calculates Euclidean distances). Choose K via square root of N or cross-validation curves.</li>
+                    <li><strong>Naive Bayes:</strong> Bayes probability theorem logic base. Calls "naive" because it strictly assumes all features are <span class="hl">completely independent</span> of each other.</li>
+                    <li><strong>SVM (Support Vector Machine):</strong> Creates an optimal boundary plane called **Hyperplane** maximizing separation margin limits between classes clusters. Uses Kernel tricks mapping non-linear points to higher dimensional scales safely.</li>
+                    <li><strong>K-Means Clustering:</strong> Unsupervised. Grouping unlabeled dataset into K clusters. Places initial centroids, calculates Euclidean distances, updates centroids iteratively until positions align stabilized. Find K using **Elbow method curves**.</li>
+                    <li><strong>PCA (Principal Component Analysis):</strong> Dimension reduction mathematical model. Projects correlated massive variables features space coordinates onto orthogonal directions (Principal Components) retaining maximum variance.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q37 & Q39 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">37 & 39.</div>
+            <div class="q-text">What is Gradient Descent and Learning Rate?</div>
+            <div class="answer-body">
+                Gradient Descent ek primary optimization algorithm hai jo ML model weights updates run karke loss curves minimize aur cost minimize targets handle karta hai.<br>
+                <strong>Learning Rate ($\alpha$):</strong> Yeh control parameter step parameter scaling metrics define karta hai. defines <span class="hl">how big/small step we take</span> towards minimum points convergence routes.<br>
+                <div class="sketchy-container">
+                    <div class="sketchy-title">Gradient Descent Optimization Valley</div>
+                    <div class="sketch-flowchart">
+                        <div class="sketch-box">High Learning Rate ($\alpha$ too big) ➔ Jump across / oscillate, never converges! ⚠️</div>
+                        <div class="sketch-arrow">➔</div>
+                        <div class="sketch-box">Low Learning Rate ($\alpha$ too small) ➔ Takes forever, hits local minima choke points! ⏳</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q40-Q44 Losses -->
+        <div class="qa-card">
+            <div class="q-num">40-44.</div>
+            <div class="q-text">Cost Functions & Loss metrics (Mean Squared Error, Cross-Entropy Loss)</div>
+            <div class="answer-body">
+                Loss calculates errors single instances. Cost is aggregate loss calculations over full dataset folds. Mean Squared Error [$\text{MSE} = \frac{1}{N}\sum(y - \hat{y})^2$] is regression baseline model loss. Cross-Entropy Loss evaluates classification probabilities divergence error outputs, penalizing extreme confidently wrong predictions. Batch gradient calculates over entire dataset; Stochastic (SGD) updates weights on every single sample; Mini-Batch optimizes balances by processing batches (e.g. size 32 or 64).</div>
+        </div>
+
+        <div class="divider-dots">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 2b ==================== -->
+        <h2 id="sec2b" class="section-heading">Section 2b: Overfitting, Underfitting & Regularization</h2>
+
+        <!-- Q45 & Q46 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">45 & 46.</div>
+            <div class="q-text">What is Overfitting vs. Underfitting?</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>Overfitting (High Variance):</strong> Model <span class="hl">data ko 'ratta' (memorize) maar leta hai</span>. Training data par super high accuracy output deta hai, par naye unseen test dataset par accuracy drastically crash ho jaati hai.<br>
+                    <strong>Matlab:</strong> Model noise aur training outliers patterns ko bhi seekh gaya.</li>
+                    <li><strong>Underfitting (High Bias):</strong> Model features patterns understand karne mein <span class="hl">fail ho gaya (too simple)</span>. Training aur testing dono datasets par high errors parameters outputs produce karta hai.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q47-Q48 -->
+        <div class="qa-card">
+            <div class="q-num">47 & 48.</div>
+            <div class="q-text">How to detect and prevent overfitting?</div>
+            <div class="answer-body">
+                <strong>Detection:</strong> Train accuracy aur Test accuracy curves are diverging. <br>
+                <strong>Prevention:</strong> Cross validation split structures setups, pruning trees in decision tree, Dropout, Early Stopping, adding more training data points, and applying **Regularizations (L1 / L2 penalties)**.</div>
+        </div>
+
+        <!-- Q49 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">49.</div>
+            <div class="q-text">What is Regularization in ML?</div>
+            <div class="answer-body">
+                Regularization ek technique hai jisme hum loss function ke sath ek <span class="hl">penalty term add kar dete hain</span>, jo larger weights coefficients variables value values shrink/penalize karke coefficients values control rakhti hai, taaki over-learning memory patterns memorize skip ho sake. Prevents overfitting.</div>
+        </div>
+
+        <!-- Q50-Q54 Regularizations and Dropout -->
+        <div class="qa-card">
+            <div class="q-num">50-54.</div>
+            <div class="q-text">Lasso vs Ridge & early stops features</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>L1 Regularization (Lasso):</strong> Adds absolute values weights magnitude penalty ($L1 \text{ penalty} = \lambda\sum|w_j|$). Shrinks non critical features weights strictly <span class="hl">to absolute 0</span>, acting natively as a robust Feature Selection model.</li>
+                    <li><strong>L2 Regularization (Ridge):</strong> Adds squared weights magnitude penalty ($L2 \text{ penalty} = \lambda\sum w_j^2$). Minimizes weights values closely down to 0, never absolute 0. Maintains overall features.</li>
+                    <li><strong>Dropout:</strong> Neural network regularizations strategy. Randomly deactivates neurons parameters connections flags on batch processing to prevent nodes co-dependencies.</li>
+                    <li><strong>Early Stopping:</strong> Stop training sessions immediately when validation validation losses stop optimizing further, saving models weights profiles.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q55 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">55.</div>
+            <div class="q-text">What is the Bias-Variance Tradeoff?</div>
+            <div class="answer-body">
+                Bias-Variance Tradeoff ek simple optimal balancing design rules guidelines scale hai. Hum complex high parameters models target karte hain, toh Bias (simplistic error validations) drop ho jata hai, par Variance (sensitivity to training data changes noise) exponentially rise hota hai. The optimal model is always the sweet spot minimizing overall generalized errors: <br>
+                <div class="sketch-code">Total Error = Bias^2 + Variance + Irreducible Noise</div>
+            </div>
+        </div>
+
+        <!-- Q56 Bias Variance characteristics -->
+        <div class="qa-card">
+            <div class="q-num">56.</div>
+            <div class="q-text">What is high bias and high variance?</div>
+            <div class="answer-body">
+                High Bias is a sign of highly simplistic mathematical models (underfitting, e.g., using linear regression straight line to fit a circle layout). High variance is a sign of overly complex models (overfitting, e.g., extreme high degree polynomial fitting every noise outlier point on training graphs).</div>
+        </div>
+
+        <div class="divider-dots">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 2c ==================== -->
+        <h2 id="sec2c" class="section-heading">Section 2c: Model Evaluation & Validation</h2>
+
+        <!-- Q57 & Q58 -->
+        <div class="qa-card">
+            <div class="q-num">57 & 58.</div>
+            <div class="q-text">Accuracy Metric & why it fails in imbalanced data</div>
+            <div class="answer-body">
+                Accuracy calculates correct outputs over overall targets: $[ \frac{TP + TN}{TP+TN+FP+FN} ]$. <br>
+                <strong>Why it fails:</strong> If you have a credit card fraud detection dataset holding 99% non-fraud cases and 1% fraud cases, an dummy dumb model predicting "Always Non-Fraud" gets 99% accuracy! But it detects 0% real frauds. Accuracy shatters on imbalanced data sets entirely.</div>
+        </div>
+
+        <!-- Q59 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">59.</div>
+            <div class="q-text">What is a Confusion Matrix?</div>
+            <div class="answer-body">
+                Confusion Matrix classification model prediction results outputs evaluation analysis grid matrix table hai:<br>
+                <div class="sketchy-container">
+                    <div class="sketchy-title">Confusion Matrix Grid</div>
+                    <table class="sketchy-table">
+                        <tr>
+                            <th>-</th>
+                            <th>Predicted POSITIVE</th>
+                            <th>Predicted NEGATIVE</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Actual POSITIVE</strong></td>
+                            <td style="color:#15803d; font-weight:bold;">True Positive (TP)</td>
+                            <td style="color:#b91c1c; font-weight:bold;">False Negative (FN) (Type II Error)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Actual NEGATIVE</strong></td>
+                            <td style="color:#b91c1c; font-weight:bold;">False Positive (FP) (Type I Error)</td>
+                            <td style="color:#15803d; font-weight:bold;">True Negative (TN)</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q60-Q63 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">60-63.</div>
+            <div class="q-text">What are Precision, Recall, and F1-Score?</div>
+            <div class="answer-body">
+                Classification target metrics: <br>
+                <ul class="bullet-items">
+                    <li><strong>Precision:</strong> Predicted positive models out of total, kitne sach mein positive nikle: $[ \frac{TP}{TP + FP} ]$. High precision is prioritized when FP is expensive (e.g. spam classifier).</li>
+                    <li><strong>Recall:</strong> Actual positive entries me se model kitne capture kar paaya: $[ \frac{TP}{TP + FN} ]$. High recall is prioritized when FN is deadly (e.g. cancer diagnosis, fraud check).</li>
+                    <li><strong>F1-Score:</strong> Harmonic Mean of Precision and Recall. Optimal balancing target: $[ 2 \times \frac{Precision \times Recall}{Precision + Recall} ]$.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q64-Q66 -->
+        <div class="qa-card">
+            <div class="q-num">64-66.</div>
+            <div class="q-text">ROC Curve, AUC and performance evaluation limits</div>
+            <div class="answer-body">
+                ROC (Receiver Operating Characteristic) curve plots **True Positive Rate (Recall)** against **False Positive Rate** ($FPR = \frac{FP}{FP+TN}$) across different classification probability thresholds checkpoints. AUC (Area Under Curve) measures the overall accuracy index. Ideal AUC score is 1.0 (perfect separable class classifications). 0.5 score means random guess classification efficiency.</div>
+        </div>
+
+        <!-- Q67 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">67.</div>
+            <div class="q-text">What is Cross-Validation?</div>
+            <div class="answer-body">
+                Cross validation ek robust validation technique hai. Data is split into subsets dynamically to verify performance reliability before launching models to real production metrics. <br>
+                <strong>K-Fold Cross-Validation:</strong> Data ko K partitions (folds) mein split kiya jata hai. Model is trained K times sequentially. Every run uses K-1 folds to train, and 1 remaining fold as the validation validation set. The final metric is the average performance score of all runs combined. Ensures zero training data split luck biases.</div>
+        </div>
+
+        <!-- Q68-Q72 Evaluation parameters -->
+        <div class="qa-card">
+            <div class="q-num">68-72.</div>
+            <div class="q-text">Regression validation parameters (R2 score, MAE, MSE)</div>
+            <div class="answer-body">
+                R-Squared ($R^2$) reflects how much percentage of variance in target variable is successfully mapped by model features (range 0 to 1). Mean Absolute Error (MAE) measures standard absolute errors average ($\frac{1}{N}\sum|y-\hat{y}|$). MAE is highly robust to outlier spikes, whereas MSE penalizes large errors heavily by squaring them.</div>
+        </div>
+
+        <div class="divider-dots">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 3 ==================== -->
+        <h2 id="sec3" class="section-heading">Section 3: Comparisons, Trade-offs & Model Balancing</h2>
+
+        <!-- Q73-Q88 Comparisons grids summaries -->
+        <div class="qa-card">
+            <div class="q-num">73-88.</div>
+            <div class="q-text">Comparisons Sheets & Algorithmic Trade-offs</div>
+            <div class="answer-body">
+                <div class="diagram-container">
+                    <div class="diagram-title">Core Comparative Trade-offs Blueprint</div>
+                    <table class="sketchy-table" style="font-size:15px;">
+                        <tr>
+                            <th>Algorithms / Concepts Comparisons</th>
+                            <th>Key Distinction Mechanics parameters</th>
+                            <th>When to prefer which strategy pathways</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Decision Tree vs Random Forest</strong></td>
+                            <td>DT is highly simplistic single estimator. RF uses multiple voting trees.</td>
+                            <td>Choose Random Forest always in real apps to bypass tree overfitting risks.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bagging vs Boosting</strong></td>
+                            <td>Bagging trains independent estimators in parallel (Random Forest). Boosting trains estimators sequentially (XGBoost) correcting previous errors.</td>
+                            <td>Choose Bagging for high variance models; choose Boosting for high bias models to push precision boundaries.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>KNN vs K-Means</strong></td>
+                            <td>KNN is Supervised lazy learning classification model. K-Means is Unsupervised clustering.</td>
+                            <td>Labels exist ➔ KNN. Finding hidden clusters groups in raw unlabelled dumps ➔ K-Means.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Normalization vs Standardization</strong></td>
+                            <td>Normalization rescales parameters strictly between [0, 1]. Standardization rescales around mean 0 with standard deviation 1.</td>
+                            <td>Normalize when features values have static bounds (e.g. image pixels); standardize when dealing with algorithms assuming Gaussian distributions (e.g. PCA, SVM, SGD).</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider-dots">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 4 ==================== -->
+        <h2 id="sec4" class="section-heading">Section 4: Data Preprocessing & Feature Engineering</h2>
+
+        <!-- Q89 & Q90 -->
+        <div class="qa-card">
+            <div class="q-num">89 & 90.</div>
+            <div class="q-text">Importance of Data Preprocessing & Cleaning</div>
+            <div class="answer-body">
+                Real world data is noisy, dirty, contains high missing cell values blocks, data duplicate discrepancies and incompatible ranges. Data preprocessing cleans input columns, handles invalid metrics so that machine learning algorithms mathematically process values properly without blowing weights calculations matrices. "Garbage In, Garbage Out!"</div>
+        </div>
+
+        <!-- Q91 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">91.</div>
+            <div class="q-text">How do you handle missing values in a dataset?</div>
+            <div class="answer-body">
+                We manage missing cell value rows utilizing key strategies:<br>
+                <ul class="bullet-items">
+                    <li><strong>Deletion:</strong> Remove rows/columns if missing counts are extremely low or if column data is completely non critical (risks data loss).</li>
+                    <li><strong>Imputation (Filling):</strong> Replace missing slots dynamically with numerical averages like **Mean/Median** (for continuous columns) or **Mode** (for categorical columns). For advanced cases, execute KNN or ML-based predictions to impute values.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q93 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">93.</div>
+            <div class="q-text">What is feature scaling? Why is it important?</div>
+            <div class="answer-body">
+                Feature scaling is mapping separate numerical variables column values into standard unified numeric ranges.<br>
+                <strong>Why important:</strong> Distance calculation based algorithms (like KNN, SVM, K-Means or Gradient Descent weight optimizations) are <span class="hl">highly sensitive to scale changes</span>. If 'Salary' feature ranges in Lakhs and 'Age' ranges under 50, distance metrics calculations will totally prioritize Salary, making Age feature influence completely zero. Scaling balances parameters impact.</div>
+        </div>
+
+        <!-- Q94-Q105 Preprocess concepts -->
+        <div class="qa-card">
+            <div class="q-num">94-105.</div>
+            <div class="q-text">Feature Scaling, Categorical Encodings, and Dimensionality rules</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>97 & 98. Categorical Encodings:</strong> One-Hot Encoding creates separate binary flags columns for distinct categories (e.g. red ➔ [1,0,0], green ➔ [0,1,0]), bypassing dummy weight ordering issue. Label encoding maps direct numbers (0, 1, 2) which is fine for ordinal categories (Low, Med, High).</li>
+                    <li><strong>101 & 102. Dimensionality reduction & Curse:</strong> High dimensional space inflates data sparsity, forcing distance operations metrics to lose separation capacities (Curse of Dimensionality). Feature selections/extraction PCA resolves this beautifully.</li>
+                    <li><strong>104. Outliers detection:</strong> Identify using IQR method (outside $Q1 - 1.5\times IQR$ to $Q3 + 1.5\times IQR$) or Z-Score (greater than 3 standard deviations). Treat by clipping outliers or log transformations.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q106 & Q107 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">106 & 107.</div>
+            <div class="q-text">What is Data Imbalance and how do you handle it?</div>
+            <div class="answer-body">
+                Data imbalance is when one classification class sample count drastically exceeds the other class (e.g. 99% Class A vs 1% Class B). <br>
+                <strong>Handling techniques:</strong><br>
+                <ul class="bullet-items">
+                    <li>Use robust metrics like **Recall, Precision, F1-Score, and AUC** (Avoid accuracy completely!).</li>
+                    <li><strong>Resampling:</strong> Downsample majority class or Oversample minority class.</li>
+                    <li><strong>SMOTE (Synthetic Minority Over-sampling Technique):</strong> Generates new synthetic minority class samples along line segments connecting existing minority neighbors.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider-dots">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 5 ==================== -->
+        <h2 id="sec5" class="section-heading">Section 5: Practical and Scenario-based</h2>
+
+        <!-- Q110 Scenario card -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">110.</div>
+            <div class="q-text">Scenario: Your model has high training accuracy but low testing accuracy. What is happening?</div>
+            <div class="answer-body">
+                Model is suffering from severe **Overfitting (High Variance)**. <br>
+                <strong>Matlab yeh hai ki:</strong> Model ne training data ki details aur noise pattern ko completely memorize kar liya hai. Jab naya unseen test data check ke liye aata hai, model fails because patterns do not generalise well.<br>
+                <strong>Action items to fix:</strong> Add regularizations (L1 / L2), apply dropout inside networks, add feature selection to drop redundant noisy columns, gather more training examples, or prune trees depth.
+            </div>
+        </div>
+
+        <!-- Q111-Q125 Practical situations summaries -->
+        <div class="qa-card">
+            <div class="q-num">111-125.</div>
+            <div class="q-text">Practical & Strategic Scenario Explanations</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>111. Low train, low test accuracy:</strong> Underfitting problem. Choose more complex algorithms (e.g., Random Forest instead simple Linear Regression), generate extra feature interaction terms, train for longer epochs.</li>
+                    <li><strong>113 & 114. Spam vs Cancer metrics prioritization:</strong> For Spam, prioritize **Precision** (avoiding false positives like flagging urgent client mails as spam). For Cancer, prioritize **Recall** (deadly type II error avoidance, catching every positive tumor case even at the cost of diagnostic test confirmation rechecks).</li>
+                    <li><strong>115. Explain Decision Tree simply:</strong> Explain like a game of Yes/No questions. "Is the outlook sunny? Yes. Is humidity high? No. ➔ Go play tennis!". Simple hierarchical rules flows.</li>
+                    <li><strong>118. Fixing Overfitting Random Forest:</strong> Limit tree depth max_depth hyperparameter, increase min_samples_split thresholds, or lower estimator trees numbers limits parameters.</li>
+                    <li><strong>122. Barely any training data scenarios:</strong> Transfer learning configurations (fine tuning pre trained model checkpoints), implementing target data augmentations workflows, using simple models (Logistic Regression / Naive Bayes) rather than complex high parameters algorithms models.</li>
+                    <li><strong>124. Good train accuracy but fails real world:</strong> Model suffered from **Data Leakage** during training or the real-world incoming data has experienced **Data Drift** (its statistical properties shifted over time).</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider-dots">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 6 ==================== -->
+        <h2 id="sec6" class="section-heading">Section 6: Design & Architecture Basics</h2>
+
+        <!-- Q126 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">126.</div>
+            <div class="q-text">What are the typical steps in an ML project pipeline?</div>
+            <div class="answer-body">
+                A clean production ready Machine Learning system lifecycle follows these sequential execution phases:<br>
+                <div class="sketchy-container">
+                    <div class="sketchy-title">End-to-End ML Pipeline</div>
+                    <div class="sketch-flowchart">
+                        <div class="sketch-box">1. Data Ingestion & Collection 📥</div>
+                        <div class="sketch-arrow">➔</div>
+                        <div class="sketch-box">2. Data Cleaning & Preprocessing 🧹</div>
+                        <div class="sketch-arrow">➔</div>
+                        <div class="sketch-box">3. Feature Engineering & Selection ⚙️</div>
+                    </div>
+                    <div class="sketch-flowchart" style="margin-top:10px;">
+                        <div class="sketch-arrow">➔</div>
+                        <div class="sketch-box">4. Model Selection & Training 🏋️</div>
+                        <div class="sketch-arrow">➔</div>
+                        <div class="sketch-box">5. Evaluation & Hyperparameter Tuning 🎛️</div>
+                        <div class="sketch-arrow">➔</div>
+                        <div class="sketch-box">6. Deployment & Monitoring 🚀</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q128-Q140 Architecture details blocks -->
+        <div class="qa-card">
+            <div class="q-num">128-140.</div>
+            <div class="q-text">Model tuning configurations, ensembles, and baseline frameworks</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>129. Validation sets:</strong> Standard validation split is used during model training phase to tune hyperparameters safely, keeping the final test set strictly locked untouched for un-biased final predictions scores validations.</li>
+                    <li><strong>131, 132 & 133. Hyperparameter Tuning:</strong> Grid Search checks every coordinate combination of parameters recursively (slow but guaranteed best coordinate). Random Search samples coordinate pairs arbitrarily, finding optimized parameter values fast at significantly low computing costs.</li>
+                    <li><strong>135, 136 & 137. Ensemble techniques:</strong> Combines multiple weak learners to output robust predictions. **Bagging** parallelly aggregates models (Random Forest). **Boosting** trains models sequentially, weighting misclassified samples errors (e.g. XGBoost, AdaBoost).</li>
+                    <li><strong>139 & 140. Baseline models:</strong> Simple initial dummy estimators models (like predicting class average output). Always start simple (like Linear/Logistic model) to verify if adding complex non-linear algorithms makes actual performance jumps.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider-dots">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 7 ==================== -->
+        <h2 id="sec7" class="section-heading">Section 7: Common Mistakes & Best Practices</h2>
+
+        <!-- Q141 -->
+        <div class="qa-card">
+            <span class="star-badge">⭐ Top 20 Must-Know</span>
+            <div class="q-num">141.</div>
+            <div class="q-text">What is data leakage? How can you prevent it?</div>
+            <div class="answer-body">
+                Data Leakage is when <span class="hl">target test dataset information accidentally leaks</span> inside models training workflow pipeline.<br>
+                <strong>Classic Example:</strong> Scaling the entire dataset (using global mean/standard deviation) *before* executing train-test split. The model gets information about validation/test set properties during training, yielding inflated validation scores but failing in real production.<br>
+                <strong>Prevention:</strong> Always split data train-test first, then perform fit transforms strictly on training set only, applying standard transformed weights downstream on test datasets.
+                <div class="sticky-box sticky-mistake"><strong>Common Mistake ❌:</strong> Doing data imputation/handling missing values on complete dataset altogether. This leaks demographic properties into training models. Prevent using pipeline estimators wrappers!</div>
+            </div>
+        </div>
+
+        <!-- Q142-Q150 Common traps summaries -->
+        <div class="qa-card">
+            <div class="q-num">142-150.</div>
+            <div class="q-text">Standard ML traps & Engineering boundaries warnings</div>
+            <div class="answer-body">
+                <ul class="bullet-items">
+                    <li><strong>143. Unscaled variables on KNN/SVM:</strong> Distance operations calculations get dominated completely by larger scale parameters, making smaller scale valuable feature metrics completely useless.</li>
+                    <li><strong>144. Accuracy on Imbalanced Data:</strong> Gives dangerously optimistic results masks model failures in predicting the critical minority class.</li>
+                    <li><strong>145. Hyperparameter Tuning on test data:</strong> Test set information is leaked to parameters tuning selection, resulting in overly optimistic final metrics evaluation biases.</li>
+                    <li><strong>148. Data Shuffling before splits:</strong> Essential to prevent sequential biases (e.g. if dataset is sorted by dates or labels classes, unshuffled split might train model on Class A and validate only on Class B).</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider-dots">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 8 ==================== -->
+        <h2 id="sec8" class="section-heading">Section 8: Rapid Fire (Short One-Liners)</h2>
+        <div class="qa-card">
+            <div class="answer-body" style="font-size: 21px;">
+                <ul class="bullet-items">
+                    <li><strong>151. Is Logistic Regression a classification or regression algorithm?</strong> Classification algorithm.</li>
+                    <li><strong>152. Problem predicting house prices?</strong> Regression task.</li>
+                    <li><strong>153. Problem spam filtering?</strong> Binary Classification task.</li>
+                    <li><strong>154. KNN:</strong> K-Nearest Neighbors.</li>
+                    <li><strong>155. SVM:</strong> Support Vector Machine.</li>
+                    <li><strong>156. PCA:</strong> Principal Component Analysis.</li>
+                    <li><strong>157. Default K in KNN implementations:</strong> Usually default value is 5.</li>
+                    <li><strong>158. Faster algorithm?</strong> Decision Tree is significantly faster to train than Random Forest.</li>
+                    <li><strong>159. Can Linear Regression be used for classification?</strong> Technically no, because its unbounded outputs go past [0, 1].</li>
+                    <li><strong>160. Output range Sigmoid function:</strong> Bound strictly between (0, 1) probability range.</li>
+                    <li><strong>161. Is Random Forest Bagging or Boosting?</strong> Bagging technique.</li>
+                    <li><strong>162. MSE stand for:</strong> Mean Squared Error.</li>
+                    <li><strong>163. Is K-Means supervised or unsupervised?</strong> Unsupervised algorithm.</li>
+                    <li><strong>164. ROC:</strong> Receiver Operating Characteristic.</li>
+                    <li><strong>165. Ideal AUC value:</strong> 1.0 (perfect prediction separation).</li>
+                    <li><strong>166. Problem solved by regularization:</strong> Overfitting.</li>
+                    <li><strong>167. Regularization encouraging sparsity (absolute 0s):</strong> L1 Regularization (Lasso).</li>
+                    <li><strong>168. Range F1 Score:</strong> Ranges from 0 to 1.</li>
+                    <li><strong>169. Primary ML Python Library:</strong> **scikit-learn** (or sklearn).</li>
+                    <li><strong>170. Name one boosting algorithm:</strong> XGBoost / AdaBoost / LightGBM.</li>
+                    <li><strong>171. SMOTE stand for:</strong> Synthetic Minority Over-sampling Technique.</li>
+                    <li><strong>172. Is Decision Tree prone to overfitting?</strong> Yes, highly prone to over-branching noise.</li>
+                    <li><strong>173. Purpose of validation set:</strong> Safe hyperparameter tuning and model selection calculations.</li>
+                    <li><strong>174. Can we use regression metrics for classification?</strong> No, completely incompatible metrics categories.</li>
+                    <li><strong>175. Standard train-test split ratio:</strong> Usually 80% train and 20% test data splits.</li>
+                </ul>
+            </div>
+        </div>
+
+        <p style="text-align: center; margin-top: 60px; font-family: var(--heading-font); font-size: 32px; color: var(--marker-red); font-weight: bold; transform: rotate(-0.5deg);">
+            ★ ★ ★ End of Scanned ML Interview Binder --- Good luck on your placements! Master these Top 20 sheets to ace ML rounds! ★ ★ ★
+        </p>
+    </div>
+
+</body>
+</html>

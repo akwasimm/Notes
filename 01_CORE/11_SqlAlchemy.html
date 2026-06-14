@@ -1,0 +1,1274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLAlchemy - Topper's Scanned Interview Notebook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Patrick+Hand&family=Architects+Daughter&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-bg: #fbf9f3;
+            --line-color: #e5dec9;
+            --margin-line: #ff8597;
+            --marker-red: #d11a1a;
+            --gel-blue: #0f40b5;
+            --pencil-gray: #4b5563;
+            --highlight-yellow: rgba(254, 240, 138, 0.9);
+            --highlight-pink: rgba(252, 165, 165, 0.4);
+            --hand-font: 'Patrick Hand', cursive;
+            --heading-font: 'Caveat', cursive;
+            --doodle-font: 'Architects Daughter', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #2e2d2a;
+            font-family: var(--hand-font);
+            font-size: 20px;
+            color: var(--gel-blue);
+            line-height: 1.5;
+            padding: 20px 10px;
+        }
+
+        /* Top Bar */
+        .action-bar {
+            max-width: 1000px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e1e1d;
+            padding: 10px 20px;
+            border-radius: 6px;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .action-bar h3 {
+            font-family: sans-serif;
+            font-size: 14px;
+            color: #a1a1aa;
+        }
+
+        .btn {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-family: sans-serif;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: #16a34a;
+            transform: scale(1.02);
+        }
+
+        /* Sticky Navigation Index */
+        .sticky-tabs {
+            position: fixed;
+            right: 15px;
+            top: 90px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .tab-flag {
+            background: #fbcfe8;
+            color: #be185d;
+            padding: 8px 10px;
+            font-family: var(--hand-font);
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px 0 0 4px;
+            cursor: pointer;
+            box-shadow: -2px 2px 5px rgba(0,0,0,0.15);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transition: all 0.2s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .tab-flag:hover {
+            transform: translateX(-4px);
+        }
+
+        .tab-blue { background: #bae6fd; color: #0369a1; }
+        .tab-green { background: #bbf7d0; color: #15803d; }
+        .tab-yellow { background: #fef08a; color: #a16207; }
+        .tab-purple { background: #e9d5ff; color: #7e22ce; }
+        .tab-orange { background: #fed7aa; color: #c2410c; }
+
+        /* Scanned Ruled Paper Layout */
+        .notebook {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--paper-bg);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            border-radius: 6px;
+            position: relative;
+            padding: 60px 40px 60px 95px;
+            background-image: linear-gradient(var(--line-color) 1px, transparent 1px);
+            background-size: 100% 28px;
+            overflow: hidden;
+        }
+
+        /* Left Margin Line */
+        .notebook::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 80px;
+            width: 2px;
+            height: 100%;
+            background-color: var(--margin-line);
+        }
+
+        /* Paper Fiber Noise overlay */
+        .notebook::after {
+            content: '';
+            position: absolute;
+            top:0; left:0; width:100%; height:100%;
+            opacity: 0.04;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Binder Rings Visual styling */
+        .binder-holes {
+            position: absolute;
+            left: 15px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 55px;
+            z-index: 10;
+        }
+
+        .hole {
+            width: 22px;
+            height: 22px;
+            background: #2e2d2a;
+            border-radius: 50%;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.85), 1px 1px 1px rgba(255,255,255,0.4);
+        }
+
+        /* Title block */
+        h1.notebook-title {
+            font-family: var(--heading-font);
+            color: var(--marker-red);
+            font-size: 46px;
+            text-align: center;
+            margin-bottom: 5px;
+            transform: rotate(-0.5deg);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .notebook-subtitle {
+            font-family: var(--doodle-font);
+            color: var(--pencil-gray);
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        h2.section-heading {
+            font-family: var(--heading-font);
+            color: var(--marker-red);
+            font-size: 34px;
+            margin-top: 50px;
+            margin-bottom: 25px;
+            border-bottom: 3px dashed var(--marker-red);
+            display: inline-block;
+            transform: rotate(-0.5deg);
+        }
+
+        /* Q&A Structure Card */
+        .qa-card {
+            margin-bottom: 42px;
+            position: relative;
+            page-break-inside: avoid;
+        }
+
+        .q-num {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 26px;
+            font-weight: bold;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .q-text {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 26px;
+            font-weight: bold;
+            display: inline;
+        }
+
+        .answer-body {
+            margin-top: 10px;
+            padding-left: 15px;
+            text-align: justify;
+        }
+
+        /* Highlight classes */
+        .hl {
+            background-color: var(--highlight-yellow);
+            padding: 2px 5px;
+            border-radius: 10px 4px 12px 3px / 4px 12px 4px 10px;
+            display: inline;
+        }
+
+        .rough-circle {
+            border: 2px dashed #dc2626;
+            border-radius: 46% 54% 40% 60% / 40% 60% 40% 60%;
+            padding: 1px 5px;
+            display: inline-block;
+            transform: rotate(-0.8deg);
+        }
+
+        .wavy-underline {
+            text-decoration: underline wavy #ca0a0a;
+        }
+
+        /* Bullet Points Lists */
+        .notes-list {
+            list-style: none;
+            margin: 10px 0 10px 15px;
+        }
+
+        .notes-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 6px;
+        }
+
+        .notes-list li::before {
+            content: "➔";
+            position: absolute;
+            left: 0;
+            color: var(--marker-red);
+            font-size: 15px;
+        }
+
+        /* Handdrawn-style boxes */
+        .post-it {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 4px 5px 8px rgba(0,0,0,0.08);
+            font-size: 18px;
+            border-left: 6px solid transparent;
+            transform: rotate(0.3deg);
+            position: relative;
+        }
+
+        .post-it::before {
+            content: "📌";
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            font-size: 18px;
+        }
+
+        .post-it-tip {
+            background: #fffbeb;
+            border-left-color: #f59e0b;
+            color: #78350f;
+            transform: rotate(-0.5deg);
+        }
+
+        .post-it-mistake {
+            background: #fef2f2;
+            border-left-color: #ef4444;
+            color: #7f1d1d;
+            transform: rotate(0.8deg);
+        }
+
+        .post-it-remember {
+            background: #f0f9ff;
+            border-left-color: #0284c7;
+            color: #075985;
+            transform: rotate(-0.3deg);
+        }
+
+        .star-tag {
+            background: #fef3c7;
+            border: 1px dashed #d97706;
+            color: #b45309;
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            transform: rotate(-1.5deg);
+        }
+
+        /* Sketched Diagrams and Tables */
+        .diagram-container {
+            background: #ffffff;
+            border: 2px solid var(--pencil-gray);
+            border-radius: 10px 14px 12px 15px / 14px 12px 15px 10px;
+            padding: 15px;
+            margin: 20px 0;
+            box-shadow: 2px 3px 6px rgba(0,0,0,0.04);
+            text-align: center;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .diagram-title {
+            font-family: var(--doodle-font);
+            font-size: 14px;
+            color: var(--pencil-gray);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .sketchy-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--hand-font);
+        }
+
+        .sketchy-table th, .sketchy-table td {
+            border: 2px solid var(--pencil-gray);
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        .sketchy-table th {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 21px;
+            background: #fafaf7;
+        }
+
+        .sketchy-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 8px 0;
+        }
+
+        .sketch-box {
+            border: 2px solid var(--pencil-gray);
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            padding: 5px 10px;
+            background: #ffffff;
+            font-family: var(--heading-font);
+            font-size: 21px;
+            font-weight: bold;
+            color: var(--gel-blue);
+        }
+
+        .sketch-arrow {
+            color: var(--marker-red);
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .sketch-code {
+            border: 1px dashed var(--pencil-gray);
+            border-radius: 8px;
+            padding: 10px;
+            background: #fafafa;
+            font-family: monospace;
+            font-size: 15px;
+            color: #1e3a8a;
+            text-align: left;
+            white-space: pre;
+            overflow-x: auto;
+            margin-top: 10px;
+            line-height: 1.3;
+        }
+
+        /* Divider lines */
+        .divider {
+            text-align: center;
+            margin: 45px 0;
+            color: var(--line-color);
+            font-size: 24px;
+            letter-spacing: 8px;
+            user-select: none;
+        }
+
+        /* Margin Doodles */
+        .doodle {
+            position: absolute;
+            font-family: var(--doodle-font);
+            font-size: 20px;
+            opacity: 0.25;
+            color: var(--pencil-gray);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Responsive Layouts */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+                font-size: 18px;
+            }
+            .notebook {
+                padding: 40px 15px 40px 55px;
+            }
+            .notebook::before {
+                left: 45px;
+            }
+            .binder-holes {
+                left: 5px;
+                gap: 40px;
+            }
+            .sticky-tabs {
+                display: none;
+            }
+            h1.notebook-title {
+                font-size: 30px;
+            }
+            h2.section-heading {
+                font-size: 24px;
+            }
+            .q-text, .q-num {
+                font-size: 21px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: #000;
+                padding: 0;
+            }
+            .action-bar, .sticky-tabs, .binder-holes {
+                display: none;
+            }
+            .notebook {
+                box-shadow: none;
+                padding: 40px;
+                background-color: #fff;
+                background-image: none;
+            }
+            .notebook::before {
+                display: none;
+            }
+            .hl {
+                background: none;
+                text-decoration: underline;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STICKY TOP ACTIONS -->
+    <div class="action-bar">
+        <h3>📖 SQLAlchemy Handwritten Study Notes (Topper's Master Binder)</h3>
+        <button class="btn" onclick="window.print()">Print / Save as PDF 📄</button>
+    </div>
+
+    <!-- QUICK JUMP FLAGGED TABS -->
+    <div class="sticky-tabs">
+        <div class="tab-flag" onclick="document.getElementById('sec1').scrollIntoView({behavior: 'smooth'})">SQLA Basics</div>
+        <div class="tab-flag tab-blue" onclick="document.getElementById('sec2').scrollIntoView({behavior: 'smooth'})">Sessions & Queries</div>
+        <div class="tab-flag tab-green" onclick="document.getElementById('sec3').scrollIntoView({behavior: 'smooth'})">Relations & FKs</div>
+        <div class="tab-flag tab-yellow" onclick="document.getElementById('sec4').scrollIntoView({behavior: 'smooth'})">Queries II</div>
+        <div class="tab-flag tab-purple" onclick="document.getElementById('sec5').scrollIntoView({behavior: 'smooth'})">Comparisons</div>
+        <div class="tab-flag tab-orange" onclick="document.getElementById('sec6').scrollIntoView({behavior: 'smooth'})">Practical Cases</div>
+        <div class="tab-flag" onclick="document.getElementById('sec7').scrollIntoView({behavior: 'smooth'})">Architecture</div>
+        <div class="tab-flag tab-blue" onclick="document.getElementById('sec8').scrollIntoView({behavior: 'smooth'})">One-Liners</div>
+    </div>
+
+    <!-- BINDER CONTAINER -->
+    <div class="notebook">
+        <!-- Binder Rings Graphics -->
+        <div class="binder-holes">
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        </div>
+
+        <h1 class="notebook-title">🐍 SQLAlchemy & Python Database Engineering</h1>
+        <div class="notebook-subtitle">Topper's Personal Comprehensive Interview Sheets</div>
+
+        <!-- ==================== SECTION 1 ==================== -->
+        <h2 id="sec1" class="section-heading">Section 1: Basics / Fundamentals</h2>
+
+        <!-- Q1 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">1.</div>
+            <div class="q-text">What is SQLAlchemy, and what problem does it solve?</div>
+            <div class="answer-body">
+                SQLAlchemy ek highly popular, mature and robust <span class="hl">Object-Relational Mapper (ORM)</span> aur database toolkit hai Python ke liye.<br>
+                <strong>Matlab yeh hai ki:</strong> Jab humein Python application se database connect karna hota hai, toh bina ORM ke raw SQL queries likhni padti hain jo manually string concatenations aur driver mappings parsing handle karti hain. SQLAlchemy humein Python classes aur clean objects models use karke database operations handle karne ki full flexibility deta hai without writing manual SQL injection prone queries.
+            </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">2.</div>
+            <div class="q-text">What is an ORM, and how does SQLAlchemy implement it?</div>
+            <div class="answer-body">
+                <strong>ORM stands for Object-Relational Mapping.</strong> Yeh basically ek technical bridge hai jo database ke rows/tables ko Python program ke objects/classes se interact karwata hai.<br>
+                <strong>Implementation:</strong> SQLAlchemy isse do tareeqo se implement karta hai:
+                <ul class="notes-list">
+                    <li><strong>Declarative Mapping (Standard):</strong> Jahan hum Python class map karte hain directly database table parameters coordinates specifications attributes definitions ke sath.</li>
+                    <li><strong>Classical Mapping (Imperative):</strong> Class definitions aur table configurations are defined separately and mapped later dynamically.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="qa-card">
+            <div class="q-num">3.</div>
+            <div class="q-text">Who created SQLAlchemy, and what language is it built for?</div>
+            <div class="answer-body">
+                SQLAlchemy ko <span class="hl">Michael Bayer</span> ne 2005/2006 mein design kiya tha. Yeh completely **Python** language ke database integrations workflows ko smooth and super-charge karne ke liye likhi gayi hai.</div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">4.</div>
+            <div class="q-text">What are the two main components (layers) of SQLAlchemy?</div>
+            <div class="answer-body">
+                SQLAlchemy split hota hai do dynamic layers mein:<br>
+                <ul class="notes-list">
+                    <li><strong>SQLAlchemy Core:</strong> Low-level database abstraction layer. Yeh database connections pooling, transaction workflows, reflection, and SQL Expression Language compile handles generate karta hai.</li>
+                    <li><strong>SQLAlchemy ORM:</strong> Built on top of Core. Yeh high-level Object-Relational Mapper wrapper layer hai jo Python classes ko relational schemas rows records se bind sync rakhta hai.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">5.</div>
+            <div class="q-text">What is the difference between SQLAlchemy Core and SQLAlchemy ORM?</div>
+            <div class="answer-body">
+                <div class="diagram-container">
+                    <div class="diagram-title">Core (Low Level Schema expression) vs ORM (High Level objects model)</div>
+                    <table class="sketchy-table">
+                        <tr>
+                            <th>Parameter</th>
+                            <th>SQLAlchemy Core</th>
+                            <th>SQLAlchemy ORM</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Model Abstraction</strong></td>
+                            <td>SQL Expression language and Tables objects. Relational algebraic view.</td>
+                            <td>Python domain entities models and classes. Object-centric view.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Data Handling</strong></td>
+                            <td>Returns flat tuples, rows dictionary payloads. Fast raw structures.</td>
+                            <td>Returns real mapped python objects instances carrying attributes, relationships.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Performance</strong></td>
+                            <td>Light-weight, lightning fast. Best for bulk analytics pipelines.</td>
+                            <td>Has model loading/dirty check tracking overhead, but highly clean for transactional apps.</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">6.</div>
+            <div class="q-text">What is the purpose of the `Engine` object in SQLAlchemy?</div>
+            <div class="answer-body">
+                `Engine` basically database connection setup ka main <span class="hl">checkpoint manager</span> hai.<br>
+                <strong>Matlab:</strong> Yeh engine database driver connections mapping, connection pooling pools configurations (handling reusable open connections queues), and execution protocols maintain karta hai. Core and ORM layers both rely on Engine internally to talk to standard physical drivers (like psycopg2, sqlite3).</div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="qa-card">
+            <div class="q-num">7.</div>
+            <div class="q-text">How do you create an engine using `create_engine()`? What arguments does it typically take?</div>
+            <div class="answer-body">
+                Use helper method `create_engine` passing target connection database url strings details:<br>
+                <div class="sketch-code">from sqlalchemy import create_engine
+engine = create_engine(
+    "postgresql://user:pass@localhost:5432/mydb", 
+    echo=True, # logs raw SQL outputs to console
+    pool_size=10, # keeps connection pooling alive
+    max_overflow=20
+)</div>
+            </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="qa-card">
+            <div class="q-num">8.</div>
+            <div class="q-text">What is a connection string (database URL) in SQLAlchemy? Give an example.</div>
+            <div class="answer-body">
+                Connection string ek unified connection schema details URL format hai jo database dialacts, drivers, credentials, ports aur targets host locations map karti hai:<br>
+                <div class="sketch-code"># Syntax: dialect+driver://username:password@host:port/database_name
+# SQLite Example:
+engine = create_engine("sqlite:///local_db.db")
+# PostgreSQL Example:
+engine = create_engine("postgresql+psycopg2://admin:admin123@localhost/production_db")</div>
+            </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="qa-card">
+            <div class="q-num">9.</div>
+            <div class="q-text">What does the `echo=True` parameter do when creating an engine?</div>
+            <div class="answer-body">
+                Yeh parameters engine key output operations level par automatic <span class="hl">standard logging engine logging triggers</span> active kar deta hai. Python process parameters console output logs window par exact underlying raw SQL queries print lines (like SELECT, INSERT definitions) reflect hone lagengi debug workflows smooth karne.</div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="qa-card">
+            <div class="q-num">10.</div>
+            <div class="q-text">What is a `Session` in SQLAlchemy, and why is it important?</div>
+            <div class="answer-body">
+                `Session` is basically the main **workspace manager** inside SQLAlchemy ORM layer.<br>
+                <strong>Matlab:</strong> Yeh active database transactions block wrappers configurations maps context boundaries hold karta hai. Session user changes (add, edit, delete models) ko monitor tracks aur buffers karke ek compact atomic database transaction execution block trigger karke execute karti hai.</div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">11.</div>
+            <div class="q-text">How do you create a session in SQLAlchemy? Explain `sessionmaker`.</div>
+            <div class="answer-body">
+                `sessionmaker` ek factory generator utility hai jo pre-configured `Session` instances runtime generate karne ka clean setup environment compile karta hai:<br>
+                <div class="sketch-code">from sqlalchemy.orm import sessionmaker
+
+# 1. Instantiate the factory binded with Engine
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+# 2. Spawn real sessions context inside operations
+db_session = SessionLocal()</div>
+            </div>
+        </div>
+
+        <!-- Q12 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">12.</div>
+            <div class="q-text">What is the `declarative_base()` function, and why is it used?</div>
+            <div class="answer-body">
+                `declarative_base()` generates the ultimate master <span class="hl">Model Registry Base class (`Base`)</span>.<br>
+                <strong>Why used:</strong> Custom models defined as Python classes inherit directly from `Base`. Inheriting from this Registry allows SQLAlchemy meta catalogs mapping engines to parse class blueprints and auto map tables properties, relations definitions database schemas structures.</div>
+        </div>
+
+        <!-- Q13 -->
+        <div class="qa-card">
+            <div class="q-num">13.</div>
+            <div class="q-text">What is `Base` in SQLAlchemy ORM, and what role does it play in model definitions?</div>
+            <div class="answer-body">
+                `Base` is registries blueprint hub holding overall structural collection meta mappings details. When we design models: `class User(Base):`, Base registers metadata coordinates about tables schemas column models automatically, facilitating table migrations schemas commands.</div>
+        </div>
+
+        <!-- Q14 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">14.</div>
+            <div class="q-text">How do you define a simple table/model class in SQLAlchemy ORM?</div>
+            <div class="answer-body">
+                Simple declarative model class layout looks like this:<br>
+                <div class="sketch-code">from sqlalchemy import Column, Integer, String
+from sqlalchemy.orm import declarative_base
+
+Base = declarative_base()
+
+class Student(Base):
+    __tablename__ = "students" # physical table name maps
+    id = Column(Integer, primary_key=True)
+    full_name = Column(String(100), nullable=False)</div>
+            </div>
+        </div>
+
+        <!-- Q15 -->
+        <div class="qa-card">
+            <div class="q-num">15.</div>
+            <div class="q-text">What is `__tablename__` in a SQLAlchemy model?</div>
+            <div class="answer-body">
+                Yeh dunder property string configuration setting parameter models class meta ko instruct karti hai ki underlying physical database relational database management tables ke andar is class object mappings ke records <span class="hl">kis exact tables database names structures</span> inside store map and persist hone chahiye.</div>
+        </div>
+
+        <!-- Q16 -->
+        <div class="qa-card">
+            <div class="q-num">16.</div>
+            <div class="q-text">What are `Column`, `Integer`, `String`, `Float`, `Boolean`, and `DateTime` in SQLAlchemy?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li>`Column`: Class construct mapping database columns configurations parameters bounds.</li>
+                    <li>`Integer`, `String`, `Float`, `Boolean`, `DateTime`: Column type models properties validating input values data matching database types parameters limits (e.g., Integer maps to INT inside postgres schemas, String maps to VARCHAR column types).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q17 & 18 -->
+        <div class="qa-card">
+            <div class="q-num">17 & 18.</div>
+            <div class="q-text">What does `Base.metadata.create_all(engine)` do and how do you create tables?</div>
+            <div class="answer-body">
+                This command coordinates metadata registries catalog sweeps, parses all registered declarative classes inheriting from `Base`, compiles clean corresponding standard raw SQL DDL statement scripts, and <span class="hl">physically executes tables creation queries</span> directly inside target databases connected via Engine.</div>
+        </div>
+
+        <!-- Q19 -->
+        <div class="qa-card">
+            <div class="q-num">19.</div>
+            <div class="q-text">What is MetaData in SQLAlchemy?</div>
+            <div class="answer-body">
+                `MetaData` is essentially a comprehensive **catalog repository collection**. It registers tables attributes, indices targets, unique constraint models parsed across code schemas, enabling direct schema introspection reflection and schema generation scripts operations comfortably.</div>
+        </div>
+
+        <!-- Q20 -->
+        <div class="qa-card">
+            <div class="q-num">20.</div>
+            <div class="q-text">What databases does SQLAlchemy support? Name at least four.</div>
+            <div class="answer-body">
+                SQLAlchemy core SQL generation dialect engine natively compiles statements targeting almost all primary industry standard engines, including:<br>
+                <ul class="notes-list">
+                    <li><strong>PostgreSQL</strong> (using drivers like psycopg2)</li>
+                    <li><strong>MySQL / MariaDB</strong> (using drivers like mysqlclient or pymysql)</li>
+                    <li><strong>SQLite</strong> (in-memory or local physical files DB)</li>
+                    <li><strong>Microsoft SQL Server</strong> and <strong>Oracle DB</strong>.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 2 ==================== -->
+        <h2 id="sec2" class="section-heading">Section 2: Core Concepts (Sessions & Queries)</h2>
+
+        <!-- Q21 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">21.</div>
+            <div class="q-text">Explain the SQLAlchemy session lifecycle: add, commit, rollback, close.</div>
+            <div class="answer-body">
+                Session tracks dynamic state transitions of custom python mapped objects configurations inside execution blocks lifecycle:<br>
+                <ul class="notes-list">
+                    <li><strong>add():</strong> Places custom object into session memory workspace tracking queue (Transient state ➔ Pending database insert queue).</li>
+                    <li><strong>commit():</strong> Flushes pending memory buffers changes directly towards databases and safely marks the transaction context unit finalized.</li>
+                    <li><strong>rollback():</strong> Safely cancels, undoes, rolls back all active session memory configurations transactions updates if any middle operations crashed, resetting states.</li>
+                    <li><strong>close():</strong> Safely releases the database connection locks back towards engine pools cleans states entirely.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q22 -->
+        <div class="qa-card">
+            <div class="q-num">22.</div>
+            <div class="q-text">What is the difference between `session.add()` and `session.add_all()`?</div>
+            <div class="answer-body">
+                `session.add(obj)` accepts only single python mapped entity instance inside workspace queue. `session.add_all([obj1, obj2, obj3])` receives array/list collections objects executing bulk tracking queues registers simultaneously in single flow loop operations.</div>
+        </div>
+
+        <!-- Q23 -->
+        <div class="qa-card">
+            <div class="q-num">23.</div>
+            <div class="q-text">What does `session.commit()` do internally?</div>
+            <div class="answer-body">
+                `session.commit()` initially performs background data sync sweeps (`session.flush()`), sending standard DML queries SQL operations models (INSERT, UPDATE) down to database socket, commits current running transaction boundaries permanently inside physical database, and updates internal session entity cache structures cleanly.</div>
+        </div>
+
+        <!-- Q24 -->
+        <div class="qa-card">
+            <div class="q-num">24.</div>
+            <div class="q-text">What does `session.rollback()` do, and when would you use it?</div>
+            <div class="answer-body">
+                Rollback discards active dirty memory changes tracked inside session block context and triggers abort standard SQL protocols on db levels. Use inside standard try/except error catch pipelines to guarantee database operations atomic safety:<br>
+                <div class="sketch-code">try:
+    db.add(new_student)
+    db.commit()
+except Exception:
+    db.rollback() # guarantees state restoration if crash triggers
+    raise</div>
+            </div>
+        </div>
+
+        <!-- Q25 & 26 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">25 & 26.</div>
+            <div class="q-text">What is the difference between `session.flush()` and `session.commit()`?</div>
+            <div class="answer-body">
+                <div class="diagram-container">
+                    <div class="diagram-title">Flush (Buffered query dumps) vs Commit (Final transaction sealing)</div>
+                    <div class="sketchy-flow">
+                        <div class="sketch-box">Pending changes 📋</div>
+                        <div class="sketch-arrow">➔ flush() ➔</div>
+                        <div class="sketch-box" style="background:#e0f2fe;">DB Buffer (Queries run, IDs populated, no final save) 💾</div>
+                        <div class="sketch-arrow">➔ commit() ➔</div>
+                        <div class="sketch-box" style="background:#bbf7d0;">Database sealed Permanently locked! 🔒</div>
+                    </div>
+                </div>
+                <ul class="notes-list">
+                    <li><strong>`session.flush()`:</strong> Sends buffered pending transactional query states INSERT/UPDATE directly down to database engine. Relational database generates primary keys auto-ids, locks targets, but <span class="hl">data is not saved permanently</span> yet (uncommitted transaction window active).</li>
+                    <li><strong>`session.commit()`:</strong> Enforces finalization execution locks. Commits overall transaction state permanently inside database disk storage space, terminating current transaction wrapper window.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q27 -->
+        <div class="qa-card">
+            <div class="q-num">27.</div>
+            <div class="q-text">What is the identity map in SQLAlchemy's session?</div>
+            <div class="answer-body">
+                Identity Map is a standard caching pattern. Session tracks unique mapped loaded records within an in-memory dictionary using key format: `(ModelClass, PrimaryKey_Value)`. If you query same user primary ID 5 times inside a single request block loop, SQLAlchemy checks dictionary cache returns same loaded memory object pointer bypassing duplicate database calls.</div>
+        </div>
+
+        <!-- Q28 -->
+        <div class="qa-card">
+            <div class="q-num">28.</div>
+            <div class="q-text">What is the Unit of Work pattern, and how does SQLAlchemy implement it?</div>
+            <div class="answer-body">
+                Unit of Work pattern aggregates changes tracked across hundreds operations, calculating dependencies trees graphs and executing structural database query synchronization steps collectively inside minimum transactional execution pathways (e.g., executing updates only upon calling `flush()` or `commit()`), maintaining operational sequences safety.</div>
+        </div>
+
+        <!-- Q29 -->
+        <div class="qa-card">
+            <div class="q-num">29.</div>
+            <div class="q-text">How do you query all records from a table using SQLAlchemy ORM?</div>
+            <div class="answer-body">
+                Legacy syntax utilizes `.query()` directly: <br>
+                <div class="sketch-code">students = session.query(Student).all() # legacy query style</div>
+                Modern SQLAlchemy 2.0 uses select syntax mappings:<br>
+                <div class="sketch-code">from sqlalchemy import select
+stmt = select(Student)
+students = session.scalars(stmt).all() # modern select design</div>
+            </div>
+        </div>
+
+        <!-- Q30 & 31 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">30 & 31.</div>
+            <div class="q-text">How do you filter results using `.filter()` and `.filter_by()`? What is the difference?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>`.filter()`:</strong> Expects SQL expression objects arguments using double equals check validation markers types: <br>
+                    <div class="sketch-code">session.query(Student).filter(Student.age == 20).all()</div></li>
+                    <li><strong>`.filter_by()`:</strong> Expects clean keyword argument mapping key-value inputs (no class references needed, matches simpler parameters): <br>
+                    <div class="sketch-code">session.query(Student).filter_by(age=20).all()</div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q32 -->
+        <div class="qa-card">
+            <div class="q-num">32.</div>
+            <div class="q-text">How do you retrieve a single record by primary key using `session.get()` or `query.get()`?</div>
+            <div class="answer-body">
+                Direct lookup by PK retrieves data directly from identity map dictionary, fallback targeting db if missing. <br>
+                Legacy syntax: `session.query(Student).get(5)` <br>
+                Modern standard clean syntax: `session.get(Student, 5)` (Primary PK input is 5).</div>
+        </div>
+
+        <!-- Q33 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">33.</div>
+            <div class="q-text">What is the difference between `.first()`, `.one()`, and `.one_or_none()`?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>`.first()`:</strong> Grabs first record matching query, returning `None` if resultset matches blank records.</li>
+                    <li><strong>`.one()`:</strong> Expects <span class="hl">exactly one single record</span>. If resultset matches multiple rows OR matches zero rows, raises exceptions (`MultipleResultsFound`, `NoResultFound`).</li>
+                    <li><strong>`.one_or_none()`:</strong> Safely returns single mapped row, or returns `None` if result set matches blank results. Raises exception if multiple entries are found.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q34 & 35 -->
+        <div class="qa-card">
+            <div class="q-num">34 & 35.</div>
+            <div class="q-text">How do you perform UPDATE & DELETE operations using SQLAlchemy ORM?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Update:</strong> Fetch mapped python model instance ➔ update class attributes values directly ➔ trigger commit: <br>
+                    <div class="sketch-code">user = session.get(User, 1)
+user.email = "new_test@mail.com" # updates tracked dirty state
+session.commit()</div></li>
+                    <li><strong>Delete:</strong> Fetch mapped python entity ➔ pass entity pointer directly inside `session.delete(entity)`: <br>
+                    <div class="sketch-code">target = session.get(User, 2)
+session.delete(target)
+session.commit()</div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q36 to 43 Columns Core Parameters summary block -->
+        <div class="qa-card">
+            <div class="q-num">36-43.</div>
+            <div class="q-text">Column Constraints Configurations Reference (Primary Keys, nullable, default)</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>36 & 37. PK & Nullability:</strong> `id = Column(Integer, primary_key=True)`, `email = Column(String, nullable=False)` (Enforces SQL constraints level).</li>
+                    <li><strong>38 & 39. `default` vs `server_default`:</strong> `default=0` processes default values calculation inside python application level code on objects initialization. `server_default="0"` registers native column default parameters inside physical database tables schemas directly (highly preferred for database integrity).</li>
+                    <li><strong>40, 41 & 42. Index, Unique, Autoincrement:</strong> `username = Column(String, unique=True, index=True)`. Primary keys of Integer types are automatically initialized to autoincrement sequence rules internally inside database engines.</li>
+                    <li><strong>43. Six Column types:</strong> `Integer`, `String`, `Boolean`, `Float`, `DateTime`, `Numeric`, `Text` data field models.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q44 & 45 -->
+        <div class="qa-card">
+            <div class="q-num">44 & 45.</div>
+            <div class="q-text">What is `text()` and how do you execute raw SQL queries?</div>
+            <div class="answer-body">
+                `text()` compiles raw sql query strings securely enabling variable inputs parameterized placeholders protecting against SQL Injection attacks:<br>
+                <div class="sketch-code">from sqlalchemy import text
+stmt = text("SELECT * FROM students WHERE age = :age_val")
+result = session.execute(stmt, {"age_val": 20}).all()</div>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 3 ==================== -->
+        <h2 id="sec3" class="section-heading">Section 3: Relationships and Foreign Keys</h2>
+
+        <!-- Q46, 47 & 48 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">46-48.</div>
+            <div class="q-text">How do you define a one-to-many relationship using ForeignKey and relationship()?</div>
+            <div class="answer-body">
+                Establish relational model structures using `ForeignKey` Column constraint links mapped alongside SQLAlchemy ORM configuration helper `relationship()`: <br>
+                <div class="sketch-code">from sqlalchemy import ForeignKey
+from sqlalchemy.orm import relationship
+
+class Department(Base):
+    __tablename__ = "departments"
+    id = Column(Integer, primary_key=True)
+    employees = relationship("Employee", back_populates="department")
+
+class Employee(Base):
+    __tablename__ = "employees"
+    id = Column(Integer, primary_key=True)
+    dept_id = Column(Integer, ForeignKey("departments.id")) # physical relational key
+    department = relationship("Department", back_populates="employees")</div>
+            </div>
+        </div>
+
+        <!-- Q49 & 50 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">49 & 50.</div>
+            <div class="q-text">What is `backref` and how is it different from `back_populates`?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>`backref`:</strong> Exposes bidirectional access links by declaring configuration <span class="hl">on single class model definition only</span> (SQLAlchemy dynamically injects secondary properties on target class in memory). Simple but hard to maintain inside heavy class systems.</li>
+                    <li><strong>`back_populates`:</strong> Highly explicit modern standard. Demands active `relationship` properties defined on both interacting classes (Department and Employee) linking each other cleanly via strings. Highly readable, IDE autofill friendly.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q51-54 Associations shapes blocks -->
+        <div class="qa-card">
+            <div class="q-num">51-54.</div>
+            <div class="q-text">Advanced Relationships configs (Many-to-Many, One-to-One uselist=False)</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Many-to-Many:</strong> Requires an external relational **Association Table** holding cross foreign key links (`Table('association', Base.metadata, Column('left_id', ..), Column('right_id', ..))`) binded directly via relationship parameters: `secondary=association_table`.</li>
+                    <li><strong>One-to-One:</strong> Implemented as a bidirectional one-to-many relationship where target parent model specifies parameter <span class="hl">`uselist=False`</span> within its relationship configurations, telling mapping engines to return a single object reference instead of standard lists arrays values collections.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q55 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">55.</div>
+            <div class="q-text">What is lazy loading in SQLAlchemy relationships?</div>
+            <div class="answer-body">
+                Lazy loading is dynamic performance optimization strategy. <br>
+                <strong>Matlab:</strong> Jab aap parent model `Department` load karte hain DB se, parent initialization par SQLAlchemy employee records databases query call <span class="hl">skip kar deta hai</span> completely to save memory queries. Jab codes mein specifically model attribute `dept.employees` call request bhejega, ORM dynamically background execution runs secondary select queries to load relations data.</div>
+        </div>
+
+        <!-- Q56-59 Loadings & N+1 Problems -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">56-59.</div>
+            <div class="q-text">The N+1 Query Problem & Eager Loading Solutions (joinedload, subqueryload)</div>
+            <div class="answer-body">
+                <strong>The N+1 Query Problem:</strong> Occurs when you fetch N parent rows (e.g. 50 Departments), and loop over them accessing employees attributes in code. Because of default lazy loading, SQLAlchemy runs <span class="hl">1 initial query</span> to grab parents, then triggers <span class="hl">N extra queries</span> to load each parent's children, choking database socket pipelines completely. <br>
+                <strong>Solution (Eager Loading):</strong> Instruct mapper to pull everything collectively in minimal operations using custom loading queries wrappers classes:<br>
+                <div class="sketch-code">from sqlalchemy.orm import joinedload
+# Executes highly optimized single SQL JOIN statement loading kids together
+stmt = select(Department).options(joinedload(Department.employees))
+results = session.scalars(stmt).all() # N+1 queries eliminated instantly!</div>
+                Use `joinedload()` for fast SQL level outer joins, or `subqueryload()` for separating parent/child loads in separate transactional buffers.
+            </div>
+        </div>
+
+        <!-- Q60-62 Cascades operations summaries -->
+        <div class="qa-card">
+            <div class="q-num">60-62.</div>
+            <div class="q-text">Relationship Cascades configurations (delete-orphan, nullification)</div>
+            <div class="answer-body">
+                Cascades define parent updates propagation behaviors down to child elements: <br>
+                <ul class="notes-list">
+                    <li>`cascade="all, delete-orphan"`: Tells mapper that if parent records gets deleted OR child records gets severed/removed from parent relationship lists, child records must automatically be <span class="hl">deleted permanently from physical tables</span> to avoid dangling ghost records.</li>
+                    <li>If cascade properties are omitted, deleting parent row leaves children active holding NULL values inside ForeignKey columns coordinates, triggering integrity error validations checks if columns were defined NOT NULL.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 4 ==================== -->
+        <h2 id="sec4" class="section-heading">Section 4: Querying — Intermediate</h2>
+
+        <!-- Q63-77 Query methods summaries -->
+        <div class="qa-card">
+            <div class="q-num">63-77.</div>
+            <div class="q-text">Intermediate Query Syntax Models Sheet (Joins, aggregations, operators)</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>63, 64 & 65. Order, Limit, Count:</strong> <br>
+                    `session.query(User).order_by(User.id.desc()).limit(10).all()`, getting count metrics: `session.query(User).count()`.</li>
+                    <li><strong>66, 67 & 68. Patterns & logical gates:</strong><br>
+                    Wildcard matches: `.filter(User.name.ilike("%john%"))` (case-insensitive checks), in list mapping checks: `.filter(User.role.in_(["Admin", "Lead"]))`. Logical operations use `and_()`, `or_()`, `not_()` helper parameters definitions.</li>
+                    <li><strong>69 & 70. Join vs Outerjoin:</strong> `.join(RelationModel)` compiles raw standard SQL `INNER JOIN` statements returning records matching intersection boundaries only. `.outerjoin(RelationModel)` compiles `LEFT OUTER JOIN` retaining left parent records irrespective matches attributes profiles.</li>
+                    <li><strong>71 & 72. Group_by aggregate functions:</strong> <br>
+                    <div class="sketch-code">from sqlalchemy import func
+results = session.query(
+    User.role, func.count(User.id)
+).group_by(User.role).all()</div></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 5 ==================== -->
+        <h2 id="sec5" class="section-heading">Section 5: Comparisons and Trade-offs</h2>
+
+        <!-- Q78 Core vs ORM choice rules -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">78.</div>
+            <div class="q-text">What is the difference between SQLAlchemy Core and SQLAlchemy ORM? When to use which?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Choose Core:</strong> When building data ingestion pipelines, processing raw analytical bulk data migrations, or running data migrations scripts where you don't need transactional state change tracking. Gives extreme speed.</li>
+                    <li><strong>Choose ORM:</strong> When building transactional domain architectures (FastAPI/Flask API routes), where relational schema components are highly logical, class properties operations are complex, and domain entity structures require state tracking models.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q79 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">79.</div>
+            <div class="q-text">SQLAlchemy vs. raw SQL — what are the advantages and disadvantages?</div>
+            <div class="answer-body">
+                <strong>Advantages:</strong> Code becomes dialect independent (database swap is clean config parameter change), SQL Injection vulnerabilities are minimized, IDE code completions and class mappings make development lightning fast.<br>
+                <strong>Disadvantages:</strong> Advanced query optimizations setups require highly skilled ORM understanding. Overhead cost mapping data structures from memory models down to SQL.</div>
+        </div>
+
+        <!-- Q80 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">80.</div>
+            <div class="q-text">SQLAlchemy vs. Django ORM — what are the key differences?</div>
+            <div class="answer-body">
+                <div class="diagram-container">
+                    <div class="diagram-title">Data Mapper vs Active Record pattern</div>
+                    <table class="sketchy-table">
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Django ORM</th>
+                            <th>SQLAlchemy ORM</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Design Pattern</strong></td>
+                            <td>**Active Record Pattern**. Every model class handles its own saving routines directly (`user.save()`).</td>
+                            <td>**Data Mapper / Unit of Work Pattern**. Separation of models definitions from persistence engines (`session.commit()`).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Querying Style</strong></td>
+                            <td>Implicit, highly simple pythonic chains methods (e.g. `filter()`).</td>
+                            <td>Highly explicit, closely matches real standard SQL algebra structures query statement mappings.</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q85 & 86 legacy style vs 2.0 select style -->
+        <div class="qa-card">
+            <div class="q-num">85 & 86.</div>
+            <div class="q-text">What is the difference between SQLAlchemy 1.x legacy query style vs. 2.0 select style?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>1.x Style:</strong> `results = session.query(User).filter_by(active=True).all()`. Direct coupling of query building operations on Session.</li>
+                    <li><strong>2.0 Style:</strong> Exposes standardized `select()` expression statements executed via Session execution bounds: <br>
+                    <div class="sketch-code">from sqlalchemy import select
+stmt = select(User).where(User.active == True)
+results = session.scalars(stmt).all() # clean separation!</div></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 6 ==================== -->
+        <h2 id="sec6" class="section-heading">Section 6: Practical and Scenario-Based</h2>
+
+        <!-- Q90 DetachedInstanceError -->
+        <div class="qa-card">
+            <div class="q-num">90.</div>
+            <div class="q-text">You get a `DetachedInstanceError`. What does it mean, and how do you fix it?</div>
+            <div class="answer-body">
+                <strong>What it means:</strong> This is a highly common mistake. Occurs when you try to lazy load a related attribute (like `dept.employees`) on an object *after* the active database session has already closed or been destroyed.<br>
+                <strong>How to fix:</strong>
+                <ul class="notes-list">
+                    <li>Load relation eagerly inside query operations utilizing `joinedload` before closing session context.</li>
+                    <li>Keep session connection boundaries active throughout request lifecycle, or configure `expire_on_commit=False` during session creation.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q92 Exception Handling blocks -->
+        <div class="qa-card">
+            <div class="q-num">91 & 92.</div>
+            <div class="q-text">Database Exception Handling strategies (try/except rollbacks)</div>
+            <div class="answer-body">
+                When committing updates, database validation checks (like unique key constraints or foreign keys validations) might crash triggering standard `IntegrityError` exceptions. Unify operations safety by always implementing structured try/rollback wrappers blocks: <br>
+                <div class="sketch-code">from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+try:
+    session.add(new_record)
+    session.commit()
+except IntegrityError as e:
+    session.rollback() # guarantees restoring transaction session boundaries cleanly
+    log_validation_error(e)
+except SQLAlchemyError as e:
+    session.rollback()
+    raise</div>
+            </div>
+        </div>
+
+        <!-- Q93 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">93.</div>
+            <div class="q-text">How do you use SQLAlchemy with Flask? What is Flask-SQLAlchemy?</div>
+            <div class="answer-body">
+                **Flask-SQLAlchemy** is a wrapper extension. <br>
+                <strong>Matlab:</strong> Flask requests threads need rapid dynamic scoped database session mappings. Flask-SQLAlchemy coordinates the configuration, binds database lifecycle events directly to Flask request-response cycles, and cleans up active sessions automatically when templates output.</div>
+        </div>
+
+        <!-- Q95 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Must-Know</span>
+            <div class="q-num">95.</div>
+            <div class="q-text">What is Alembic, and why is it used with SQLAlchemy?</div>
+            <div class="answer-body">
+                Alembic is specialized databases structural schemas migrations utility tool designed specifically to sync codebase SQLAlchemy database class modifications with actual physical database tables structures.<br>
+                <strong>Why important:</strong> Developer modifies column inside `models.py` class ➔ runs `alembic revision --autogenerate` ➔ Alembic generates database schema update scripts ➔ runs `alembic upgrade head` to safely apply database structural updates safely inside production environments.</div>
+        </div>
+
+        <!-- Q101 Connection Pooling -->
+        <div class="qa-card">
+            <div class="q-num">101.</div>
+            <div class="q-text">How do you handle connection pooling in SQLAlchemy?</div>
+            <div class="answer-body">
+                Connection pooling is fully automated. When you invoke `create_engine()`, SQLAlchemy engine spawns a highly optimized **QueuePool** pool context. Maintains pre-initialized active connection channels in queue. You tune pool capacities with arguments: `pool_size` (reusable slots) and `max_overflow` (extra temporary slots).</div>
+        </div>
+
+        <!-- Q105 Bulk data inserts -->
+        <div class="qa-card">
+            <div class="q-num">105.</div>
+            <div class="q-text">How would you handle a situation where you need to insert 10,000 records efficiently?</div>
+            <div class="answer-body">
+                Standard ORM single `add()` calling pipelines are horribly slow for bulk data uploads because ORM engine tracks dirty state calculations for every element individually. <br>
+                <strong>Optimized approach:</strong> Bypass ORM models states instantiation, and invoke bulk operations directly utilizing SQLAlchemy Core or modern 2.0 bulk insert executions methods: <br>
+                <div class="sketch-code"># Bypasses ORM overhead, fires optimized SQL batch arrays queries instantly!
+session.execute(insert(User), list_of_10000_dicts_payloads)
+session.commit()</div>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 7 ==================== -->
+        <h2 id="sec7" class="section-heading">Section 7: Design and Architecture Basics</h2>
+
+        <!-- Q112 & 114 sessions lifecycle web app patterns -->
+        <div class="qa-card">
+            <div class="q-num">112 & 114.</div>
+            <div class="q-text">Managing database sessions lifecycle via "Session per request" pattern</div>
+            <div class="answer-body">
+                Inside web application architectures, we implement the classic **"Session per Request" pattern**:<br>
+                <ul class="notes-list">
+                    <li>When incoming web request enters controller boundaries, API gateway dependencies trigger dynamic Session initialization.</li>
+                    <li>Single unique database session travels alongside request thread processing domain logic operations.</li>
+                    <li>Once endpoint response returns payload back to clients, middleware triggers automatic <span class="hl">`session.close()` / `session.remove()`</span> cleanup instructions to safely return open connection sockets back to pools.</li>
+                </ul>
+                If you neglect closing sessions, database pools choke fast running out of active connections pipelines.
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 8 ==================== -->
+        <h2 id="sec8" class="section-heading">Section 8: Rapid Fire (Short One-Liners)</h2>
+        <div class="qa-card">
+            <div class="answer-body" style="font-size: 21px;">
+                <ul class="notes-list">
+                    <li><strong>116. What does ORM stand for?</strong> Object-Relational Mapping.</li>
+                    <li><strong>117. What function creates an engine in SQLAlchemy?</strong> `create_engine()`.</li>
+                    <li><strong>118. What does `session.add()` do?</strong> Places mapped object instance inside tracked workspace queue.</li>
+                    <li><strong>119. What method saves changes to the database?</strong> `session.commit()`.</li>
+                    <li><strong>120. What is `ForeignKey` used for?</strong> Establishes structural table connection relationship constraints.</li>
+                    <li><strong>121. What does `nullable=False` mean?</strong> Column must contain a value, cannot persist Null database cells.</li>
+                    <li><strong>122. Name default lazy loading strategy:</strong> `select` (or lazy='select').</li>
+                    <li><strong>123. What does `relationship()` return?</strong> A direct dynamic Object Reference (or list collection) of related entity.</li>
+                    <li><strong>124. SQLite database file format?</strong> Standard local raw binary file.</li>
+                    <li><strong>125. What does `session.query(User).all()` return?</strong> A list collection of mapped Python User object instances.</li>
+                    <li><strong>126. What Python package is used for SQLAlchemy migrations?</strong> Alembic.</li>
+                    <li><strong>127. What does `__repr__` do in model?</strong> Formats clean readable object logging string inside terminal console.</li>
+                    <li><strong>128. Can you use SQLAlchemy without ORM?</strong> Yes, completely possible utilizing **SQLAlchemy Core** expression DDL layers.</li>
+                    <li><strong>129. What does `.scalar()` return in a query?</strong> Returns first column first row cell value scalar directly, bypasses returning tuple blocks.</li>
+                    <li><strong>130. What is `mapped_column()` in SQLAlchemy 2.0?</strong> Standard modern SQLAlchemy 2.0 column declaration model designed to bind python type hints comfortably.</li>
+                </ul>
+            </div>
+        </div>
+
+        <p style="text-align: center; margin-top: 60px; font-family: var(--heading-font); font-size: 30px; color: var(--marker-red); font-weight: bold; transform: rotate(-0.5deg);">
+            ★ ★ ★ End of SQLAlchemy Comprehensive Hand-written Revision Binder --- Master these Top 20 sheets to ace placements! ★ ★ ★
+        </p>
+    </div>
+
+</body>
+</html>

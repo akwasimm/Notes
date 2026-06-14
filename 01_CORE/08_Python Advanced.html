@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topper's Advanced Python & Backend Notes - 168 Qs Master Kit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Patrick+Hand&family=Schoolbell&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS RESET & VARIABLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --paper-bg: #fdfaf2;
+            --paper-line: #cfe2f3;
+            --margin-line: #fca5a5;
+            --blue-pen: #1e3a8a;
+            --red-marker: #c02626;
+            --pencil-gray: #374151;
+            --highlighter: rgba(254, 240, 138, 0.9);
+            --desk-bg: #cbd5e1;
+            --card-shadow: 0 10px 30px -5px rgba(0,0,0,0.1), 0 8px 12px -6px rgba(0,0,0,0.1);
+        }
+
+        .dark-study-mode {
+            --paper-bg: #2b2827;
+            --paper-line: #44403c;
+            --margin-line: #78716c;
+            --blue-pen: #93c5fd;
+            --red-marker: #f87171;
+            --pencil-gray: #e7e5e4;
+            --highlighter: rgba(234, 179, 8, 0.4);
+            --desk-bg: #1e1b18;
+            --card-shadow: 0 12px 30px rgba(0,0,0,0.6);
+        }
+
+        body {
+            background-color: var(--desk-bg);
+            font-family: 'Patrick Hand', cursive;
+            color: var(--pencil-gray);
+            height: 100vh;
+            overflow: hidden; /* Prevents whole body from scrolling; scrolling is delegated to panels */
+            transition: background-color 0.3s ease;
+        }
+
+        /* LAPTOP SCREEN OPTIMIZATION SPLIT LAYOUT */
+        .workspace {
+            max-width: 100%;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR LEFT PANEL - STATIC VIEWPORT LOCK */
+        .sidebar {
+            background: #ffffff;
+            border-right: 2px solid #e2e8f0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow-y: auto; /* Internal scrolling exclusively for long menus lists */
+        }
+
+        .sidebar-dark {
+            background: #242427;
+            border-color: #3f3f46;
+            color: #f4f4f5;
+        }
+
+        .sidebar h2 {
+            color: #c02626;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            border-bottom: 2px dashed #c02626;
+            padding-bottom: 6px;
+            text-align: center;
+        }
+
+        .progress-container {
+            margin-bottom: 15px;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .sidebar-dark .progress-container {
+            background: #3f3f46;
+            border-color: #52525b;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #22c55e;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex-grow: 1;
+        }
+
+        .stack-title {
+            font-size: 0.95rem;
+            color: #4b5563;
+            margin-top: 8px;
+            margin-bottom: 2px;
+            padding-left: 6px;
+            border-left: 3px solid #2563eb;
+            font-weight: bold;
+        }
+
+        .sidebar-dark .stack-title {
+            color: #d1d5db;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            text-align: left;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.05rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: inherit;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #fef08a;
+            color: #854d0e;
+            transform: translateX(4px);
+        }
+
+        .sidebar-dark .nav-btn:hover, .sidebar-dark .nav-btn.active {
+            background: #eab308;
+            color: #1c1917;
+        }
+
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-action {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            font-family: 'Schoolbell', cursive;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-action:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-accent {
+            background: #ea580c;
+        }
+        .btn-accent:hover {
+            background: #c2410c;
+        }
+
+        /* NOTEBOOK MAIN WRAPPER - SCROLLS SEPARATELY TO MATCH LAPTOP SCREEN SIZES */
+        .notebook-wrapper {
+            height: 100vh;
+            overflow-y: auto;
+            padding: 20px 30px;
+        }
+
+        .notebook-page {
+            background-color: var(--paper-bg);
+            min-height: calc(100vh - 40px);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            padding: 40px 40px 40px 110px;
+            background-image: 
+                radial-gradient(var(--paper-bg) 20%, transparent 20%),
+                radial-gradient(var(--paper-bg) 20%, transparent 20%),
+                linear-gradient(var(--paper-line) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 2.2rem;
+            line-height: 2.2rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .notebook-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 85px;
+            bottom: 0;
+            width: 2px;
+            border-left: 2px solid var(--margin-line);
+        }
+
+        .binder-holes {
+            position: absolute;
+            top: 30px;
+            left: 28px;
+            bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            height: calc(100% - 60px);
+        }
+
+        .hole {
+            width: 18px;
+            height: 18px;
+            background: #0f172a;
+            border-radius: 50%;
+            border: 2px solid #64748b;
+            box-shadow: inset 3px 3px 6px rgba(0,0,0,0.6);
+        }
+
+        .handwritten-red {
+            color: var(--red-marker);
+            font-family: 'Kalam', cursive;
+            font-weight: 700;
+            font-size: 1.55rem;
+            margin-top: 0.8rem;
+            margin-bottom: 0.4rem;
+            line-height: 2.2rem;
+            letter-spacing: -0.4px;
+            transform: rotate(-0.2deg);
+        }
+
+        .handwritten-blue {
+            color: var(--blue-pen);
+            font-family: 'Caveat', cursive;
+            font-weight: 600;
+            font-size: 1.5rem;
+            line-height: 2.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .highlight {
+            background: var(--highlighter);
+            border-radius: 12px 6px 14px 4px;
+            padding: 1px 6px;
+            display: inline;
+        }
+
+        .question-card {
+            margin-bottom: 3rem;
+            position: relative;
+            padding-bottom: 1.8rem;
+            border-bottom: 2px dashed rgba(148, 163, 184, 0.2);
+        }
+
+        .q-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background: #c02626;
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Schoolbell', cursive;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .checkbox-mastered {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #22c55e;
+        }
+
+        .sketch-diagram {
+            border: 2px solid var(--pencil-gray);
+            border-radius: 20px 12px 28px 14px/12px 28px 14px 20px;
+            background: rgba(255, 255, 255, 0.45);
+            padding: 15px;
+            margin: 1.2rem 0;
+            max-width: 580px;
+            display: block;
+        }
+
+        .sketch-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.15rem;
+            margin: 10px 0;
+        }
+
+        .sketch-table th, .sketch-table td {
+            border: 2px dashed var(--pencil-gray);
+            padding: 6px 12px;
+            text-align: left;
+        }
+
+        .sketch-table th {
+            background-color: rgba(0,0,0,0.05);
+            color: var(--red-marker);
+        }
+
+        .callout-sticky {
+            background: #fef08a;
+            border: 1px solid #facc15;
+            box-shadow: 5px 5px 10px rgba(0,0,0,0.1);
+            padding: 14px;
+            border-radius: 4px;
+            transform: rotate(-1deg);
+            max-width: 340px;
+            margin: 1.2rem 0;
+            color: #1e293b !important;
+            font-family: 'Caveat', cursive;
+            font-size: 1.35rem;
+            line-height: 1.6rem;
+        }
+
+        .callout-mistake {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #7f1d1d !important;
+            transform: rotate(0.8deg);
+        }
+
+        .callout-remember {
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            color: #0369a1 !important;
+            transform: rotate(-0.5deg);
+        }
+
+        .stamp-star {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fef08a;
+            border: 2px dashed #ca8a04;
+            color: #854d0e;
+            padding: 1px 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: 'Schoolbell', cursive;
+            transform: rotate(-1deg);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+
+        @media print {
+            body {
+                overflow: auto;
+                height: auto;
+            }
+            .sidebar, .notebook-wrapper {
+                height: auto;
+                overflow: auto;
+            }
+            .workspace {
+                display: block;
+                grid-template-columns: none;
+            }
+            .notebook-page {
+                box-shadow: none;
+                border: none;
+                background-color: white !important;
+                padding-left: 90px;
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="workspace">
+        <aside class="sidebar" id="sidebar">
+            <h2>📔 Python Backend Notes</h2>
+            <input type="text" id="search" class="search-box" placeholder="🔍 Search notes (e.g. GIL, asyncio, Lock)...">
+            
+            <div class="progress-container">
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                    <span>Revision Mastery:</span>
+                    <span id="progress-pct">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="nav-btn active" onclick="filterSection('all')">📚 Complete Vault (168 Qs)</button>
+                <button class="nav-btn" onclick="filterSection('top20')">⭐ Top 20 Must-Know Targets</button>
+                
+                <div class="stack-title">⚡ Async & Concurrency</div>
+                <button class="nav-btn" onclick="filterSection('async_basics')">&bull; Async / Await Basics</button>
+                <button class="nav-btn" onclick="filterSection('threading_mp')">&bull; Threading & Multi-P</button>
+
+                <div class="stack-title">🐍 Python Core Deep-Dive</div>
+                <button class="nav-btn" onclick="filterSection('itertools_functools')">&bull; Itertools & Functools</button>
+                <button class="nav-btn" onclick="filterSection('memory_perf')">&bull; Memory & Performance</button>
+                <button class="nav-btn" onclick="filterSection('context_managers')">&bull; Context Managers</button>
+                <button class="nav-btn" onclick="filterSection('decorators')">&bull; Decorators Deep-Dive</button>
+                <button class="nav-btn" onclick="filterSection('generators_iter')">&bull; Generators & Iterators</button>
+                <button class="nav-btn" onclick="filterSection('dunder')">&bull; Data Model & Dunder</button>
+
+                <div class="stack-title">📂 Backend Engineering</div>
+                <button class="nav-btn" onclick="filterSection('file_serialization')">&bull; File Handling & JSON</button>
+                <button class="nav-btn" onclick="filterSection('modules_ecosystem')">&bull; Packages & Ecosystem</button>
+                <button class="nav-btn" onclick="filterSection('backend_concepts')">&bull; DBs, APIs & Envs</button>
+                <button class="nav-btn" onclick="filterSection('error_handling')">&bull; Error Handling & Logs</button>
+                <button class="nav-btn" onclick="filterSection('design_patterns')">&bull; Patterns & Code Quality</button>
+                <button class="nav-btn" onclick="filterSection('rapid_fire')">&bull; Rapid Fire One-Liners</button>
+            </nav>
+
+            <div class="controls">
+                <button class="btn-action" onclick="window.print()">🖨️ Export Scanned PDF</button>
+                <button class="btn-action btn-accent" onclick="toggleDarkStudyMode()">🌙 Late Night Study Mode</button>
+                <button class="btn-action" style="background:#22c55e;" onclick="markAllMastered()">✅ Mark All Mastered</button>
+            </div>
+        </aside>
+
+        <!-- NOTEBOOK CONTAINER LAYER WITH LAPTOP ASPECT RATIO PERSISTENCE -->
+        <div class="notebook-wrapper">
+            <main class="notebook-page">
+                <div class="binder-holes">
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h1 class="handwritten-red" style="font-size: 2.4rem; border-bottom: 4px double var(--red-marker); display: inline-block; padding: 2px 15px;">
+                        Python Advanced Core & Backend Guide
+                    </h1>
+                    <p class="handwritten-blue" style="font-size: 1.35rem; font-style: italic; color: #4b5563;">
+                        Topper's Personal Revision Scans &bull; High-Yield Hinglish Notes
+                    </p>
+                </div>
+
+                <div id="questions-wrapper">
+                    <!-- DATA INJECTED DYNAMICALLY BY INTERACTION LAYERS -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const pythonDatabase = [
+            // SECTION 1: Async Programming & Concurrency (1-20)
+            {
+                id: 1, sec: "async_basics",
+                q: "What is synchronous vs asynchronous programming?",
+                a: "Synchronous programming me tasks ek ke baad ek execute hote hain line-by-line; asynchronous me ek heavy task background me run ho sakta hai bina ongoing stream ko block kiye.",
+                matlab: "Socho sync matlab single-counter billing queue jahan jab tak samne wale ka payment clear nahi hota, tum wait karte ho. Async matlab smart cafe jahan order dekar token lelo, aur jab coffee ready ho jaye tab window se pick karlo.",
+                bullets: [
+                    "Synchronous code predictable hota hai par I/O-bound tasks par poora program idle baith jata hai.",
+                    "Asynchronous network operations and API calls parallelly processing handle karne ke liye gold standard hai."
+                ]
+            },
+            {
+                id: 2, sec: "async_basics",
+                q: "What is the asyncio module in Python?",
+                a: "asyncio Python ka ek built-in framework hai jo single-threaded concurrent code likhne ke liye use hota hai using coroutines, event loops, aur tasks pipelines.",
+                matlab: "Iska primary target backend network requests, web sockets, aur high-concurrency database queries ko highly optimize tarike se run karna hai."
+            },
+            {
+                id: 3, sec: "async_basics", top20: true,
+                q: "What does the async keyword do in Python?",
+                a: "async keyword function definition ke pehle lagakar normal function ko ek native coroutine function me transform kar deta hai.",
+                eg: "async def fetch_user_data(user_id):\n    return {'id': user_id}",
+                remember: "Async function ko call karne par uske andar ka code directly execute nahi hota, balki wo ek coroutine object return karta hai."
+            },
+            {
+                id: 4, sec: "async_basics", top20: true,
+                q: "What does the await keyword do? When can you use it?",
+                a: "await keyword coroutine ki execution ko pause karta hai jab tak us task ka result ready na ho jaye, jisse background me event loop baki tasks ko chalata rahe.",
+                remember: "await sirf aur sirf ek async def wale function ke andar hi call kiya ja sakta hai. Kisi regular function me await likhoge toh direct SyntaxError aayega!"
+            },
+            {
+                id: 5, sec: "async_basics",
+                q: "What is a coroutine in Python? How is it different from a regular function?",
+                a: "Coroutine ek specialized wrapper object hai jo entry and exit thresholds par dynamic yield operations handle karta hai, jisse state pause aur resume ho sake.",
+                bullets: [
+                    "Regular function call stack par loaded hotey hi completely finish ho kar exit leta hai.",
+                    "Coroutine execution mid-way yield points (await) par context pause karke variable states memory me hold rakhti hai."
+                ]
+            },
+            {
+                id: 6, sec: "async_basics", top20: true,
+                q: "What is an event loop in Python? What role does it play in async code?",
+                a: "Event loop asyncio framework ka control engine hai jo lagatar saare queued tasks ko process karta hai aur unki background tracking status monitor karta hai.",
+                matlab: "Yeh basically ek continuous loop hai jo ready functions ko uthata hai, execute karta hai, aur jaise hi koi await point aaye, use task-manager me register karke next process par shift ho jata hai.",
+                diagram: "event_loop"
+            },
+            {
+                id: 7, sec: "async_basics",
+                q: "How do you run an async function from synchronous code?",
+                a: "Top level entry point synchronous scripts se async runtime active karne ke liye asyncio module ka entry system method use kiya jata hai.",
+                eg: "import asyncio\nasync def main():\n    print('Hello')\nasyncio.run(main())"
+            },
+            {
+                id: 8, sec: "async_basics",
+                q: "What is the difference between asyncio.run() and loop.run_until_complete()?",
+                a: "asyncio.run() ek high-level modern wrapper method hai jo naya event loop banata hai, task run karta hai, aur loop ko clean-up karke automatically close kar deta hai. loop.run_until_complete() low-level approach hai jahan humein pehle loop manually create aur close karna padta hai.",
+                mistake: "Production applications me loop setups manual overrides manage karte waqt running loops ke andar fir se asyncio.run() mat chalana, warna RuntimeError trigger hoga."
+            },
+            {
+                id: 9, sec: "async_basics",
+                q: "What is asyncio.gather()? When would you use it?",
+                a: "asyncio.gather() ka use multiple concurrent asynchronous tasks ko ek sath execute karke unke saare results ko group batch array ke format me lane ke liye hota hai.",
+                eg: "results = await asyncio.gather(fetch_api_1(), fetch_api_2(), fetch_api_3())",
+                tip: "Agar backend dashboard par multiple independent metrics widgets data fetch karne hain, toh unhe gather me chalao, processing speed bohot optimize ho jayegi!"
+            },
+            {
+                id: 10, sec: "async_basics", top20: true,
+                q: "What is asyncio.sleep() vs time.sleep()? Why does it matter in async context?",
+                a: "time.sleep() synchronous blocking block hai jo pure execution thread aur running event loop ko completely freeze kar deta hai; asyncio.sleep() non-blocking yield function hai jo control release karke loop ko baki concurrent tasks chalane ka rasta khol deta hai.",
+                bullets: [
+                    "time.sleep(5) chalaya toh background me chal rahe baki saare users ke parallel API requests queue up ho kar timeout ho jayenge.",
+                    "asyncio.sleep(5) control back-off karke system scalability high maintain rakhta hai."
+                ]
+            },
+            {
+                id: 11, sec: "async_basics",
+                q: "What is a task in asyncio? How is it different from a coroutine?",
+                a: "Coroutine sirf ek functional blueprint structure blueprint hai. Task ek wrapped object engine tracker hai jo coroutine ko event loop ke ready queue list me instant concurrent execution ke liye register karwa deta hai."
+            },
+            {
+                id: 12, sec: "async_basics",
+                q: "How do you create a task in asyncio? (asyncio.create_task())",
+                a: "asyncio.create_task() handler function ko wrap karke background memory loop execution pipelines me instantly throw karne ka standard wrapper setup hai.",
+                eg: "task = asyncio.create_task(background_analytics_upload())"
+            },
+            {
+                id: 13, sec: "async_basics", top20: true,
+                q: "What is the difference between concurrency and parallelism?",
+                a: "Concurrency matlab dynamic switching mechanism of single CPU core dealing with multiple tasks tracking concurrently. Parallelism matlab multi-core architecture running multiple instruction lines at the absolute same physical millisecond time tick.",
+                matlab: "Concurrency matlab ek chef do bartan me bari-bari khana chala raha hai. Parallelism matlab do alag chefs do alag bartan me sath me cooking perform kar rahe hain.",
+                diagram: "concurrency_parallelism"
+            },
+            {
+                id: 14, sec: "async_basics",
+                q: "What is asyncio.Queue? When would you use it?",
+                a: "asyncio.Queue ek non-blocking synchronized data container pipe pipeline tool set hai jo asynchronous worker threads or coroutines ke beech safe data transaction elements transfers streamline karta hai Producer-Consumer logic me.",
+                eg: "Asynchronous task queue managers patterns me highly beneficial hai data engineer roles ke liye."
+            },
+            {
+                id: 15, sec: "async_basics",
+                q: "What are async generators?",
+                a: "Async generators specialized tracking generator logic pipelines hain jo properties outputs code blocks yield karne ke sath-sath streams background requests par await calls yield kar sakte hain yield keywords structures me.",
+                eg: "async def live_stream():\n    async for row in db_cursor:\n        yield row"
+            },
+            {
+                id: 16, sec: "async_basics",
+                q: "What are async context managers? (async with)",
+                a: "Async context managers asynchronous data objects standard protocols bindings systems ko structure setup resources allocations aur teardown boundaries cleanly allocate karte hain using __aenter__ and __aexit__ methods.",
+                eg: "async with aiohttp.ClientSession() as session:\n    async with session.get(url) as response:\n        return await response.json()"
+            },
+            {
+                id: 17, sec: "async_basics",
+                q: "What happens if you call an async function without await?",
+                a: "Function call instructions compile hone par code block execute nahi hota, wo bas chupchap memory map coroutine pointer allocation state description token objects yield kar ke nikal jayega.",
+                remember: "Output print warning trigger dega: 'RuntimeWarning: coroutine was never awaited'."
+            },
+            {
+                id: 18, sec: "async_basics",
+                q: "What is blocking code? Why is it dangerous inside async functions?",
+                a: "Blocking code koi bhi aisi long-running computational math logic processing ya heavy operational task hai (like requests.get() or massive file reading) jo direct synchronous core limits me lock chalti hai.",
+                bullets: [
+                    "Asynchronous engine single execution stack running logic flow follow karta hai.",
+                    "Agar ek coroutine function running loops me loop locks hold karegi, pure server par connected baki multi thousands clients sessions completely block freeze ho jayenge."
+                ]
+            },
+            {
+                id: 19, sec: "async_basics",
+                q: "How do you run blocking code inside an async function safely? (run_in_executor)",
+                a: "Blocking processes commands tools variables arrays ko safely run karne ke liye asyncio background processing executors use karke execution paths background thread allocation pools me offload karta hai.",
+                eg: "await loop.run_in_executor(None, hard_sync_calculation_function)"
+            },
+            {
+                id: 20, sec: "async_basics", top20: true,
+                q: "What is the difference between asyncio, threading, and multiprocessing in Python?",
+                a: "System concurrency architecture structural paradigms split design tracking control paradigms choices handles values filters logic processing tools variables.",
+                bullets: [
+                    "asyncio: Single-thread framework, single process space context switcher, ideal for low-latency I/O-bound scaling network configurations interfaces parameters.",
+                    "threading: Multi-thread operational setup managed by OS, concurrent memory address frames share models, restricted by GIL checks inside pure Python computation loops.",
+                    "multiprocessing: Multi process design mapping entirely isolated python processes instances across real multi CPU system cores, bypasses GIL restrictions perfectly, supreme choice for heavy CPU-bound math/data crunch tasks computational steps."
+                ],
+                diagram: "table"
+            },
+            // Threading & Multiprocessing (21-30)
+            {
+                id: 21, sec: "threading_mp",
+                q: "What is the threading module in Python?",
+                a: "Python ka ek package jiska use thread objects launch karke concurrent processing pipelines activate karne me hota hai OS context capabilities space me.",
+                eg: "import threading\nt = threading.Thread(target=io_task)\nt.start()"
+            },
+            {
+                id: 22, sec: "threading_mp", top20: true,
+                q: "What is the GIL (Global Interpreter Lock) and how does it affect threading?",
+                a: "GIL CPython interpreter memory core rules framework lock protection validation tracker system rule engine mechanism hai.",
+                matlab: "GIL strictly guarantee karta hai ki python interpreter limits parameters ke andar multiple instruction tracks chalne ke baad bhi physical thread processor strictly single bytecode command rule runtime manage karega ek single time slice tick window pe.",
+                bullets: [
+                    "Saves python reference counting models from memory race corruption anomalies leaks structures.",
+                    "Drawback: Thread structures high scale multi-core units multi thread systems me true parallel operations compute nahi kar sakte math/CPU bound steps configurations filters platforms checking loop setups."
+                ],
+                diagram: "gil"
+            },
+            {
+                id: 23, sec: "threading_mp",
+                q: "When would you use threading over multiprocessing in Python?",
+                a: "Choose threading if the core tasks allocation system requirements are heavily bounded inside continuous low performance latency networks I/O boundaries (e.g. web scraping traces downloads layers, background files monitoring checks metrics loops). Space switching overhead context memory sizes footprints match parameters low relative memory usage parameters.",
+                remember: "Threads share native heap allocations variables data naturally without mapping inter-process communications IPC layers controllers fields."
+            },
+            {
+                id: 24, sec: "threading_mp",
+                q: "What is the multiprocessing module? How is it different from threading?",
+                a: "multiprocessing configuration splits core workloads targets straight away by instantiating completely separate processes nodes containing personal isolated interpreter instances layers and distinct memory frames.",
+                bullets: [
+                    "Threads share parent memory directly risking corruption paths.",
+                    "Processes don't share allocations naturally, requiring explicit IPC arrays or managers maps."
+                ]
+            },
+            {
+                id: 25, sec: "threading_mp",
+                q: "What is a race condition? How can it occur in Python?",
+                a: "Race condition happens when multiple shared concurrent processing lines (threads/processes) attempt updates modifications calculations on the same memory global data slot variable asynchronously simultaneously without sync barriers checks execution patterns.",
+                eg: "Two threads updating counter += 1 variable data concurrently at the same speed step can overwrite each other's incremental updates values, leading to inconsistent outputs values errors logs calculations."
+            },
+            {
+                id: 26, sec: "threading_mp",
+                q: "What is a Lock in threading? How do you use it?",
+                a: "Lock primitive synchronization element is used to secure access boundaries critical section codes maps.",
+                eg: "lock = threading.Lock()\nwith lock:\n    critical_resource_variable_update()",
+                remember: "with blocks safely enforce lock release hooks automatically even if statements crash code blocks configurations parameters steps logs tracking."
+            },
+            {
+                id: 27, sec: "threading_mp",
+                q: "What is thread safety? How do you achieve it in Python?",
+                a: "Thread safety means design code constructs variables behave correctly when multiple execution threads access datasets arrays synchronously without causing data corruption anomalies updates leaks setups rules properties indicators.",
+                bullets: [
+                    "Use mutex structures properties parameters checks locks fields.",
+                    "Leverage thread-safe atomic synchronized data pipelines like built-in queue.Queue module blocks validations logs parameters tracking structures."
+                ]
+            },
+            {
+                id: 28, sec: "threading_mp",
+                q: "What is concurrent.futures? What does it offer?",
+                a: "High level abstract layer interface framework on top of raw multiprocessing and threading architectures libraries setups calculations.",
+                bullets: [
+                    "Brings structural cleaner execution pipeline wrappers interfaces codes setups maps indicators.",
+                    "Provides unified futures pools managers mechanisms cleanly handling runtime pools threads executions parameters checks options fields."
+                ]
+            },
+            {
+                id: 29, sec: "threading_mp",
+                q: "What is the difference between ThreadPoolExecutor and ProcessPoolExecutor?",
+                a: "ThreadPoolExecutor assigns tasks executions routines down inside light background thread arrays (GIL shared limits), whereas ProcessPoolExecutor maps operations calculations outward completely bypasses system locks across system CPUs core cores allocations pools frameworks checks.",
+                diagram: "table"
+            },
+            {
+                id: 30, sec: "threading_mp",
+                q: "When is multiprocessing better than asyncio for Python backends?",
+                a: "When backend endpoint execution blocks require compute-intensive workloads processing patterns like real-time image pixel optimization checks matrices transformations loops data analytics layers encoding or cryptographic calculation steps setups profiles metrics indicators data structures.",
+                remember: "Asyncio blocks entirely if compute limits spikes inside single thread pipelines logic systems checks parameters tools."
+            },
+            // SECTION 2: Python Core — Skipped / Missed Topics (31-84)
+            {
+                id: 31, sec: "itertools_functools",
+                q: "What is the itertools module? Name a few useful functions from it.",
+                a: "itertools module is a premium optimization toolset for generating fast, memory-efficient iterator loops patterns across processing array structures parameters.",
+                bullets: [
+                    "Functions collection lists parameters: chain(), groupby(), cycle(), product(), count() metrics variables options controls fields."
+                ]
+            },
+            {
+                id: 32, sec: "itertools_functools",
+                q: "What does itertools.chain() do?",
+                a: "Combines multiple independent list/iterable collections together into a single continuous stream sequence loop, skipping array replication memory allocations templates checks.",
+                eg: "import itertools\nfor item in itertools.chain([1, 2], [3, 4]):\n    print(item)"
+            },
+            {
+                id: 33, sec: "itertools_functools",
+                q: "What does itertools.product() do?",
+                a: "Computes pure Cartesian Product mathematics collection groups across inbound iterable arrays fields records.",
+                eg: "import itertools\nlist(itertools.product(['A','B'], [1,2]))\n# Result: [('A',1), ('A',2), ('B',1), ('B',2)]"
+            },
+            {
+                id: 34, sec: "itertools_functools",
+                q: "What does itertools.groupby() do? Give a use case.",
+                a: "Groups matching continuous data streams rows elements sharing identical sorting key keys parameters calculations.",
+                eg: "Ideal tool step for processing pre-sorted databases output list tables columns attributes categorizations fields workflows dashboards metrics."
+            },
+            {
+                id: 35, sec: "itertools_functools",
+                q: "What does itertools.islice() do?",
+                a: "Performs clean slicing operations over any dynamic iterator stream data sequence without triggering full array creations memory load spikes setups options checking logs tracks."
+            },
+            {
+                id: 36, sec: "itertools_functools",
+                q: "What is the functools module?",
+                a: "Built-in python modules suite focusing on functional programming tools paradigms higher order functions modifiers wrappers application logic controls paths rules."
+            },
+            {
+                id: 37, sec: "itertools_functools", top20: true,
+                q: "What is functools.lru_cache()? Why is it useful?",
+                a: "functools.lru_cache() is a magnificent decorator wrapper that provides automated Least Recently Used (LRU) memory cache lookups mechanism straight for function computations workflows.",
+                eg: "from functools import lru_cache\n@lru_cache(maxsize=128)\ndef fetch_heavy_calculation(x):\n    return x * x",
+                matlab: "Iska matlab, agar function same inputs arguments ke sath dobara invoke hoga, toh python poora calculation loop skip karke seedhe pre-computed result memory block se wapas return kar dega dynamic fast speeds metrics panels tracking setups variables properties checks hooks logs."
+            },
+            {
+                id: 38, sec: "itertools_functools",
+                q: "What is functools.partial()?",
+                a: "Freezes specific frozen arguments sections signature values inside functions parameters returning fresh customized specialized function structures variants callers can consume modularly scripts templates paths.",
+                eg: "import functools\nbase_two_converter = functools.partial(int, base=2)"
+            },
+            {
+                id: 39, sec: "itertools_functools",
+                q: "What is functools.wraps()? Why should you use it when writing decorators?",
+                a: "A safety metadata restorer utility decorator ensuring wrapped target functions maintain original identification details name descriptions docstrings signatures parameters when transformed inside wrapping interceptor decorators logic blocks checkpoints frames constraints maps.",
+                remember: "Without wraps() declarations, wrapped target functions identity defaults to inner interceptor closure metadata definitions completely breaking diagnostic utilities trace tool checks frameworks."
+            },
+            {
+                id: 40, sec: "itertools_functools",
+                q: "What is memoization? How do you implement it in Python?",
+                a: "Caching computational values matching unique parameter keys inputs lists maps. Done manually using dictionaries mappings structures or automated via @lru_cache frameworks indicators checks validations parameters lines updates logs."
+            },
+            {
+                id: 41, sec: "memory_perf",
+                q: "How does Python manage memory internally?",
+                a: "CPython memory structures use dynamic heap spaces controllers clusters private allocations spaces with background automated resource count trackers mechanisms pipelines.",
+                bullets: [
+                    "Reference counter parameters track active variables mapping variables metrics checks.",
+                    "Garbage collector sweeps cyclically loops cleaning dead cross references objects allocations tracking metrics logs controls."
+                ]
+            },
+            {
+                id: 42, sec: "memory_perf",
+                q: "What is reference counting in Python?",
+                a: "Every physical object block holds hidden tracking counter incrementing when variables bind names to it, decrementing when variable pointers fall out of scopes definitions boundaries limits configurations.",
+                remember: "When specific reference calculations counts slide down to absolute zero 0, memory blocks undergo instant allocation de-allocations cleanup setups pipelines directly parameters rules checks values."
+            },
+            {
+                id: 44, sec: "memory_perf",
+                q: "What is garbage collection in Python? How does it handle circular references?",
+                a: "Garbage collector is cyclic heuristic sweep program detecting isolated floating loops memory arrays where object A points to B, and B points to A, while both objects are unreachable from user code scopes scopes variables checking trackers setups.",
+                bullets: [
+                    "Reference counting models fail to identify circular lock loops parameters.",
+                    "GC uses generation queues classifications (Gen 0, 1, 2) traversing reference tracks breaking circular traps cleanly profiles metrics."
+                ]
+            },
+            { id: 45, sec: "memory_perf", q: "What is the gc module?", a: "Exposes manual control programmatic override parameters to internal garbage collector system routines blocks (e.g. gc.collect() forces instant scan runs checking limits constraints data components frames layouts dashboards)." },
+            {
+                id: 46, sec: "memory_perf",
+                q: "What are memory leaks in Python? How can they happen?",
+                a: "When resource memory allocations grow indefinitely because hidden references structures persist inside global variables lists arrays or infinite structures (like cache structures growing without sizing configurations bounds maxsize restrictions setups variables controls)."
+            },
+            {
+                id: 47, sec: "memory_perf",
+                q: "What is the difference between stack memory and heap memory in context of Python?",
+                a: "Stack frames handle execution code execution flow trace references names and execution scope timelines parameters fast memory allocations, while Heap blocks store absolute rich payload objects datasets instances data variables strings definitions structures variables configurations checks models rules.",
+                diagram: "table"
+            },
+            { id: 48, sec: "memory_perf", q: "How do you profile Python code for performance?", a: "Leverage standard profiling tooling suites engines maps like built-in cProfile module, line_profiler packages tracking precise execution latencies execution checkpoints workflows parameters checking structures lines loops rules." },
+            { id: 49, sec: "memory_perf", q: "What is the timeit module used for?", a: "Micro-benchmarking code performance by repeatedly executing snippet code lines loops thousands times to capture absolute average execution time scales parameters configurations values metrics." },
+            {
+                id: 50, sec: "memory_perf",
+                q: "What are some common ways to optimize Python code performance?",
+                a: "Deploy local variables, apply vectorization matrix lookups via specialized libraries (Numpy/Pandas), leverage custom generators parameters for list streams processing setups, map calculations via @lru_cache networks optimizations, and utilize efficient built-in data types functions loops parameters."
+            },
+            { id: 51, sec: "memory_perf", q: "What is lazy evaluation in Python? Give examples.", a: "Postponing calculation processing parameters evaluations until target variables items values are explicitly demanded by data pipelines operations (e.g. generator expressions loops, yield stream mappings checking parameters pipelines)." },
+            {
+                id: 52, sec: "memory_perf", top20: true,
+                q: "Why are generators more memory efficient than lists?",
+                a: "Because generators implement pure lazy item allocation frameworks tracking models.",
+                matlab: "List structure initialization hotey hi memory RAM block me pure millions entries data elements ko instantly load karke lock karti hai. Generator system ek bar me strictly single record value element space allocate karta hai memory RAM me, baaki entries target secondary disk processing me pending step sequences rehti hain parameters checking workflows profiles setups variables properties charts logs.",
+                diagram: "generators_memory"
+            },
+            { id: 53, sec: "memory_perf", q: "What is the sys.getsizeof() function?", a: "Returns exact memory sizing space allocations parameters footprints of standalone python object structures targets measured inside bytes metrics units configurations checked variables options." },
+            { id: 54, sec: "memory_perf", q: "What is object interning in Python? (integers, strings)", a: "Optimization trick where CPython caches short integers (-5 to 256) and clean static string literals globally inside shared dictionary maps reusing identical allocation blocks pointers if code demands matching values tokens lines checks setups." },
+            {
+                id: 55, sec: "memory_perf", top20: true,
+                q: "What is a context manager in Python?",
+                a: "A resource management paradigm designed to automate system assets setups allocation setup and definitive safe teardown operations reliably using with code statements.",
+                eg: "with open('data.txt', 'r') as file:\n    content = file.read()",
+                remember: "Guarantees resource closure pipelines execute flawlessly even if execution lines crash violently midway through workflow processing structures lines validations paths."
+            },
+            { id: 56, sec: "memory_perf", q: "How does the with statement work internally?", a: "Compiles explicit exception intercept blocks triggering target objects specialized binding hooks protocols sequences: first boots __enter__ method setting workspace configurations and triggers __exit__ when code flow exits block margins borders logs validations parameters paths." },
+            { id: 57, sec: "memory_perf", q: "What are __enter__() and __exit__() methods?", a: "Dunder magic methods implementing context manager lifecycle logic validations checks. __enter__ initializes hooks bindings, __exit__ intercepts error cascades executing absolute file closures connections teardowns parameters configurations." },
+            {
+                id: 58, sec: "context_managers",
+                q: "How do you create a custom context manager using a class?",
+                a: "Declare concrete class object mapping explicit magic hooks methods code layouts properties structures.",
+                eg: "class DBConn:\n    def __enter__(self):\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        self.close()"
+            },
+            {
+                id: 59, sec: "context_managers",
+                q: "How do you create a context manager using @contextmanager decorator?",
+                a: "Leverage contextlib helper decorator wrapping generator functions processing single yield point transitions cleanly variables parameters.",
+                eg: "from contextlib import contextmanager\n@contextmanager\ndef file_op():\n    f = open('a.txt')\n    yield f\n    f.close()"
+            },
+            { id: 60, sec: "context_managers", q: "What is the difference between class-based and generator-based context managers?", a: "Class based configuration leverages structural robust magic methods blocks catching errors explicitly, generator styles use simple flexible yield markers wrapping execution pathways cleanly parameters validations." },
+            { id: 61, sec: "context_managers", q: "What are some real-world use cases of context managers?", a: "Managing active SQL database session configurations pooled connections, handling file operations lock systems safety setups, capturing system environments modifications states, tracking processing execution durations logs parameters checking tools." },
+            {
+                id: 62, sec: "decorators", top20: true,
+                q: "What is a decorator? How does it work under the hood?",
+                a: "A decorator is an advanced functional modifier wrapper designed to dynamically inject additional runtime capability or logic rules around an existing target function object without altering its source code text parameters properties.",
+                matlab: "Basically, decorator ek aisa high-order function hai jo dusre function ko as input argument swalllow karta hai, uske charo taraf extra security checks, logging ya parsing ka layer lga kar ek upgraded wrapper function object wapas return kar deta hai parameters checking loops filters configurations structures.",
+                diagram: "decorators"
+            },
+            {
+                id: 63, sec: "decorators", top20: true,
+                q: "Can a decorator take arguments? How do you write one?",
+                a: "Ha! Arguments mapping decorators require writing three nested levels deep functional factory closures patterns to process parameter inputs cleanly down runtime paths specifications configurations rules checking workflows systems.",
+                eg: "def repeat(num):\n    def decorator(fn):\n        def wrapper(*args, **kw):\n            for _ in range(num): fn(*args, **kw)\n        return wrapper\n    return decorator"
+            },
+            { id: 64, sec: "decorators", q: "What is decorator stacking / chaining? What is the order of execution?", a: "Applying multiple decorators on single target signatures stack lines. Stacks resolve sequentially from bottom up towards top compiler configurations loops (innermost wrappers activate outermost wrappers cascades tracking paths parameters validations)." },
+            { id: 65, sec: "decorators", q: "What is functools.wraps() and why should every decorator use it? [Repeated for importance]", a: "Safety helper ensuring original function metadata characteristics (name, docstrings, metadata blocks) stay active and pristine bypassing override traps from wrapper names inside closure blocks code lines setups." },
+            { id: 66, sec: "decorators", q: "What is the difference between a function decorator and a class decorator?", a: "Function decorators return wrapped execution closures units handlers, class decorators capture whole target constructor initializations modifying object instantiation definitions behaviors globally parameters tracking systems panels dashboards." },
+            {
+                id: 67, sec: "decorators", top20: true,
+                q: "What is a property decorator? How do @property, @setter, and @deleter work?",
+                a: "Property decorator patterns turn basic class method objects smoothly into interactive encapsulation attributes variables properties mappings.",
+                bullets: [
+                    "@property marks getter operations reading values records definitions flags checking rules setups.",
+                    "@setter intercepts variable input updates data validating values ranges criteria strings prior to writing values disk parameters.",
+                    "@deleter handles property destruction events cleanup states pipelines parameters configurations checked loops structures."
+                ]
+            },
+            { id: 68, sec: "decorators", q: "What are some real-world uses of decorators in backend development?", a: "Enforcing REST API auth token permission checkpoints route locks validations, auditing system API tracking logs configurations, serializing dataset types validations automatically, checking caching layers hits parameters before hitting heavy internal data stores loops workflows channels options." },
+            { id: 69, sec: "generators_iter", q: "What is the difference between __iter__() and __next__()?", a: "__iter__ initializes and returns target iterator object instance layout structure maps, __next__ computes and extracts next standalone data variable row value element out from sequence array queues throwing StopIteration rules when bounds terminate checks loops." },
+            { id: 70, sec: "generators_iter", q: "How does a generator maintain its state between calls?", a: "CPython engine frame stacks freeze generator execution points variables values pointers indices stack structures memory spaces whenever yield triggers, holding variables alive inside system pipelines until caller asks next entries updates workflows loops parameters checks." },
+            { id: 71, sec: "generators_iter", q: "What is yield from? When would you use it?", a: "Delegates generator stream processing operations cleanly down straight into sub-iterable generator structures pipelines, cutting out redundant nested for loop syntax lines codes entirely.",
+                eg: "def combine_ranges():\n    yield from range(1, 10)\n    yield from range(50, 60)" },
+            { id: 72, sec: "generators_iter", q: "Can a generator be used as a context manager?", a: "Ha! Perfectly structured using @contextmanager decorator lines where yield point acts as boundary threshold splitting setup steps from teardown instructions parameters validations tracking." },
+            { id: 73, sec: "generators_iter", q: "What is the difference between a generator expression and a list comprehension in terms of memory? [Reinforcement]", a: "List comprehension evaluates completely loading all items data blocks instantly on memory allocation loops grids, generator expressions build lazy execution promises holding tiny micro bytes sizes memory footprints across massive items collections runs trackers." },
+            { id: 74, sec: "generators_iter", q: "What is StopIteration exception? When is it raised?", a: "Built-in python control signal exception thrown automatically by iterator engines to break loops structures when data sequences streams deplete all entries items validation points profiles." },
+            { id: 75, sec: "generators_iter", q: "How do you create an infinite generator?", a: "Write an unbounded continuous while True loop trapping a internal yield state modifier stream cleanly.",
+                eg: "def counter():\n    n = 0\n    while True:\n        yield n\n        n += 1" },
+            { id: 76, sec: "dunder", q: "What is the Python Data Model?", a: "The foundational framework core specifications defining python behavior protocols interfaces using predefined magic/dunder special methods patterns mapping syntax characters onto engine protocols rules (e.g. len() invokes __len__ logic workflows paths checks)." },
+            {
+                id: 77, sec: "dunder",
+                q: "What does __repr__() vs __str__() do? When is each called?",
+                a: "Debugging representations versus human friendly textual print representation strings variables configuration parameters tracking options fields.",
+                bullets: [
+                    "__str__ provides clean neat printable text messages output formatting for terminal users (invoked via print()).",
+                    "__repr__ delivers absolute rigorous distinct tech specification logs detailing object instances structures for logging/debugging tasks parameters checking loops hooks."
+                ]
+            },
+            { id: 78, sec: "dunder", q: "What does __len__() do?", a: "Enables classes instances to return structural sizing counts parameters numbers when targeted via global built-in len() function call parameters checks models validations structures logs tracking fields." },
+            { id: 79, sec: "dunder", q: "What does __getitem__() allow you to do?", a: "Enables custom classes instances data maps structures to accept standard array bracket bracket slice index queries shortcuts lookups natively (e.g. instance[5] configurations mappings checking setups targets loops parameters)." },
+            { id: 80, sec: "dunder", q: "What does __contains__() do? (in operator)", a: "Powers custom object containment lookups testing when evaluation streams trigger keyword check syntax queries like `if item in custom_collection_object` frameworks paths controls logs metrics fields." },
+            { id: 81, sec: "dunder", q: "What does __call__() do? How do you make an object callable?", a: "Enables structural objects class instances to behave exactly like regular executable functions parameters. Defining __call__ lets callers use function parenthesis blocks on objects directly (`my_object()`)." },
+            { id: 82, sec: "dunder", q: "What does __eq__() do? How does it affect dictionary keys and sets?", a: "Defines deep custom equality evaluation logic rules matching items values parameters. If missing or broken, reference comparison models take over dictionary mapping key evaluation loops systems tracks values checks." },
+            { id: 83, sec: "dunder", q: "What does __hash__() do? How is it related to __eq__()?", a: "Generates absolute integer signature codes allowing objects instances to fit inside high-speed hash mapping lookups tables (like dictionary keys structures or sets verification arrays). Must be paired symmetrically with __eq__ protocols rules guidelines." },
+            { id: 84, sec: "dunder", q: "What are __slots__? Why would you use them?", a: "Optimization descriptor mapping list restricting variable definitions configurations on objects instances, completely deleting default instance dynamic dict maps to save massive RAM sizing footprint variables during high volume data row processing operations targets." },
+            { id: 85, sec: "dunder", q: "What does __del__() do? When is it called?", a: "Object destructor magic method triggered exclusively by engines when reference counting models track objects absolute total destruction out from memory layouts tracking channels values configurations." },
+            // SECTION 3: File Handling, Serialization & Data Formats (85-95)
+            {
+                id: 86, sec: "file_serialization",
+                q: "How do you read and write files in Python? Explain all file modes.",
+                a: "Use standard built-in open() context managers blocks passing directional task flags properties structures lines checks rules loops.",
+                bullets: [
+                    "'r' opens file for read-only instructions stream defaults parameters tracks.",
+                    "'w' creates fresh file or truncates targets overwriting data content segments completely.",
+                    "'a' preserves old lines appending fresh input data blocks straight on trailing edges files.",
+                    "'r+' unlocks dual reading and writing parallel access paths checks parameters lines setups modules maps."
+                ]
+            },
+            { id: 87, sec: "file_serialization", q: "What is the difference between text mode and binary mode when opening files?", a: "Text mode ('r') processes encoded calendar characters strings mapping structural line break characters automatically, binary mode ('rb') pipes raw immutable bytes packets arrays straight to memory untouched (essential for images, audio tracks processing setups data structures controllers)." },
+            { id: 88, sec: "file_serialization", q: "What do you handle large files efficiently in Python without loading everything into memory?", a: "Loop across file objects structures directly inside clean linear memory pipelines instead of firing .read() arrays pools. Python streams line loops chunk-by-chunk using minimal buffer space tracks values variables options checked.", eg: "with open('heavy.txt') as f:\n    for line in f:\n        process(line)" },
+            {
+                id: 89, sec: "file_serialization", top20: true,
+                q: "What is JSON? How do you parse and serialize JSON in Python?",
+                a: "JSON (JavaScript Object Notation) is a data format language. Python built-in json module manages serialization and parsing perfectly.",
+                eg: "import json\ndata = json.loads(json_str)  # Parse string\nstring = json.dumps(data)    # Output string",
+                bullets: [
+                    "dumps/loads process raw string token components maps tracking variables.",
+                    "dump/load interact straight across physical hard drive file streams handles pipelines hooks."
+                ]
+            },
+            { id: 90, sec: "file_serialization", q: "What is the difference between json.dumps() and json.dump()?", a: "json.dumps converts objects arrays variables straight into native text string variables, json.dump streams serializations payload text straight into hard disk open file descriptor objects parameters checking tools configurations setups styles." },
+            { id: 91, sec: "file_serialization", q: "What is the difference between json.loads() and json.load()?", a: "json.loads parses input text string tokens returning structural memory dictionaries, json.load reads data streams directly out from open physical files layout targets analytics check systems paths profiles." },
+            { id: 92, sec: "file_serialization", q: "What is CSV and how do you handle CSV files in Python?", a: "Comma Separated Values flat data storage lists. Managed natively via built-in csv module using csv.reader or csv.DictReader utilities parsing rows rows components cleanly pipelines parameters metrics validation loops." },
+            { id: 93, sec: "file_serialization", q: "What is pickling? What are the risks of unpickling untrusted data?", a: "Binary serialization module specific for python objects state retention variables logs trackers setups. Risk factor: Deserializing untrusted source pickle streams can execute malicious code command lines automatically on system hosts (RCE security compromise risks blocks data structures lines)." },
+            { id: 94, sec: "file_serialization", q: "What is the pathlib module? How is it different from os.path?", a: "pathlib treats file routing structures as rich objective OOP path components models (`Path('src') / 'api'`), replacing archaic un-portable raw string concatenations lines common with classic os.path workflows configurations lines parameters checks." },
+            { id: 95, sec: "file_serialization", q: "What is os module? Name some important functions from it.", a: "Core platform OS interface parameters toolset. Core functions checklist: os.environ (env variables), os.getcwd() (current active directory layout), os.mkdir(), os.system() executions rules pipelines controls metrics parameters values." },
+            { id: 96, sec: "file_serialization", q: "What is shutil module?", a: "High-level shell operations utilities suite designed to perform absolute file cloning sweeps, folder migrations, tree removal tasks safely across system paths platforms checks variables options fields." },
+            // SECTION 4: Modules, Packages & Python Ecosystem (96-107)
+            { id: 97, sec: "modules_ecosystem", q: "What is a module in Python? How do you create one?", a: "Any raw standalone `.py` file containing functional codes, classes definitions, or variables settings can serve directly as an importable module object across project scopes." },
+            { id: 98, sec: "modules_ecosystem", q: "What is a package? What is __init__.py?", a: "A package is a structural directory folder combining multiple sub-modules inside tree networks. `__init__.py` markers file tells python compiler to parse directories as official packages namespaces (can contain initialization package scopes codes parameters mappings)." },
+            { id: 99, sec: "modules_ecosystem", q: "What is the difference between import module and from module import something?", a: "`import module` loads full package namespaces requiring explicit dotted prefix notation calls (`module.item`), `from module import item` drops targets straight down into current local scope namespace directly for quick call operations metrics validations check codes." },
+            { id: 100, sec: "modules_ecosystem", q: "What is a relative vs absolute import?", a: "Absolute import states full explicit directory path links from root anchor downwards (`from src.api.auth import login`), relative uses dot indicators tracking positions from current active module file coordinates (`from .auth import login` setups controls)." },
+            { id: 101, sec: "modules_ecosystem", q: "What is sys.path? How does Python find modules?", a: "An internal string array directory paths list where python runtime lookups modules whenever import commands activate. Evaluates current path first, moving out towards standard libraries allocations paths and pip site-packages stores." },
+            { id: 102, sec: "modules_ecosystem", q: "What is the difference between a standard library module and a third-party library?", a: "Standard libraries ship baked-in out from box inside standard python downloads installers (json, math, os), third-party files are external open source packages downloaded using package tooling down over internet connections routes." },
+            { id: 103, sec: "modules_ecosystem", q: "What is pip? How do you manage dependencies?", a: "Official centralized package deployment downloader tool manager for python ecosystem. Installs third party packages tracking package manifest models spreadsheets files like requirements.txt files targets parameters." },
+            {
+                id: 104, sec: "modules_ecosystem", top20: true,
+                q: "What is a virtual environment? Why is it critical for backend projects?",
+                a: "An isolated standalone file sandbox partition keeping project dependencies, third party packages libraries, and python binary targets clean and independent from outer system defaults pools.",
+                matlab: "Iske bina agar Project A ko Django 4.0 chahiye aur Project B ko Django 5.0, toh system globally break ho jayega. Virtual env har project ka package sandbox bilkul isolated secure rakhta hai code repositories variables parameters setups pathways routes."
+            },
+            { id: 105, sec: "modules_ecosystem", q: "What is pipenv vs venv vs conda?", a: "venv creates raw native virtual sandbox enclosures, pipenv wraps lock-file deterministic capabilities to track package trees precisely, conda provides heavy data science framework environment isolation management tooling handling native C library dependencies layers." },
+            { id: 106, sec: "modules_ecosystem", q: "What is pyproject.toml? What problem does it solve?", a: "Modern universal unified configuration tool file specifying dependencies, compilation attributes, linter rule models, and package builder criteria inside single standard formatting file format, cleaning up legacy codebase setup.py chaos files." },
+            { id: 107, sec: "modules_ecosystem", q: "How do you handle circular imports in Python?", a: "Can be resolved by shifting structural import lines inward inside explicit function scope envelopes lazy executions patterns, extraction code refactoring workflows, or balancing module architectures dependencies layouts cleanly checking pipelines." },
+            { id: 108, sec: "modules_ecosystem", q: "What is __all__ in a module?", a: "A tracking list of string character components mapping what specific inner methods or classes can export outwards when user invokes star global import queries like `from module import *` frameworks parameters." },
+            // SECTION 5: Backend-Specific Python Concepts (108-129)
+            { id: 109, sec: "backend_concepts", q: "How do you connect to a database using Python?", a: "Leverage official vendor database driver adapters packages like `psycopg2` for PostgreSQL or DB drivers abstractions wrappers packages maps matching standard connection signatures variables targets parameters." },
+            { id: 110, sec: "backend_concepts", q: "What is sqlite3 module? How would you use it for a simple backend?", a: "Built-in flat file serverless relational database engine shipping out box inside python standard layouts. Perfect choice for lightweight integration mocking, local prototyping backend tracks, and testing pipelines designs." },
+            {
+                id: 111, sec: "backend_concepts", top20: true,
+                q: "What is an ORM? How does it simplify database access?",
+                a: "An ORM (Object Relational Mapping) tool allows developers to query, update, and manage database records using clean native Python object syntax instead of writing raw string SQL statements.",
+                eg: "user = User.query.filter_by(id=5).first()",
+                bullets: [
+                    "Speeds up API coding pipelines by converting relational rows to native Python classes.",
+                    "Provides out-of-the-box abstraction guards protecting backends from data configuration discrepancies layers variables rules."
+                ]
+            },
+            { id: 112, sec: "backend_concepts", q: "What is raw SQL vs ORM query? What are trade-offs?", a: "Raw SQL offers absolute lightning computational optimization and execution transparency but demands writing heavy hard string maintenance code lines. ORM optimizes speed development and portable configurations but introduces minor speed performance overhead drops during heavy multi table joining scenarios configurations parameters pipelines lookups." },
+            { id: 113, sec: "backend_concepts", q: "What are database transactions? How do you handle them in Python?", a: "Atomic database work blocks requiring absolute success across all steps or hard rollbacks reversions state if step crashes. Handled inside python using database session context wrappers executing connection.commit() or connection.rollback() guards safety setups pipelines options." },
+            { id: 114, sec: "backend_concepts", q: "What is connection pooling? Why is it important in backend development?", a: "Keeps a steady pool array of pre-warmed open active database socket connections alive inside server cache memory, avoiding expensive server CPU latency overhead of spinning up new database authentication handshakes on every incoming user API request line setups workflows." },
+            { id: 115, sec: "backend_concepts", q: "What is cursor in database context in Python?", a: "A control structure cursor pointer mapping used to traverse across SQL result data rows rows, executing internal database command lines and drawing datasets segments back from remote servers data pools smoothly." },
+            {
+                id: 116, sec: "backend_concepts", top20: true,
+                q: "How do you prevent SQL injection when using raw SQL in Python?",
+                a: "By strictly avoiding manual Python string concatenation or f-string formatting when building SQL queries.",
+                mistake: "Never execute queries like `db.execute(f'SELECT * FROM users WHERE id = {user_input}')` because hackers can inject drop database payloads easily down parameters lines.",
+                remember: "Always deploy parameterized queries query placeholder tokens (`?` or `%s`), passing untrusted inputs safely inside secondary separation argument arrays blocks: `db.execute('SELECT * FROM users WHERE id = %s', (user_input,))` structures controls logs validations."
+            },
+            { id: 117, sec: "backend_concepts", q: "What is a REST API? What makes an API RESTful?", a: "An architectural API design methodology relying on standard stateless client-server operations mapping resource operations directly to core HTTP verbs (GET, POST, PUT, DELETE) using clean uniform resource identifiers (URIs) parameters models lines checks validations." },
+            {
+                id: 118, sec: "backend_concepts", top20: true,
+                q: "What is the requests library? How do you make GET and POST requests?",
+                a: "The absolute standard developer friendly HTTP package library used to fire remote API requests towards external web services endpoints.",
+                eg: "import requests\nr = requests.get(url, params=query_dict)\nr = requests.post(url, json=payload_dict)",
+                remember: "Pass payload data via json= parameter to automatically trigger headers stringification serialization parameters."
+            },
+            { id: 119, sec: "backend_concepts", q: "How do you handle API errors and timeouts with requests?", a: "Pass explicit expiration boundaries tokens `timeout=5` inside arguments signatures, catching explicit request exceptions loops inside try-except scopes tracking connection failures or protocol timeouts blocks cleanly (`except requests.exceptions.Timeout` validations structures lines)." },
+            { id: 120, sec: "backend_concepts", q: "What is JSON serialization and deserialization in context of APIs? [Reinforcement]", a: "Converting database python models dictionaries down to web flat json text string packets for wire transfers (Serialization), and parsing back incoming client json body packets straight into live interactive python dictionaries maps (Deserialization)." },
+            {
+                id: 121, sec: "backend_concepts", top20: true,
+                q: "What is an HTTP status code? Name common ones (200, 201, 400, 401, 404, 500).",
+                a: "Standardized numeric response markers returned by server platforms to declare the execution outcome of client API calls.",
+                bullets: [
+                    "200 OK: Request processed successfully yielding data footprints.",
+                    "201 Created: Fresh database resource created safely up streams checks.",
+                    "400 Bad Request: Input data parameters validation failed on server checks formatting.",
+                    "401 Unauthorized: Missing or dead authentication token credentials locks indicators.",
+                    "404 Not Found: Target resource file path mapping completely missing from servers fields.",
+                    "500 Internal Server Error: Remote backend script crashed violently throwing exceptions traces."
+                ]
+            },
+            { id: 122, sec: "backend_concepts", q: "What is the difference between query parameters and path parameters?", a: "Path parameters target explicit hard resource identities inside URI path segments (`/users/101`), query parameters act as optional filtering modifiers appended behind question trailing symbols (`/users?status=active` dashboards trackers layouts rows check filters)." },
+            { id: 123, sec: "backend_concepts", q: "What is authentication vs authorization in API context?", a: "Authentication checks and verifies WHO you claim you are (Identity token clearance checks like user logins logs), Authorization checks WHAT specific privileges your identity profile handles holds (Access validation levels checks like normal user vs super admin adjustments)." },
+            { id: 124, sec: "backend_concepts", q: "What is a webhook? How is it different from a REST API call?", a: "REST API requires clients to poll servers repeatedly looking for data updates. Webhook reverses workflow: the server pushes data payloads automatically towards client REST URLs instantly when target background events activate (Reverse API push pipelines)." },
+            { id: 125, sec: "backend_concepts", q: "How do you send headers and authentication tokens using requests?", a: "Inject header parameter maps dictionaries straight inside requests helper call signatures arguments data segments.",
+                eg: "requests.get(url, headers={'Authorization': 'Bearer JWT'})" },
+            {
+                id: 126, sec: "backend_concepts", top20: true,
+                q: "What is a .env file? How do you use it in Python?",
+                a: "A plain local text file used to house environment variables configuration tokens, secret database keys, and API passwords isolated away from source repository codes.",
+                eg: "DATABASE_URL=postgresql://user:pass@host/db",
+                remember: "Never commit .env files to GitHub repositories! Always add them straight inside your project's .gitignore file rules."
+            },
+            { id: 127, sec: "backend_concepts", q: "What is python-dotenv?", a: "Third party wrapper package module that reads local `.env` files automatically on system startup sequences, loading keys variables securely straight into primary OS environment registries memory maps loops checks tools configurations." },
+            {
+                id: 128, sec: "backend_concepts", top20: true,
+                q: "What is os.environ? How do you access environment variables?",
+                a: "A mapping dictionary built inside standard `os` module tracking active system environment variables directly from current host OS spaces.",
+                eg: "import os\nsecret_key = os.environ.get('SECRET_KEY', 'fallback_default')",
+                tip: "Always deploy `.get()` lookups method to read keys instead of raw index brackets to avoid throwing fatal system boot crashes if keys are missing from environment spaces controls!"
+            },
+            { id: 129, sec: "backend_concepts", q: "What is configuration management in a Python backend project?", a: "Systemizing project wide operational configurations attributes settings variables across distinct environments (Dev, QA, Prod) cleanly using typed settings class models structures or framework configurations modules validators frameworks." },
+            // SECTION 6: Error Handling — Deep Dive (130-139)
+            { id: 130, sec: "error_handling", q: "What is the difference between Exception and BaseException?", a: "BaseException is ultimate absolute root wrapper class for absolutely all internal system signals (including exit prompts like SystemExit, KeyboardInterrupt). Exception class is the child subset intended for standard developer codebase runtime error catch actions blocks (`try-except Exception` safety loops)." },
+            { id: 131, sec: "error_handling", q: "How do you create a custom exception hierarchy?", a: "Subclass the standard base Exception module block into customized object structures configurations models.",
+                eg: "class APIValidationError(Exception):\n    pass" },
+            { id: 132, sec: "error_handling", q: "What is the difference between raise and raise from?", a: "`raise` throws exceptions instantly into stack tracks, `raise from` implements explicit exception chaining tokens letting callers throw upgraded exceptions labels while linking and preserving original historical exception trace points roots cleanly inside debugging logs workflows." },
+            { id: 133, sec: "error_handling", q: "What is exception chaining in Python?", a: "Implicit or explicit mapping systems where an exception triggered inside active except handler blocks carries details about previous historical error events targets, outputting nested trace logs indicators inside debugging windows terminals paths checks." },
+            {
+                id: 134, sec: "error_handling", top20: true,
+                q: "How do you log errors in Python using the logging module?",
+                a: "By importing the built-in standard `logging` module to print structured status logs instead of raw terminal prints statements.",
+                eg: "import logging\nlogging.error('Database trace crash: %s', err)",
+                remember: "Logging module operations are thread-safe and track precise timestamps alongside error severity tags flawlessly structures controls."
+            },
+            { id: 135, sec: "error_handling", q: "What is the difference between print() debugging and logging?", a: "print statement streams un-formatted messy raw strings directly into stdout outputs dropping metrics metadata. logging captures execution timestamps, module line sources, process identifiers, severity layer tags and can route packets automatically to multiple files destinations tracks configurations lines parameters." },
+            { id: 136, sec: "error_handling", q: "What are logging levels? (DEBUG, INFO, WARNING, ERROR, CRITICAL)", a: "Severity classification indices filtering log streams outputs. DEBUG targets micro detail traces data variables, INFO tracks baseline milestones logs, WARNING alerts deviations parameters, ERROR logs failures, CRITICAL captures absolute terminal system collapses metrics." },
+            { id: 137, sec: "error_handling", q: "How do you log to a file instead of the console?", a: "Configure logging system engine baseline attributes using basicConfig parameters properties definitions.",
+                eg: "logging.basicConfig(filename='app.log', level=logging.ERROR)" },
+            { id: 138, sec: "error_handling", q: "What is a traceback? How do you read one?", a: "An execution call stack print snapshot detailing the exact sequence path of nested module lines code function calls that executed right up until runtime exception crashed code, reading from bottom upwards to pinpoint error source blocks lines parameters." },
+            { id: 139, sec: "error_handling", q: "What is warnings module in Python?", a: "Emits runtime warning indicators alerts about deprecated library configurations code parameters or non fatal optimization discrepancies without breaking program execution pipelines chains loops checks." },
+            // SECTION 7: Design Patterns & Code Quality (140-150)
+            { id: 140, sec: "design_patterns", q: "What is the Singleton pattern? How do you implement it in Python?", a: "Creational pattern guaranteeing a class retains exactly one single global active object instance copy across execution timelines. Implemented inside python using custom overridden `__new__` dunder magic constructor tracking active class state allocations loops properties paths." },
+            { id: 141, sec: "design_patterns", q: "What is the Factory pattern? Give a simple Python example.", a: "Creational design architecture isolating raw instantiation operations behind centralized creator interfaces methods (`get_serializer(format_type)`), returning appropriate specialized interface objects dynamically depending on input strings parameters maps." },
+            { id: 142, sec: "design_patterns", q: "What is the Observer pattern? Where is it used in backend systems?", a: "Publish subscribe model tracking events triggers. Found across message broker streaming pipes infrastructure systems like Redis pub sub channels, RabbitMQ routing queues, or real time events signaling modules setups validations columns loops parameters." },
+            { id: 143, sec: "design_patterns", q: "What is Dependency Injection? How can you apply it in Python?", a: "Design pattern where object blocks accept dependency instances variables externally from callers parameters instead of constructing required components hard coded inside methods, allowing simple module test mocking operations pipelines setups checkboxes checks." },
+            {
+                id: 144, sec: "design_patterns", top20: true,
+                q: "What are type hints in Python? Why should you use them?",
+                a: "A systematic modern validation documentation annotation syntax designed to state explicit expected primitive types data types on parameters signatures and functional returns arrays variables.",
+                eg: "def complete_order(price: float, user: str) -> bool:\n    return True",
+                remember: "Python engine runtime handles code dynamically ignoring type hints checks, but external static compiler static analysis tools catch bugs instantly before shipping codes."
+            },
+            { id: 145, sec: "design_patterns", q: "What is mypy?", a: "The industry standard external static type checking compiler utility used to scan python codebases against type hints annotations guidelines, reporting type mismatch errors and signatures slips before scripts load into servers lines loops pipelines workflows controls." },
+            { id: 146, sec: "design_patterns", q: "What is dataclasses module? How is it different from a regular class?", a: "Built-in package generating standardized data storage classes using simple type descriptors decorators, automatically compiling necessary dunder magic blueprints utilities (`__init__`, `__repr__`, `__eq__`) behind scenes to cut boilerplate codes down properties logs checking." },
+            { id: 147, sec: "design_patterns", q: "What is NamedTuple? When would you prefer it over a regular tuple?", a: "An optimization cross data type that blends lightweight immutable tuple structures with object property dotted syntax lookups capabilities (`user.name`), ideal for processing record rows structures parameters efficiently tracking pipelines data." },
+            { id: 148, sec: "design_patterns", q: "What is Enum in Python? Give a backend use case.", a: " centrale unique constant keys lookup collection data tool set wrapping restricted state flags properties (e.g. `class OrderStatus(Enum): PENDING = 1; SHIPPED = 2`), blocking user inputs from injecting random ghost data strings configurations targets validators." },
+            { id: 149, sec: "design_patterns", q: "What is the abc module? What are abstract base classes?", a: "Enforces strict structural blueprint contracts down onto subclass objects architectures using abstract decorators (@abstractmethod), crashing system boots instantly if child components skip mandatory layout method implementations metrics validations frameworks." },
+            { id: 150, sec: "design_patterns", q: "What is Protocol in Python typing?", a: "Implements pure structural static duck typing paradigms conventions inside typing checks pipelines. If classes instances contain matching target functional method signatures layout, they pass protocol verification gates regardless of subclassing links variables settings checks parameters." },
+            // SECTION 8: Rapid Fire — Backend & Core Python (151-168)
+            { id: 151, sec: "rapid_fire", q: "What does * in function signature do? (def func(a, *, b))", a: "Forces baki parameters signature arguments (like b) to be passed exclusively as hard explicitly named keyword arguments calls parameters (`func(1, b=5)`), blocking flat positional inputs strings." },
+            { id: 152, sec: "rapid_fire", q: "What is walrus operator (:=)?", a: "The assignment expression operator token designed to assign variable values to names while simultaneously evaluating expressions values inside loops or conditional scopes blocks directly, reducing redundant code line executions metrics." },
+            { id: 153, sec: "rapid_fire", q: "What is __future__ module?", a: "A specialized compiler override package enabling older active python runtime environments to import and activate futuristic core language capabilities syntax parameters before they become global defaults parameters updates paths." },
+            { id: 154, sec: "rapid_fire", q: "What is typing module in Python?", a: "The central core type annotations dictionary hosting advanced classification shapes descriptors (List, Dict, Tuple, Optional, Any, Callable) to build validation frameworks static checkers pipelines logs checking setups." },
+            { id: 155, sec: "rapid_fire", q: "What does Optional[str] mean in type hints?", a: "Declares that the target parameter slot accepts either standard string text elements or explicit Null `None` parameters states validations parameters checking frames workflows lanes." },
+            { id: 156, sec: "rapid_fire", q: "What does Union[int, str] mean?", a: "States that the target parameter variable can process entries matching either integer type parameters or string data types safely parameters configurations tools validations profiles paths lines." },
+            { id: 157, sec: "rapid_fire", q: "What is Any type in Python typing?", a: "Completely switches off static analysis type checking gates for target variable slot, accepting any data configurations objects variations without warning flags logs tracking configurations." },
+            { id: 158, sec: "rapid_fire", q: "What does @dataclass(frozen=True) do?", a: "Generates an absolute immutable data container object instance class, blocking modifications or attributes field writes across fields post initialization ticks safely parameters checking validations loops." },
+            { id: 159, sec: "rapid_fire", q: "What is the difference between os.path.join() and string concatenation for file paths?", a: "os.path.join manages cross-platform directory slashes configurations automatically (`/` vs `\\`), string concatenation hardcodes slashes breaking server scripts portability across Windows and Linux server hosts constraints frameworks analytics loops parameters." },
+            { id: 160, sec: "rapid_fire", q: "What does assert statement do? Should you use it for input validation in production?", a: "Throws hard AssertionError if conditional evaluation fails gates checks. Never use for production user input validation routines because compiling code with optimized -O flags strips out assert instructions entirely out from bytecode streams!" },
+            { id: 161, sec: "rapid_fire", q: "What is __debug__?", a: "A built-in global system boolean constant flag returning True default values, resolving to False exclusively if bytecode compiles with optimization compiler tags parameters checks configurations styles." },
+            { id: 162, sec: "rapid_fire", q: "What is PYTHONPATH environment variable?", a: "An environmental configuration path string list appended onto system sys.path lists variables, letting Python engine discover custom engineering source directories segments during import lookups scripts executions." },
+            { id: 163, sec: "rapid_fire", q: "What does sys.argv do?", a: "A list tracking raw command line arguments arguments parameters passed straight behind python scripts call vectors inside terminals windows (`python script.py arg1 arg2` maps args arrays)." },
+            { id: 164, sec: "rapid_fire", q: "What is argparse module?", a: "Standard library terminal argument interface parser tool generating beautiful robust command-line argument configuration interfaces, helper help text logs, and variable typings validations out from console inputs parameters variables options filters." },
+            { id: 165, sec: "rapid_fire", q: "What does vars() do?", a: "Returns the internal raw __dict__ mapping attributes dictionary of an active object instance, exposing field variables name-value maps for introspection workflows checked parameters loops." },
+            { id: 166, sec: "rapid_fire", q: "What does getattr(), setattr(), hasattr() do?", a: "Dynamic programmatic object attribute manipulation utilities lookups parameters. getattr reads fields via dynamic strings, setattr updates values, hasattr tests presence layout context hooks." },
+            { id: 167, sec: "rapid_fire", q: "What is callable()?", a: "Boolean lookup test parameter verifying if target variable instance object behaves like a callable function signature accepting parentheses executions blocks maps configurations." },
+            { id: 168, sec: "rapid_fire", q: "What is __dict__ in a class instance?", a: "The underlying live system mapping dictionary tracking all custom namespace properties attributes loaded inside an active class instance container workspace parameters validations checks data." }
+        ];
+
+        const wrapper = document.getElementById('questions-wrapper');
+        const searchInput = document.getElementById('search');
+        let activeSectionFilter = 'all';
+
+        function loadRevisionState() {
+            const masteredKeys = JSON.parse(localStorage.getItem('mastered_python_vault_qs') || '[]');
+            masteredKeys.forEach(id => {
+                const el = document.getElementById(`chk-${id}`);
+                if (el) {
+                    el.checked = true;
+                    const card = document.getElementById(`card-${id}`);
+                    if (card) card.style.opacity = '0.75';
+                }
+            });
+            updateProgressPercentage();
+        }
+
+        function updateProgressPercentage() {
+            const checkboxes = document.querySelectorAll('.checkbox-mastered');
+            const checked = Array.from(checkboxes).filter(c => c.checked).length;
+            const pct = checkboxes.length > 0 ? Math.round((checked / checkboxes.length) * 100) : 0;
+            document.getElementById('progress-pct').innerText = `${pct}%`;
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+        }
+
+        function toggleMastered(id) {
+            const card = document.getElementById(`card-${id}`);
+            const chk = document.getElementById(`chk-${id}`);
+            let masteredKeys = JSON.parse(localStorage.getItem('mastered_python_vault_qs') || '[]');
+
+            if (chk.checked) {
+                if(card) card.style.opacity = '0.75';
+                if (!masteredKeys.includes(id)) masteredKeys.push(id);
+            } else {
+                if(card) card.style.opacity = '1';
+                masteredKeys = masteredKeys.filter(k => k !== id);
+            }
+            localStorage.setItem('mastered_python_vault_qs', JSON.stringify(masteredKeys));
+            updateProgressPercentage();
+        }
+
+        function toggleCheck(id) {
+            const chk = document.getElementById(`chk-${id}`);
+            if (chk) {
+                chk.checked = !chk.checked;
+                toggleMastered(id);
+            }
+        }
+
+        function markAllMastered() {
+            const checkboxes = document.querySelectorAll('.checkbox-mastered');
+            const masteredKeys = [];
+            checkboxes.forEach(chk => {
+                chk.checked = true;
+                const id = parseInt(chk.id.split('-')[1]);
+                const card = document.getElementById(`card-${id}`);
+                if(card) card.style.opacity = '0.75';
+                masteredKeys.push(id);
+            });
+            localStorage.setItem('mastered_python_vault_qs', JSON.stringify(masteredKeys));
+            updateProgressPercentage();
+        }
+
+        function getDiagramHTML(type) {
+            if (type === "event_loop") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Python Asyncio Event Loop Cycle</div>
+                    <svg viewBox="0 0 520 150" style="width:100%; height:auto;">
+                        <rect x="15" y="35" width="110" height="90" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="25" y="25" font-family="Caveat" font-size="16">Ready Queue (Coroutines)</text>
+                        <text x="22" y="60" font-family="Courier" font-size="12" fill="var(--blue-pen)">- task_api_1()</text>
+                        <text x="22" y="85" font-family="Courier" font-size="12" fill="var(--blue-pen)">- task_db_2()</text>
+
+                        <circle cx="210" cy="80" r="28" fill="none" stroke="var(--red-marker)" stroke-width="2" stroke-dasharray="4,4"/>
+                        <text x="182" y="85" font-family="Schoolbell" font-size="14">asyncio Loop</text>
+
+                        <rect x="330" y="35" width="170" height="90" fill="none" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <text x="335" y="25" font-family="Caveat" font-size="15">Asynchronous Network Wait Tasks</text>
+                        <text x="340" y="65" font-family="Courier" font-size="11" fill="var(--red-marker)">aiohttp.get() socket wait</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "concurrency_parallelism") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Concurrency vs True Parallelism</div>
+                    <svg viewBox="0 0 500 130" style="width:100%; height:auto;">
+                        <line x1="20" y1="40" x2="220" y2="40" stroke="var(--pencil-gray)" stroke-width="2" stroke-dasharray="4,4" />
+                        <text x="20" y="25" font-family="Caveat" font-size="16" fill="var(--red-marker)">Concurrency (Single Core Interleaving Task Swaps)</text>
+                        <rect x="30" y="50" width="40" height="20" rx="3" fill="var(--highlighter)"/> <text x="35" y="65" font-size="12">Task A</text>
+                        <rect x="80" y="50" width="40" height="20" rx="3" fill="rgba(59,130,246,0.2)"/> <text x="85" y="65" font-size="12">Task B</text>
+                        <rect x="130" y="50" width="40" height="20" rx="3" fill="var(--highlighter)"/>
+
+                        <text x="260" y="25" font-family="Caveat" font-size="16" fill="var(--blue-pen)">Parallelism (Multi-Core Independent Real Execution)</text>
+                        <rect x="270" y="45" width="90" height="25" rx="4" fill="none" stroke="var(--pencil-gray)"/> <text x="275" y="62" font-size="12">Core 1: Task A</text>
+                        <rect x="270" y="85" width="90" height="25" rx="4" fill="none" stroke="var(--pencil-gray)"/> <text x="275" y="102" font-size="12">Core 2: Task B</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "gil") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: CPython Global Interpreter Lock (GIL)</div>
+                    <svg viewBox="0 0 500 140" style="width:100%; height:auto;">
+                        <rect x="180" y="45" width="130" height="50" rx="6" fill="rgba(239,68,68,0.1)" stroke="var(--red-marker)" stroke-width="2"/>
+                        <text x="195" y="75" font-family="Schoolbell" font-size="16" fill="var(--red-marker)">[ GIL Execution Lock ]</text>
+                        
+                        <path d="M 60,70 L 170,70" stroke="var(--pencil-gray)" stroke-width="1.5" marker-end="url(#arrow)"/>
+                        <text x="25" y="75" font-family="Caveat" font-size="16">Thread 1</text>
+                        
+                        <path d="M 440,70 L 320,70" stroke="var(--pencil-gray)" stroke-width="1.5" stroke-dasharray="3,3"/>
+                        <text x="445" y="75" font-family="Caveat" font-size="16" fill="gray">Thread 2 (Blocked)</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "generators_memory") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Lazy Generators vs Eager List Comp Allocation Footprint</div>
+                    <svg viewBox="0 0 500 130" style="width:100%; height:auto;">
+                        <rect x="25" y="35" width="180" height="70" fill="none" stroke="var(--pencil-gray)" stroke-width="2"/>
+                        <text x="30" y="25" font-family="Caveat" font-size="16">List Comprehension (Eager Loading RAM)</text>
+                        <text x="35" y="60" font-size="12" fill="var(--red-marker)">[Data 1, Data 2, Data 3, ... Data 1000000]</text>
+                        
+                        <rect x="275" y="35" width="180" height="70" fill="var(--highlighter)" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <text x="280" y="25" font-family="Caveat" font-size="16">Generator Yield (Lazy Micro Bytes Pointer)</text>
+                        <text x="290" y="65" font-family="Courier" font-size="14" fill="#000">Current Element -> 1</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "decorators") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Decorator Functional Interception Wrap Pattern</div>
+                    <div style="border: 2px dashed var(--pencil-gray); padding: 10px; border-radius: 6px; font-family: 'Courier New'; font-size:0.95rem; background:rgba(255,255,255,0.6);">
+                        <span style="color: red;">@authenticate_route_decorator</span><br>
+                        def get_billing_dashboard_api(request):<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: green;"># Wrapper runs validation checkpoints prior to launching core payload code!</span><br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;return render_data_charts()
+                    </div>
+                </div>`;
+            }
+            if (type === "table") {
+                return `
+                <div class="sketch-diagram">
+                    <table class="sketch-table">
+                        <thead>
+                            <tr>
+                                <th>Operational Component</th>
+                                <th>Strategy Blueprint Architecture A</th>
+                                <th>Strategy Blueprint Architecture B</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Resource Footprint</td>
+                                <td>Shared memory parameters pipelines</td>
+                                <td>Completely isolated memory execution blocks</td>
+                            </tr>
+                            <tr>
+                                <td>Task Operations</td>
+                                <td>Non-blocking lightweight single-thread switches</td>
+                                <td>Heavy parallel sub-process allocations mapping</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>`;
+            }
+            return '';
+        }
+
+        function renderTemplateLayouts(items) {
+            wrapper.innerHTML = '';
+            if(items.length === 0) {
+                wrapper.innerHTML = '<p class="handwritten-blue" style="text-align:center; margin-top:2rem; font-size:1.6rem;">Zero notes match your query tokens! Try checking terms spelling rules.</p>';
+                return;
+            }
+
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `card-${item.id}`;
+
+                let stampHTML = item.top20 ? `<span class="stamp-star">🏆 Top 20 High-Yield Core Focus</span>` : '';
+                let diagramHTML = item.diagram ? getDiagramHTML(item.diagram) : '';
+                
+                let bulletsHTML = '';
+                if (item.bullets && item.bullets.length > 0) {
+                    bulletsHTML = `<ul style="margin-left: 25px; margin-bottom: 10px; list-style-type: square; color: var(--blue-pen);">`;
+                    item.bullets.forEach(b => {
+                        bulletsHTML += `<li>${b}</li>`;
+                    });
+                    bulletsHTML += `</ul>`;
+                }
+
+                let calloutHTML = '';
+                if (item.tip) {
+                    calloutHTML += `<div class="callout-sticky">💡 <strong>Interview Blueprint Tip:</strong> ${item.tip}</div>`;
+                }
+                if (item.remember) {
+                    calloutHTML += `<div class="callout-sticky callout-remember">🔖 <strong>Remember Explicitly:</strong> ${item.remember}</div>`;
+                }
+                if (item.mistake) {
+                    calloutHTML += `<div class="callout-sticky callout-mistake">❌ <strong>Anti-Pattern Trap:</strong> ${item.mistake}</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="q-header">
+                        <input type="checkbox" class="checkbox-mastered" id="chk-${item.id}" onchange="toggleMastered(${item.id})">
+                        <span class="q-num">${index + 1}</span>
+                        <h3 class="handwritten-red" style="display:inline; vertical-align:middle; cursor:pointer;" onclick="toggleCheck(${item.id})">${item.q}</h3>
+                        ${stampHTML}
+                    </div>
+                    <div class="handwritten-blue" style="margin-left: 40px; margin-top: 5px;">
+                        <p style="margin-bottom: 8px;"><span class="highlight">${item.a}</span></p>
+                        ${item.matlab ? `<p style="margin-bottom:6px; font-style:italic;"><strong>Core Concept Breakdown:</strong> ${item.matlab}</p>` : ''}
+                        ${item.eg ? `<p style="margin-bottom:6px; font-family:'Schoolbell', cursive; color:#4b5563;"><strong>Practical Code / Scenario Anchor:</strong> <br><pre style="background:rgba(0,0,0,0.03); padding:8px; border-radius:4px; font-family:Courier, monospace; line-height:1.2rem; font-size:0.9rem; white-space:pre-wrap;">${item.eg}</pre></p>` : ''}
+                        ${bulletsHTML}
+                        ${diagramHTML}
+                        ${calloutHTML}
+                    </div>
+                `;
+                wrapper.appendChild(card);
+            });
+            loadRevisionState();
+        }
+
+        function filterSection(sectionId) {
+            activeSectionFilter = sectionId;
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const targetBtn = Array.from(document.querySelectorAll('.nav-btn')).find(b => {
+                if (sectionId === 'all' && b.innerText.includes('Complete')) return true;
+                if (sectionId === 'top20' && b.innerText.includes('Top 20')) return true;
+                return b.onclick.toString().includes(`'${sectionId}'`);
+            });
+            if (targetBtn) targetBtn.classList.add('active');
+
+            let filtered = pythonDatabase;
+            if (sectionId === 'top20') {
+                filtered = pythonDatabase.filter(item => item.top20);
+            } else if (sectionId !== 'all') {
+                filtered = pythonDatabase.filter(item => item.sec === sectionId);
+            }
+            renderTemplateLayouts(filtered);
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const token = e.target.value.toLowerCase();
+            let scopeData = pythonDatabase;
+
+            if (activeSectionFilter === 'top20') {
+                scopeData = pythonDatabase.filter(item => item.top20);
+            } else if (activeSectionFilter !== 'all') {
+                scopeData = pythonDatabase.filter(item => item.sec === activeSectionFilter);
+            }
+
+            const matched = scopeData.filter(item => {
+                return item.q.toLowerCase().includes(token) || 
+                       item.a.toLowerCase().includes(token) ||
+                       (item.matlab && item.matlab.toLowerCase().includes(token));
+            });
+            renderTemplateLayouts(matched);
+        });
+
+        function toggleDarkStudyMode() {
+            document.body.classList.toggle('dark-study-mode');
+            document.getElementById('sidebar').classList.toggle('sidebar-dark');
+        }
+
+        window.onload = function() {
+            renderTemplateLayouts(pythonDatabase);
+        }
+    </script>
+</body>
+</html>

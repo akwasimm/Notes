@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Design (HLD/LLD) - Topper's Hand-Written Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Patrick+Hand&family=Architects+Daughter&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-bg: #faf5e8;
+            --line-color: #dfd7be;
+            --margin-line: #ff768a;
+            --marker-red: #cc1b1b;
+            --gel-blue: #1d4ed8;
+            --pencil-gray: #4b5563;
+            --highlight-yellow: rgba(253, 224, 71, 0.85);
+            --highlight-pink: rgba(244, 63, 94, 0.3);
+            --hand-font: 'Patrick Hand', cursive;
+            --heading-font: 'Caveat', cursive;
+            --doodle-font: 'Architects Daughter', cursive;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #262626;
+            font-family: var(--hand-font);
+            font-size: 20px;
+            color: var(--gel-blue);
+            line-height: 1.5;
+            padding: 20px 10px;
+        }
+
+        /* Top Action Bar */
+        .action-bar {
+            max-width: 1000px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #171717;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            color: #fff;
+        }
+
+        .action-bar h3 {
+            font-family: sans-serif;
+            font-size: 14px;
+            color: #a3a3a3;
+        }
+
+        .btn {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-family: sans-serif;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: #16a34a;
+            transform: scale(1.03);
+        }
+
+        /* Ruled Notebook Layout */
+        .notebook {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--paper-bg);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            border-radius: 8px;
+            position: relative;
+            padding: 60px 40px 60px 90px;
+            background-image: linear-gradient(var(--line-color) 1px, transparent 1px);
+            background-size: 100% 28px;
+            overflow: hidden;
+        }
+
+        /* Red Vertical Margin Line */
+        .notebook::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 75px;
+            width: 2px;
+            height: 100%;
+            background-color: var(--margin-line);
+        }
+
+        /* Scanned paper texture effect */
+        .notebook::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.05;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Notebook Ring Binder Visual on Left */
+        .binder-holes {
+            position: absolute;
+            left: 15px;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 50px;
+            z-index: 10;
+        }
+
+        .hole {
+            width: 20px;
+            height: 20px;
+            background: #171717;
+            border-radius: 50%;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.8), 2px 2px 2px rgba(255,255,255,0.4);
+        }
+
+        /* Navigation Index Flags */
+        .sticky-tabs {
+            position: fixed;
+            right: 10px;
+            top: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .tab-flag {
+            background: #fbcfe8;
+            color: #be185d;
+            padding: 8px 12px;
+            font-family: var(--hand-font);
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 4px 0 0 4px;
+            cursor: pointer;
+            box-shadow: -2px 2px 5px rgba(0,0,0,0.2);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transition: all 0.2s;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .tab-flag:hover {
+            transform: translateX(-5px);
+        }
+
+        .tab-blue { background: #bae6fd; color: #0369a1; }
+        .tab-green { background: #bbf7d0; color: #15803d; }
+        .tab-yellow { background: #fef08a; color: #a16207; }
+        .tab-purple { background: #e9d5ff; color: #7e22ce; }
+        .tab-orange { background: #fed7aa; color: #c2410c; }
+
+        /* Typography */
+        h1.notebook-title {
+            font-family: var(--heading-font);
+            color: var(--marker-red);
+            font-size: 45px;
+            text-align: center;
+            margin-bottom: 5px;
+            transform: rotate(-1deg);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        h2.section-heading {
+            font-family: var(--heading-font);
+            color: var(--marker-red);
+            font-size: 34px;
+            margin-top: 50px;
+            margin-bottom: 25px;
+            border-bottom: 3px dashed var(--marker-red);
+            display: inline-block;
+            transform: rotate(-0.5deg);
+        }
+
+        .chapter-label {
+            font-family: var(--doodle-font);
+            color: var(--marker-red);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0.8;
+        }
+
+        /* Q&A Block Layout */
+        .qa-card {
+            margin-bottom: 40px;
+            position: relative;
+            page-break-inside: avoid;
+        }
+
+        .q-num {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 26px;
+            font-weight: bold;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .q-text {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 26px;
+            font-weight: bold;
+            display: inline;
+            transform: rotate(-0.2deg);
+        }
+
+        .answer-body {
+            margin-top: 10px;
+            padding-left: 15px;
+            text-align: justify;
+            position: relative;
+        }
+
+        /* Highlight & Markers */
+        .hl {
+            background-color: var(--highlight-yellow);
+            padding: 2px 6px;
+            border-radius: 12px 6px 15px 4px / 4px 15px 6px 12px;
+            display: inline;
+        }
+
+        .rough-circle {
+            border: 2px dashed #e11d48;
+            border-radius: 48% 52% 42% 58% / 40% 60% 40% 60%;
+            padding: 2px 6px;
+            display: inline-block;
+            transform: rotate(-1deg);
+        }
+
+        .wavy-underline {
+            text-decoration: underline wavy #cc1b1b;
+        }
+
+        /* Bullet Points */
+        .notes-list {
+            list-style: none;
+            margin: 10px 0 10px 15px;
+        }
+
+        .notes-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 6px;
+        }
+
+        .notes-list li::before {
+            content: "➔";
+            position: absolute;
+            left: 0;
+            color: var(--marker-red);
+            font-size: 16px;
+        }
+
+        /* Callout Post-its */
+        .post-it {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 4px 4px 8px rgba(0,0,0,0.1);
+            font-size: 18px;
+            border-left: 6px solid transparent;
+            transform: rotate(0.5deg);
+            position: relative;
+        }
+
+        .post-it::before {
+            content: "📌";
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            font-size: 18px;
+        }
+
+        .post-it-tip {
+            background: #fef9c3;
+            border-left-color: #eab308;
+            color: #854d0e;
+            transform: rotate(-0.5deg);
+        }
+
+        .post-it-mistake {
+            background: #fee2e2;
+            border-left-color: #ef4444;
+            color: #991b1b;
+            transform: rotate(0.8deg);
+        }
+
+        .post-it-remember {
+            background: #e0f2fe;
+            border-left-color: #0ea5e9;
+            color: #075985;
+            transform: rotate(-0.3deg);
+        }
+
+        .star-tag {
+            background: #ffedd5;
+            border: 1px dashed #f97316;
+            color: #c2410c;
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            transform: rotate(-1.5deg);
+        }
+
+        /* Hand-Drawn Diagrams / Tables */
+        .diagram-container {
+            background: #ffffff;
+            border: 2px solid var(--pencil-gray);
+            border-radius: 12px 15px 10px 14px / 14px 10px 15px 12px;
+            padding: 15px;
+            margin: 20px 0;
+            box-shadow: 2px 3px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .diagram-title {
+            font-family: var(--doodle-font);
+            font-size: 15px;
+            color: var(--pencil-gray);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .sketchy-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--hand-font);
+        }
+
+        .sketchy-table th, .sketchy-table td {
+            border: 2px solid var(--pencil-gray);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .sketchy-table th {
+            color: var(--marker-red);
+            font-family: var(--heading-font);
+            font-size: 22px;
+            background: #fcfbf7;
+        }
+
+        .sketchy-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 10px 0;
+        }
+
+        .sketch-box {
+            border: 2px solid var(--pencil-gray);
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            padding: 6px 12px;
+            background: #ffffff;
+            font-family: var(--heading-font);
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--gel-blue);
+        }
+
+        .sketch-arrow {
+            color: var(--marker-red);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .sketch-db {
+            border: 2px solid var(--pencil-gray);
+            border-radius: 10px / 25px;
+            padding: 8px 14px;
+            background: #ffffff;
+            font-family: monospace;
+            font-size: 14px;
+            color: var(--gel-blue);
+            text-align: left;
+            line-height: 1.3;
+        }
+
+        /* Divider */
+        .divider {
+            text-align: center;
+            margin: 45px 0;
+            color: var(--line-color);
+            font-size: 24px;
+            letter-spacing: 10px;
+            user-select: none;
+        }
+
+        /* Doodles in margins */
+        .doodle {
+            position: absolute;
+            font-family: var(--doodle-font);
+            font-size: 22px;
+            opacity: 0.35;
+            color: var(--pencil-gray);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Responsive Layout fixes */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+                font-size: 18px;
+            }
+            .notebook {
+                padding: 40px 15px 40px 55px;
+            }
+            .notebook::before {
+                left: 45px;
+            }
+            .binder-holes {
+                left: 5px;
+            }
+            .sticky-tabs {
+                display: none; /* Hide flags on small mobile to save space */
+            }
+            h1.notebook-title {
+                font-size: 32px;
+            }
+            h2.section-heading {
+                font-size: 26px;
+            }
+            .q-text, .q-num {
+                font-size: 22px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: #000;
+                padding: 0;
+            }
+            .action-bar, .sticky-tabs, .binder-holes {
+                display: none;
+            }
+            .notebook {
+                box-shadow: none;
+                padding: 40px;
+                background-color: #fff;
+                background-image: none;
+            }
+            .notebook::before {
+                display: none;
+            }
+            .hl {
+                background: none;
+                text-decoration: underline;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STICKY ACTION BAR -->
+    <div class="action-bar">
+        <h3>📖 Topper's LLD & HLD Revision Guide (Digitized Binder)</h3>
+        <button class="btn" onclick="window.print()">Print / Save as PDF 📄</button>
+    </div>
+
+    <!-- QUICK NAVIGATION TABS -->
+    <div class="sticky-tabs">
+        <div class="tab-flag" onclick="document.getElementById('sec1').scrollIntoView({behavior: 'smooth'})">Fundamentals</div>
+        <div class="tab-flag tab-blue" onclick="document.getElementById('sec2').scrollIntoView({behavior: 'smooth'})">HLD Concepts</div>
+        <div class="tab-flag tab-green" onclick="document.getElementById('sec3').scrollIntoView({behavior: 'smooth'})">LLD Rules</div>
+        <div class="tab-flag tab-yellow" onclick="document.getElementById('sec4').scrollIntoView({behavior: 'smooth'})">Comparisons</div>
+        <div class="tab-flag tab-purple" onclick="document.getElementById('sec5').scrollIntoView({behavior: 'smooth'})">Scenario Qs</div>
+        <div class="tab-flag tab-orange" onclick="document.getElementById('sec6').scrollIntoView({behavior: 'smooth'})">Real Cases</div>
+        <div class="tab-flag" onclick="document.getElementById('sec7').scrollIntoView({behavior: 'smooth'})">Best Practices</div>
+        <div class="tab-flag tab-blue" onclick="document.getElementById('sec8').scrollIntoView({behavior: 'smooth'})">Rapid Fire</div>
+    </div>
+
+    <!-- MAIN NOTEBOOK BINDER -->
+    <div class="notebook">
+        <!-- Binder Rings Visual styling -->
+        <div class="binder-holes">
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+            <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        </div>
+
+        <h1 class="notebook-title">📝 System Design Interview Notes</h1>
+        <div class="chapter-label">Topper's Personal Blueprint Binder • Complete Edition</div>
+
+        <!-- ==================== SECTION 1 ==================== -->
+        <h2 id="sec1" class="section-heading">Section 1: Basics & Fundamentals</h2>
+
+        <!-- Q1 -->
+        <div class="qa-card">
+            <div class="q-num">1.</div>
+            <div class="q-text">What is System Design, and why is it important in software engineering?</div>
+            <div class="answer-body">
+                System Design basically ek process hai jahan hum define karte hain ki ek pure software system ka architecture, modules, interfaces, aur data flow kaise dikhega, taaki users ki saari requirements successfully poori ho sakein.<br>
+                <strong>Matlab yeh hai ki:</strong> Jab humein koi bada system banana ho, toh bina planning ke code likhna disaster hota hai. System Design humein blueprint deta hai ki servers, databases, caches, aur queues aapas mein kaise interact karenge.<br>
+                <strong>Real Life Example:</strong> Jaise ek skyscraper banane se pehle architect blueprint banata hai, waise hi software systems ke liye design blueprints bante hain.<br>
+                <ul class="notes-list">
+                    <li>Isse hum <span class="hl">future scaling bottlenecks</span> ko pehle hi identify kar lete hain.</li>
+                    <li>SPOFs (Single Point of Failure) ko block karne mein help milti hai.</li>
+                    <li>System dynamically load handle kar paata hai.</li>
+                </ul>
+                <div class="post-it post-it-remember"><strong>Yaad rakho 💡:</strong> System design code likhne ke baare mein nahi hai, balki components ko sahi jagah organize karne ke baare mein hai.</div>
+            </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">2.</div>
+            <div class="q-text">What is the difference between High-Level Design (HLD) and Low-Level Design (LLD)?</div>
+            <div class="answer-body">
+                HLD system ka overall macro system design hai, jabki LLD system ke individual modules ka detailed code structure micro design hai.<br>
+                <strong>Matlab yeh hai ki:</strong> HLD bada picture hai jahan databases, load balancers, caching layers design hote hain. LLD micro level hai jahan classes, design patterns, variables, aur interfaces design hote hain.<br>
+                <div class="diagram-container">
+                    <div class="diagram-title">Macro vs Micro Blueprint</div>
+                    <table class="sketchy-table">
+                        <tr>
+                            <th>Parameter</th>
+                            <th>High-Level Design (HLD)</th>
+                            <th>Low-Level Design (LLD)</th>
+                        </tr>
+                        <tr>
+                            <td>Primary Focus</td>
+                            <td>System level component distribution, databases, networks.</td>
+                            <td>Code-level design, class relationships, OOP implementations.</td>
+                        </tr>
+                        <tr>
+                            <td>Target Audience</td>
+                            <td>System Architects, Tech Leads, Product Managers.</td>
+                            <td>Software Developers, Code Testers.</td>
+                        </tr>
+                        <tr>
+                            <td>Deliverables</td>
+                            <td>Architecture flowcharts, DB choice, API outline docs.</td>
+                            <td>UML Class diagrams, sequence logs, applied Design Patterns.</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="qa-card">
+            <div class="q-num">3.</div>
+            <div class="q-text">What does HLD typically include? What deliverables come out of an HLD phase?</div>
+            <div class="answer-body">
+                HLD ke andar system ka high-level overview aur component relationship details hoti hain.<br>
+                <strong>Matlab yeh hai ki:</strong> Isme complex lines of code nahi hote, balki system block diagrams hote hain.<br>
+                <ul class="notes-list">
+                    <li><strong>Deliverables:</strong> System architectural diagrams, Data models structure documents, Technology stack selection choices (SQL vs NoSQL), Load Balancing choices, CDN positioning maps.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="qa-card">
+            <div class="q-num">4.</div>
+            <div class="q-text">What does LLD typically include? What deliverables come out of an LLD phase?</div>
+            <div class="answer-body">
+                LLD mein har class aur service ki internal programmatic implementation specifications hoti hain.<br>
+                <strong>Matlab yeh hai ki:</strong> LLD ko dekh kar koi bhi entry-level developer direct code likhna shuru kar sakta hai.<br>
+                <ul class="notes-list">
+                    <li><strong>Deliverables:</strong> UML Class diagrams, Class relationship maps (Inheritance, Association), Sequence diagrams, detailed Database schemas, Method definitions and variables configurations.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="qa-card">
+            <div class="q-num">5.</div>
+            <div class="q-text">What is the difference between functional requirements and non-functional requirements?</div>
+            <div class="answer-body">
+                Functional requirements batate hain ki <span class="hl">system kya karega (features)</span>, aur Non-Functional requirements (NFRs) batate hain ki <span class="hl">system kaisa behave karega (performance boundaries)</span>.<br>
+                <strong>Matlab yeh hai ki:</strong> "User login kar sake" yeh functional requirement hai. Par "Login button click hote hi 200ms mein home page load ho" yeh non-functional (latency) requirement hai.</div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="qa-card">
+            <div class="q-num">6.</div>
+            <div class="q-text">Give examples of non-functional requirements you would consider during system design.</div>
+            <div class="answer-body">
+                Jab bhi design interview ho, in key NFRs par baat karna compulsory hai:<br>
+                <ul class="notes-list">
+                    <li><strong>Scalability:</strong> Dynamic load handling capacity.</li>
+                    <li><strong>High Availability:</strong> Uptime performance metrics target (e.g., 99.999%).</li>
+                    <li><strong>Latency & Throughput:</strong> Fast response cycles, max transactions processed per second limit.</li>
+                    <li><strong>Fault Tolerance & Consistency:</strong> Data safely recovery capability, correct reads across distributed cluster nodes.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="qa-card">
+            <div class="q-num">7.</div>
+            <div class="q-text">What is meant by scalability in system design?</div>
+            <div class="answer-body">
+                Scalability ka simple matlab hai ki jab system par users ya traffic <span class="hl">rapidly increase</span> ho jaye, toh system bina choke hue ya crash hue, resources increase karke us increased load ko successfully handle kar sake.</div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">8.</div>
+            <div class="q-text">What is the difference between horizontal scaling and vertical scaling?</div>
+            <div class="answer-body">
+                Vertical scaling matlab <span class="hl">same machinery ki capacity (CPU, RAM) badhana</span>. Horizontal scaling matlab <span class="hl">cluster mein aur physical servers servers server network nodes add kar dena</span>.<br>
+                <strong>Matlab yeh hai ki:</strong> Ek single truck bada karna is Vertical Scaling, par doosre multiple identical trucks ka convoy khada kar dena is Horizontal Scaling.<br>
+                <div class="diagram-container">
+                    <div class="diagram-title">Scaling Approaches Comparison</div>
+                    <div class="sketchy-flow">
+                        <div class="sketch-box">S1 (2GB RAM) ➔ S1 (16GB RAM) [Vertical]</div>
+                        <div class="sketch-arrow">VS</div>
+                        <div class="sketch-box">S1 ➔ [ S1 ] + [ S2 ] + [ S3 ] [Horizontal]</div>
+                    </div>
+                </div>
+                <div class="post-it post-it-mistake"><strong>Common Mistake ❌:</strong> Log vertical scaling ko asan samajhte hain, par iski ek <span class="rough-circle">physical hardware ceiling limit</span> hoti hai aur yeh SPOF (Single Point of Failure) bana rehta hai! Always choose horizontal scaling for distributed systems.</div>
+            </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="qa-card">
+            <div class="q-num">9.</div>
+            <div class="q-text">When would you choose horizontal scaling over vertical scaling, and vice versa?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Choose Horizontal:</strong> Jab system highly distributed ho, high availability and high throughput standards dynamic handle karne ho (like Amazon or Netflix).</li>
+                    <li><strong>Choose Vertical:</strong> Jab system early-stage startup phase mein ho, resources and team size choti ho, aur data consistency tightly controlled single server database ke andar maintain karni ho.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="qa-card">
+            <div class="q-num">10.</div>
+            <div class="q-text">What is latency and what is throughput? How are they related?</div>
+            <div class="answer-body">
+                <strong>Latency:</strong> Ek request ko round-trip complete karne mein <span class="hl">kitna time laga (measured in milliseconds)</span>.<br>
+                <strong>Throughput:</strong> System ek given time frame (e.g., 1 second) mein <span class="hl">total kitni requests successfully process</span> kar pa raha hai (RPS - Requests Per Second).<br>
+                <strong>Relation:</strong> Agar latency kam hogi (fast servers processing), toh overall system throughput naturally high scale reach kar payega.</div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="qa-card">
+            <div class="q-num">11.</div>
+            <div class="q-text">What does availability mean in the context of system design?</div>
+            <div class="answer-body">
+                Availability ka matlab hai ki jab bhi user request bhej raha hai, humara system live, up aur running <span class="hl">responsive mode mein milna chahiye</span>. Isko "9s system metrics" (like 99.99% uptime) se define kiya jata hai.</div>
+        </div>
+
+        <!-- Q12 -->
+        <div class="qa-card">
+            <div class="q-num">12.</div>
+            <div class="q-text">What does reliability mean, and how is it different from availability?</div>
+            <div class="answer-body">
+                <strong>Reliability:</strong> System <span class="hl">bina fail hue consistent, correct aur expected output</span> generate kar raha hai ya nahi.<br>
+                <strong>Difference:</strong> Socho ek payment app up hai aur fast responsive hai (Highly Available), par jab bhi user payment button click karta hai toh transaction hamesha crash ho jaati hai database issue se. Toh yeh app available toh hai, par reliable bilkul nahi hai!</div>
+        </div>
+
+        <!-- Q13 -->
+        <div class="qa-card">
+            <div class="q-num">13.</div>
+            <div class="q-text">What is the concept of fault tolerance?</div>
+            <div class="answer-body">
+                Fault tolerance ka matlab hai ki agar distributed system ka <span class="hl">koi ek or multiple servers fail ho jayein</span>, toh back-up configurations automatic load shift karke, pure system service operations to dead hone se bacha leti hain without user impact.</div>
+        </div>
+
+        <!-- Q14 -->
+        <div class="qa-card">
+            <div class="q-num">14.</div>
+            <div class="q-text">What is a single point of failure (SPOF)? Why should it be avoided?</div>
+            <div class="answer-body">
+                SPOF matlab system ka aisa sensitive single module jiske <span class="hl">crash or dead hone par poora software crash</span> ho jaye.<br>
+                <strong>Matlab:</strong> Agar system mein ek hi server aur ek hi Database server hai backup ke bina, toh DB crash hote hi business offline chala jayega. We avoid this by adding redundancy, clustering, and backup standby components.</div>
+        </div>
+
+        <!-- Q15 -->
+        <div class="qa-card">
+            <div class="q-num">15.</div>
+            <div class="q-text">What is meant by the term "trade-off" in system design, and why is it central to every design decision?</div>
+            <div class="answer-body">
+                Trade-off ka matlab hai ki distributed system design mein <span class="hl">koi "perfect" solution nahi hota</span>. Kuch gain karne ke liye, kuch compensation dena hi padta hai.<br>
+                <strong>Matlab:</strong> Agar fast read speeds ke liye NoSQL structure use karoge, toh transactional properties compile karna thoda complex ho jayega. It's always about balancing requirements based on target scale.</div>
+        </div>
+
+        <!-- Q16 -->
+        <div class="qa-card">
+            <div class="q-num">16.</div>
+            <div class="q-text">What is meant by an API, and what role do APIs play in system design?</div>
+            <div class="answer-body">
+                API (Application Programming Interface) basically ek structured code contract hai jo alag-alag decoupled software programs ko <span class="hl">aapas mein safely communicate</span> karne ki permissions deta hai.<br>
+                <strong>Matlab:</strong> Frontend mobile app, backend servers, and third-party microservices aapas mein data pipelines APIs endpoints ke zero exchange karti hain (e.g., GET /api/v1/profile).</div>
+        </div>
+
+        <!-- Q17 -->
+        <div class="qa-card">
+            <div class="q-num">17.</div>
+            <div class="q-text">What is a client-server architecture?</div>
+            <div class="answer-body">
+                Yeh ek simple architectural design model hai jahan clients (browser, mobile app) request query details trigger karte hain backend host computer (Server) ko network connections ke over, aur server backend validations run karke database interaction karke data back-respond karta hai.</div>
+        </div>
+
+        <!-- Q18 -->
+        <div class="qa-card">
+            <div class="q-num">18.</div>
+            <div class="q-text">What is a tier in software architecture? Explain 1-tier, 2-tier, and 3-tier architectures.</div>
+            <div class="answer-body">
+                Tiers software logic layers ke physical boundary division setups hote hain:<br>
+                <ul class="notes-list">
+                    <li><strong>1-Tier:</strong> UI, Business Logic, aur Database sab ek hi machine single application par bundled hote hain (e.g., MS Word, old desktop games).</li>
+                    <li><strong>2-Tier:</strong> Simple Client-Server model. UI client machine par, database direct server system par (e.g., old bank local networks applications connecting to SQL DB directly).</li>
+                    <li><strong>3-Tier:</strong> Presentation Tier (UI) ➔ Application Tier (Spring/Node Server Business Logic) ➔ Data Tier (SQL or NoSQL DB). Decoupled and highly secure.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q19 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">19.</div>
+            <div class="q-text">What is the difference between a monolithic architecture and a microservices architecture?</div>
+            <div class="answer-body">
+                Monolith mein application ke saare modules aur codebases <span class="hl">ek single giant deployable server unit</span> mein pack hote hain. Microservices mein app ko chote, <span class="hl">loosely coupled, independently deployable services</span> mein divide kiya jata hai.<br>
+                <strong>Example:</strong> Monolith mein cart, user authentication, profile, checkout, notifications sab ek code execution project hota hai. Microservices mein sabke separate micro servers, distinct databases code limits split hotey hain.<br>
+                <div class="post-it post-it-tip"><strong>Interview Tip 💡:</strong> Monolithic systems are easy to write initially but scale bounds par deployment and update nightmare ban jaate hain. Microservices scale fast par operational cluster architecture setup systems hard computational network overhead add karte hain.</div>
+            </div>
+        </div>
+
+        <!-- Q20 -->
+        <div class="qa-card">
+            <div class="q-num">20.</div>
+            <div class="q-text">What is a distributed system?</div>
+            <div class="answer-body">
+                Distributed system ek aisa server network system configuration hai jahan multiple independent computers interconnected ho kar user requests handle karte hain, par external users ko aisa lagta hai ki woh ek single giant super-computer console interact kar rahe hain.</div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 2 ==================== -->
+        <h2 id="sec2" class="section-heading">Section 2: Core Concepts — HLD</h2>
+
+        <!-- Q21 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">21.</div>
+            <div class="q-text">What is a load balancer? Why is it needed?</div>
+            <div class="answer-body">
+                Load Balancer basically ek traffic controller server checkpoint hai jo <span class="hl">incoming user request calls load distribute</span> karta hai across multiple registered backend cluster server machines.<br>
+                <strong>Matlab yeh hai ki:</strong> Agar millions of traffic calls ek hi backend instance par bhejenge toh backend instances crash ho jayenge. LB incoming flow ko intelligently route karta hai across live servers (S1, S2, S3) taaki balance maintain rahe.<br>
+                <div class="diagram-container">
+                    <div class="diagram-title">LB Traffic cop in action</div>
+                    <div class="sketchy-flow">
+                        <div class="sketch-box">Clients 👥</div>
+                        <div class="sketch-arrow">➔</div>
+                        <div class="sketch-box" style="background:#fed7aa;">Load Balancer ⚖️</div>
+                        <div class="sketch-arrow">➔</div>
+                        <div>
+                            <div class="sketch-box" style="margin-bottom:5px;">Server A 🖥️</div>
+                            <div class="sketch-box">Server B 🖥️</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q22 -->
+        <div class="qa-card">
+            <div class="q-num">22.</div>
+            <div class="q-text">What are the common load balancing algorithms you know? (Round Robin, Least Connections, etc.)</div>
+            <div class="answer-body">
+                Load Balancers traffic divide karne ke liye key algorithms metrics follow karte hain:<br>
+                <ul class="notes-list">
+                    <li><strong>Round Robin:</strong> Line wise requests sequential routing servers par bhejta hai (S1 ➔ S2 ➔ S3 ➔ S1).</li>
+                    <li><strong>Least Connections:</strong> Us backend instance ko check bhejega jiske paas processing time par sabse kam active connections load level ho.</li>
+                    <li><strong>IP Hashing:</strong> Client key IP address hash function check calculations run karke user ko strictly fixed assigned system node par lock track bhejta hai session stickiness configurations ke liye.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q23 -->
+        <div class="qa-card">
+            <div class="q-num">23.</div>
+            <div class="q-text">What is the difference between a Layer 4 and a Layer 7 load balancer?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Layer 4 Load Balancer:</strong> Transport Layer (TCP/UDP protocols details) level level routing decisions leta hai basis Client IP, Port details limits without looking inside packet message payloads. Light aur lightning fast performance focus.</li>
+                    <li><strong>Layer 7 Load Balancer:</strong> Application Layer (HTTP/HTTPS payloads properties) details parameters parsing structures check karke routing decisions leta hai cookies tracking parameters strings paths analysis checks basis par (e.g., /api/video requests hitting video clusters). Complex par highly intelligent routing control.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q24 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">24.</div>
+            <div class="q-text">What is caching? Why do we use caching in system design?</div>
+            <div class="answer-body">
+                Caching ek transient, <span class="hl">ultra-high-speed memory layer (RAM)</span> storage creation tech hai jahan hum frequently processed, rarely changed data records store karte hain taaki disk DB IO operations fetch cost, server network calls overhead completely skip ki ja sake.<br>
+                <strong>Matlab yeh hai ki:</strong> Server baar-baar heavy database disk read queries run karne ke bajaye directly values fast access memory (Redis / Memcached) se pull karke milliseconds outputs response dega.<br>
+                <strong>Real Life Example:</strong> Jaise tum complex math formulas baar-baar notebook ke end pages se copy karne ke bajaye desk desktop margins par stick notes par likh kar fast process reference run kar lete ho.</div>
+        </div>
+
+        <!-- Q25 -->
+        <div class="qa-card">
+            <div class="q-num">25.</div>
+            <div class="q-text">What is a CDN (Content Delivery Network) and when would you use one?</div>
+            <div class="answer-body">
+                CDN ek geographically globally distributed static content replication caching proxy cluster network setup hai jo static assets like static assets images, stylesheets, media scripts files <span class="hl">user key geographically closest point</span> se load delivers karta hai, latency performance drastically reduce ho sake. (e.g., Cloudflare, Akamai networks).</div>
+        </div>
+
+        <!-- Q26 -->
+        <div class="qa-card">
+            <div class="q-num">26.</div>
+            <div class="q-text">What are the common cache eviction policies? Explain LRU, LFU, and FIFO.</div>
+            <div class="answer-body">
+                Jab cache performance boundary system full limits memory touch kare, naye data blocks space allocations entries creation ke liye purana memory data drops steps rules parameters use hotey hain:<br>
+                <ul class="notes-list">
+                    <li><strong>LRU (Least Recently Used):</strong> Jo cache block content sabse long execution intervals time duration se touch or call nahi kiya gaya use discard list run push trigger kar do.</li>
+                    <li><strong>LFU (Least Frequently Used):</strong> Jis memory blocks details ki query request hits call counts lowest ho, use dump remove out context drop clean targets set kar do.</li>
+                    <li><strong>FIFO (First In First Out):</strong> Jo storage stack node cache entries mein sabse purani validation timing par populate entry check status hold karke record entry lock status maintain kar raha hai, use drop parameters handle lines set kar do.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q27 -->
+        <div class="qa-card">
+            <div class="q-num">27.</div>
+            <div class="q-text">What is the difference between a write-through cache and a write-back cache?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Write-Through Cache:</strong> Transaction actions updates simultaneously and synchronously register data writes inside dynamic Cache memory AND primary persistence Database systems both instantly. Safest approach but higher latency overhead inside writes systems operations.</li>
+                    <li><strong>Write-Back Cache:</strong> Transaction changes are initially committed strictly inside fast temporary memory cache system space, immediately firing response returns status metrics back towards clients, asynchronously executing Database writes loops in background. High performance but high risk of data loss on system crashes.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q28 -->
+        <div class="qa-card">
+            <div class="q-num">28.</div>
+            <div class="q-text">What is cache invalidation and why is it considered hard?</div>
+            <div class="answer-body">
+                Cache invalidation ka matlab hai primary Database update entries updates logic parameters run hone par, <span class="hl">existing cached stale entry data clear metrics delete or sync update validations checks loops execution targets run karna</span>.<br>
+                <strong>Why hard?</strong> Real world systems distributed servers scale networks par precise synchronous updates cache sync maintain execution consistency limits triggers parameters control structures are computationally massive, creating sync problems.</div>
+        </div>
+
+        <!-- Q29 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">29.</div>
+            <div class="q-text">What is a database? Explain the difference between SQL and NoSQL databases.</div>
+            <div class="answer-body">
+                Database ek systematic storage server system repository module hai jahan app details information structure persist metrics form stores rehti hai.<br>
+                <div class="diagram-container">
+                    <div class="diagram-title">Relational Tables vs Flexible NoSQL Doc structures</div>
+                    <table class="sketchy-table">
+                        <tr>
+                            <th>Parameter metrics</th>
+                            <th>SQL (Relational Databases)</th>
+                            <th>NoSQL (Non-Relational Databases)</th>
+                        </tr>
+                        <tr>
+                            <td>Core structures schemas</td>
+                            <td>Strict pre-defined rigid tabular row-column relational mapping databases models structure schemas.</td>
+                            <td>Flexible dynamic schemas patterns systems documents structure mappings (JSON formats, Key-Value pairs).</td>
+                        </tr>
+                        <tr>
+                            <td>Scalability strategy paths</td>
+                            <td>Vertical Scale focus configurations (Primary performance model).</td>
+                            <td>Horizontal Scale friendly design setup clusters structures (Partition mapping systems dynamic horizontal splits).</td>
+                        </tr>
+                        <tr>
+                            <td>Transactions behavior limits</td>
+                            <td>Strong ACID compliant system behaviors focus model.</td>
+                            <td>BASE properties consistency priorities (Eventual dynamic sync consistency model).</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q30 -->
+        <div class="qa-card">
+            <div class="q-num">30.</div>
+            <div class="q-text">When would you choose a NoSQL database over a SQL database?</div>
+            <div class="answer-body">
+                NoSQL databases key selection cases:<br>
+                <ul class="notes-list">
+                    <li>Schema validation constraints are completely unpredictable dynamically changes rapid paces.</li>
+                    <li>Unstructured records data logs (e.g., telemetry logs, system streams data pipeline traces mapping systems).</li>
+                    <li>Ultra high throughput writes requirements load distribution horizontal scale out properties are mandatory baseline configurations.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q31 -->
+        <div class="qa-card">
+            <div class="q-num">31.</div>
+            <div class="q-text">What is database sharding? Why is it needed?</div>
+            <div class="answer-body">
+                Sharding matlab data rows datasets ko dynamic horizontal ranges divisions boundaries par split system clusters design create karke, <span class="hl">distinct physical database nodes computers setups split systems par map structures</span> store registers karna.<br>
+                <strong>Matlab:</strong> Ek gigabyte databases scale table records ko single computer memory limits storage bottleneck limitations crash issues avoid karne ke liye parts ranges keys models (User 1-1M Server S1, User 1M-2M Server S2) dynamic split system execute lines parameters follow metrics handle kiya jata hai.</div>
+        </div>
+
+        <!-- Q32 -->
+        <div class="qa-card">
+            <div class="q-num">32.</div>
+            <div class="q-text">What is database replication? What are master-slave and master-master replication?</div>
+            <div class="answer-body">
+                Replication is duplication of core database blocks records across other backup secondary database servers configurations setups to protect data loss and speed scaling read footprints.<br>
+                <ul class="notes-list">
+                    <li><strong>Master-Slave (Primary-Secondary):</strong> Active writes updates transactions logic safely hits exclusively Master component server node. Master propagates data replica updates across Slaves nodes asynchronously. Slaves handle read loads directly.</li>
+                    <li><strong>Master-Master (Multi-Primary):</strong> Every cluster database engine node accepts both writing and reading calls configurations simultaneously, requires continuous conflict resolution logic synchronizations.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q33 -->
+        <div class="qa-card">
+            <div class="q-num">33.</div>
+            <div class="q-text">What is database partitioning? What is the difference between horizontal and vertical partitioning?</div>
+            <div class="answer-body">
+                Partitioning database internal structural index data layout separations optimizations models techniques:<br>
+                <ul class="notes-list">
+                    <li><strong>Horizontal Partitioning:</strong> Splitting data table rows across separate logically split tables limits layouts (e.g., segmenting orders by dates ranges, old records mapped separately).</li>
+                    <li><strong>Vertical Partitioning:</strong> Columns division patterns. Shifting infrequently accessed heavy text column rows structures towards completely secondary dedicated tables setups to clean main table structure indices footprint performance fast.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q34 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">34.</div>
+            <div class="q-text">What is the CAP theorem? Explain each component — Consistency, Availability, Partition Tolerance.</div>
+            <div class="answer-body">
+                CAP Theorem distributed system validation architecture design guide rules parameters outline structure system targets baseline limits hai. Iska basic principle hai ki hum simultaneously distributed system design networks mein teen core capabilities ek sath establish or commit system parameters scale run <span class="rough-circle">completely build nahi kar sakte</span>, humein strictly baseline balance trade-offs select points design choices apply guidelines rules follow setups handle karne padte hain.<br>
+                <ul class="notes-list">
+                    <li><strong>Consistency (C):</strong> Har distributed nodes clusters user requests par constant precise identical latest update data record value reads serve kare standard formats.</li>
+                    <li><strong>Availability (A):</strong> Non-failing dynamic service nodes system hamesha responsive returns confirm answers success validations bhejega irrespective updates consistency states.</li>
+                    <li><strong>Partition Tolerance (P):</strong> Distributed network machines connection layers links breaks drops communication failures constraints ke over bhi architecture run system continuous processing loops active levels block structures functional state run loops sustain kare.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q35 -->
+        <div class="qa-card">
+            <div class="q-num">35.</div>
+            <div class="q-text">Can a system achieve all three properties of CAP simultaneously? Why or why not?</div>
+            <div class="answer-body">
+                <span class="wavy-underline">Nahi, bilkul impossible hai!</span> Kyunki real world cloud networks distributed structures connections levels connections lines drops packet packet routing cuts issues lines failures constraints can never be completely eliminated. If Partition (P) triggers automatically under real operational hardware states, systems are strictly forced back design options select boundary limits: EITHER block transactions lines to maintain consistency CP models, OR accept out of sync updates to provide continuous updates fast response AP models. Both together under active networks partitions state is logically impossible.</div>
+        </div>
+
+        <!-- Q36 -->
+        <div class="qa-card">
+            <div class="q-num">36.</div>
+            <div class="q-text">What is eventual consistency? How is it different from strong consistency?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Strong Consistency:</strong> Immediate dynamic atomic data values propagation updates lock operations globally, user reads instant real update records across all nodes (e.g., Financial Ledger system balances locks updates).</li>
+                    <li><strong>Eventual Consistency:</strong> System allows temporary data discrepancy across servers nodes, syncing records gradually in background asynchronously, eventually aligning systems data identically after minimal delay loops (e.g., social feed likes counts, user profile updates).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q37 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">37.</div>
+            <div class="q-text">What is a message queue? Why is it used in system design?</div>
+            <div class="answer-body">
+                Message Queue ek decoupled, <span class="hl">asynchronous background communication buffering message pipeline</span> model data channel hai jo microservices integration interfaces components ko strict real time waiting dependencies logic setups ko bypass validation structures models tracking solve karke clean messages dispatch streams processing capabilities parameters handle karke safe dynamic configurations targets system features scaling properties deta hai.</div>
+        </div>
+
+        <!-- Q38 -->
+        <div class="qa-card">
+            <div class="q-num">38.</div>
+            <div class="q-text">Name some popular message queue technologies.</div>
+            <div class="answer-body">
+                Industry heavy production scale configurations models standard tools options:<br>
+                <ul class="notes-list">
+                    <li><strong>Apache Kafka:</strong> High throughput mass distributed logging streaming framework pipelines database systems scale stream engine.</li>
+                    <li><strong>RabbitMQ:</strong> Advanced traditional amqp message broker configurations complex message routing bindings options setups rules patterns structures channels.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q39 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">39.</div>
+            <div class="q-text">What is the difference between synchronous and asynchronous communication?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Synchronous Communication:</strong> Client blocks operations loops calling backend lines, freezing processes state waiting active responses acknowledgements confirmations from receiver side (e.g., standard HTTP API calls).</li>
+                    <li><strong>Asynchronous Communication:</strong> Sender fires message structures parameters inside queue systems immediately moving forward tasks actions loops without waiting targets active responses confirmations back (e.g., background message event pipelines systems Kafka buffers workers).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q40 -->
+        <div class="qa-card">
+            <div class="q-num">40.</div>
+            <div class="q-text">What is a reverse proxy and how is it different from a forward proxy?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Forward Proxy:</strong> Sits in front of client machines, masking client IP targets details identities parameters, bypassing web restrictions internet gateways (Client masking).</li>
+                    <li><strong>Reverse Proxy:</strong> Sits in front of backend server endpoints clusters, routing traffic incoming load filters validations SSL termination protections parameters hiding internal servers network topology setups (Server masking, e.g., Nginx, Envoy proxy setups).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q41 -->
+        <div class="qa-card">
+            <div class="q-num">41.</div>
+            <div class="q-text">What is an API Gateway? What functions does it serve?</div>
+            <div class="answer-body">
+                API Gateway pure microservices infrastructure ecosystem ka <span class="hl">single centralized entry point manager controller system</span> hota hai.<br>
+                <strong>Key Services:</strong> Handles structural authentications checks, request rate limiting structures, CORS setup policies, routing directions transformations, request payload validation tracking and instrumentation metrics dashboarding telemetry traces directly at entry level gates.</div>
+        </div>
+
+        <!-- Q42 -->
+        <div class="qa-card">
+            <div class="q-num">42.</div>
+            <div class="q-text">What is rate limiting and why is it important?</div>
+            <div class="answer-body">
+                Rate limiting basically ek process control security design implementation parameters rule validation pipeline hai jo define karti hai limits: "User / IP can send max X requests within time window Y". Iska basic priority configuration system abuse protections, anti scraping, preventing DDoS attacks, and API resources distribution protection balance handle karna hota hai.</div>
+        </div>
+
+        <!-- Q43 -->
+        <div class="qa-card">
+            <div class="q-num">43.</div>
+            <div class="q-text">What are WebSockets? How are they different from HTTP?</div>
+            <div class="answer-body">
+                WebSockets ek persistent, <span class="hl">full-duplex TCP based real time communication pipeline</span> framework connection details setup hai jahan once handshake triggers, both server and client can continuously push updates messages directly towards each other without launching fresh new HTTP header overhead request calls connections blocks loops.</div>
+        </div>
+
+        <!-- Q44 -->
+        <div class="qa-card">
+            <div class="q-num">44.</div>
+            <div class="q-text">What is long polling and how is it different from WebSockets?</div>
+            <div class="answer-body">
+                Long polling is a fallback HTTP performance simulation where Client issues request server waits keeps connection socket open dynamically until naya update triggers, sends payload back close connection. Client instantly opens next request loops again. Unlike persistent WebSocket streams pipelines, it carries high connection handshake resource waste overheads limits.</div>
+        </div>
+
+        <!-- Q45 -->
+        <div class="qa-card">
+            <div class="q-num">45.</div>
+            <div class="q-text">What is the difference between REST and GraphQL at a high level?</div>
+            <div class="answer-body">
+                REST delivers static structure payload datasets structures mapped tightly across multiple distinct resource URLs targets (e.g., /api/posts, /api/users). GraphQL uses single entry path (/graphql) passing customized query parameters schemas allowing client to retrieve and define <span class="hl">precise customized dynamic data properties properties</span> strictly avoiding over-fetching and under-fetching payloads metrics.</div>
+        </div>
+
+        <!-- Q46 -->
+        <div class="qa-card">
+            <div class="q-num">46.</div>
+            <div class="q-text">What is a distributed cache? Give an example.</div>
+            <div class="answer-body">
+                Distributed Cache ek shared caching network tier system setups hai running external backend applications instances over dedicated memory servers clusters. Provides unified identical caching memory access patterns state definitions across thousands decoupled microservices app container nodes servers farms. Example: <strong>Redis Cluster setups, Memcached clusters configurations</strong>.</div>
+        </div>
+
+        <!-- Q47 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">47.</div>
+            <div class="q-text">What is the difference between stateful and stateless services?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Stateful Services:</strong> Server node physically records user active session logs properties state history locally inside local disk space memory layouts connections. Scale dynamic nodes is hard because request must strictly hit specific instance holding exact user session records context.</li>
+                    <li><strong>Stateless Services:</strong> Server holds zero client context history locally. Every incoming request contains self sufficient auth security tags tokens (JWT tokens) parameters, allowing LB to arbitrarily route incoming requests across any active running backend nodes safely. Highly scalable.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q48 -->
+        <div class="qa-card">
+            <div class="q-num">48.</div>
+            <div class="q-text">Why are stateless services preferred in distributed systems?</div>
+            <div class="answer-body">
+                Kyunki horizontal auto scaling configurations models execute karna highly straightforward dynamically ho jata hai stateless systems setup par. Servers instances crash or scale-up down models dynamic additions have absolutely zero dependency limits on underlying user session memory context locations details.</div>
+        </div>
+
+        <!-- Q49 -->
+        <div class="qa-card">
+            <div class="q-num">49.</div>
+            <div class="q-text">What is a heartbeat mechanism in distributed systems?</div>
+            <div class="answer-body">
+                Heartbeat basically ek simple ping protocol sequence signals updates process check lines model structure hai jahan every node distributed networks coordinates regularly fires continuous minor status updates alerts calls ("I am alive" heartbeats logs) towards main coordinator server systems at specified intervals. If heartbeat ping fails thresholds checks, coordinator marks node dead, initiates failover backup routines.</div>
+        </div>
+
+        <!-- Q50 -->
+        <div class="qa-card">
+            <div class="q-num">50.</div>
+            <div class="q-text">What is consistent hashing and why is it used?</div>
+            <div class="answer-body">
+                Consistent Hashing is an advanced mapping key distribution strategy inside distributed caches systems. Traditional models (using mod scaling hash formulas $key \% N$ server nodes) face massive cluster wide cache stampede cleanups and completely breakdown mapping configurations whenever a single server scale node addition/crash occurs. Consistent hashing uses static circle boundary ring mappings layouts limiting key redistribution strictly <span class="hl">to approx $K / N$ ratio keys limits</span>, protecting system stability completely.</div>
+        </div>
+
+        <!-- Q51 -->
+        <div class="qa-card">
+            <div class="q-num">51.</div>
+            <div class="q-text">What is a blob store / object storage? Give an example.</div>
+            <div class="answer-body">
+                Blob Store basically unstructured flat media file repository container scale systems storage targets setup configurations hota hai designed exclusively to house, archive, serve bulk media asset files (photos, raw videos, backup databases tables backups archives objects). Example: <strong>Amazon S3 Cloud storage buckets systems</strong>.</div>
+        </div>
+
+        <!-- Q52 -->
+        <div class="qa-card">
+            <div class="q-num">52.</div>
+            <div class="q-text">What is data redundancy and why is it important?</div>
+            <div class="answer-body">
+                Redundancy is continuous planned replica tracking mapping copying of critical system data assets across multiple physical server disks centers locations. Protecting active databases metrics records against any severe infrastructure breakdowns, physical server blasts, system fires or hardware corruption issues safely keeping backups active and hot.</div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 3 ==================== -->
+        <h2 id="sec3" class="section-heading">Section 3: Core Concepts — LLD</h2>
+
+        <!-- Q53 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">53.</div>
+            <div class="q-text">What are the SOLID principles? Briefly explain each one.</div>
+            <div class="answer-body">
+                SOLID 5 fundamental clean coding object oriented system class level design guideline design rules rules configurations framework models are:<br>
+                <ul class="notes-list">
+                    <li><strong>S - Single Responsibility Principle (SRP):</strong> One single class has only one reason validation to update.</li>
+                    <li><strong>O - Open/Closed Principle (OCP):</strong> Class structural logic open for extensions but strictly closed modification hooks.</li>
+                    <li><strong>L - Liskov Substitution Principle (LSP):</strong> Sub classes must fully replace parent classes models behaviors without breaking logic outputs validations.</li>
+                    <li><strong>I - Interface Segregation Principle (ISP):</strong> Decouple bloated broad large interfaces into tiny custom focused templates units.</li>
+                    <li><strong>D - Dependency Inversion Principle (DIP):</strong> Higher modules must strictly depend abstractions interfaces systems directly rather concrete classes dependencies blocks.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q54 -->
+        <div class="qa-card">
+            <div class="q-num">54.</div>
+            <div class="q-text">What is the Single Responsibility Principle? Give an example.</div>
+            <div class="answer-body">
+                SRP defines: Class must serve one focused action scope boundaries strictly.<br>
+                <strong>Bad Code:</strong> Class `UserInvoice` calculating final invoice bill amounts, saving data entries within Postgres DB database directly, and triggering email confirmation dispatch calls all packed inside single run class. (Shatters SRP!).<br>
+                <strong>Good Code:</strong> Split modules! Class `InvoiceCalculator` computes values, class `InvoiceRepository` handles db, class `NotificationService` handles notifications.</div>
+        </div>
+
+        <!-- Q55 -->
+        <div class="qa-card">
+            <div class="q-num">55.</div>
+            <div class="q-text">What is the Open/Closed Principle? Give an example.</div>
+            <div class="answer-body">
+                OCP defines: Add features extensions by writing fresh new code extensions rather than modifying existing functional code templates directly.<br>
+                <strong>Example:</strong> Inside `PaymentProcessor` system design. Rather than executing endless string checks `if (type == GPay) {..} else if (type == Stripe) {..}` inside core processor methods, establish interface `PaymentMethod` with concrete strategies classes classes implementation extensions models `GPayPayment` and `StripePayment` extending models smoothly.</div>
+        </div>
+
+        <!-- Q56 -->
+        <div class="qa-card">
+            <div class="q-num">56.</div>
+            <div class="q-text">What is the Liskov Substitution Principle? Give an example.</div>
+            <div class="answer-body">
+                LSP defines: Object of subclass must replace object of superclass without crashing software states.<br>
+                <strong>Example (Violation):</strong> Class `Ostrich` subclass extends `Bird` parent class. If Parent class Bird exposes method `fly()`, subclass Ostrich throws `UnsupportedOperationException` inside method override block because Ostrich cannot fly physically. LSP violated! Solution: Decouple flyable attributes towards separate interface structures.</div>
+        </div>
+
+        <!-- Q57 -->
+        <div class="qa-card">
+            <div class="q-num">57.</div>
+            <div class="q-text">What is the Interface Segregation Principle?</div>
+            <div class="answer-body">
+                ISP defines: Don't force client code implementations systems to depend directly upon method interfaces blueprints which they are never using physically. Decouple massive multi interface configurations templates towards minor micro granular sub interfaces setups.</div>
+        </div>
+
+        <!-- Q58 -->
+        <div class="qa-card">
+            <div class="q-num">58.</div>
+            <div class="q-text">What is the Dependency Inversion Principle?</div>
+            <div class="answer-body">
+                DIP defines: High level business algorithms rules classes must strictly depend and reference abstractions interfaces directly. Low level operational subsystems database engines must wire and implement those abstractions profiles models. Helps decoupling systems architectures completely.</div>
+        </div>
+
+        <!-- Q59 -->
+        <div class="qa-card">
+            <div class="q-num">59.</div>
+            <div class="q-text">What are design patterns? Why do we use them?</div>
+            <div class="answer-body">
+                Design Patterns basically represent standardized, highly verified, time-tested software architecture templates solutions created by veteran coders to address recurring common coding software structural bugs challenges cleanly and systematically.</div>
+        </div>
+
+        <!-- Q60 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">60.</div>
+            <div class="q-text">What is the Singleton design pattern? When would you use it?</div>
+            <div class="answer-body">
+                Singleton Pattern ensure karta hai ki ek class ka <span class="hl">sirf ek single object instance</span> hi compile execution state context globally active rahe.<br>
+                <strong>Use Case:</strong> Database connection pooling, global app config setup models, logging engines coordinates where multiple separate objects would create memory loops leaks, high resource locks.</div>
+        </div>
+
+        <!-- Q61 -->
+        <div class="qa-card">
+            <div class="q-num">61.</div>
+            <div class="q-text">What are the drawbacks of the Singleton pattern?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li>Can act as an anti-pattern. Hidden global state properties tracking bypass validations steps.</li>
+                    <li>Highly difficult unit testing mocking states due tightly bound global single state points.</li>
+                    <li>Multi threading race conditions logic bottlenecks are easy to trigger if double lock synchronized safety checks are skipped inside class implementations.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q62 -->
+        <div class="qa-card">
+            <div class="q-num">62.</div>
+            <div class="q-text">What is the Factory design pattern? How is it different from the Abstract Factory pattern?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Factory Pattern:</strong> Exposes single centralized static creation entry method point to dynamically instantiate and return subclasses objects instances based on user conditions types inputs masking concrete initialization logic completely.</li>
+                    <li><strong>Abstract Factory Pattern:</strong> A super creation factory model that instantiates collections groups of other factories components frameworks altogether seamlessly.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q63 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">63.</div>
+            <div class="q-text">What is the Observer design pattern? Give a real-world use case.</div>
+            <div class="answer-body">
+                Observer Pattern establishes a strict One-to-Many dynamic dependency relationship model. Whenever Subject state changes properties modifications happen, all subscribed observers are <span class="hl">automatically notified and updated instantly</span>.<br>
+                <strong>Real World Use Case:</strong> YouTube channel subscriptions setups system dashboards alerts notifications loops, standard event driving interfaces brokers publishers model subscribers.</div>
+        </div>
+
+        <!-- Q64 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">64.</div>
+            <div class="q-text">What is the Strategy design pattern? Give a real-world use case.</div>
+            <div class="answer-body">
+                Strategy Pattern allows client systems to selectively swap out, modify and inject <span class="hl">distinct algorithm execution strategies configurations</span> dynamically on the fly under runtime conditions safely.<br>
+                <strong>Real World Use Case:</strong> Google Maps routing configurations logic swaps (Walking routes, Driving routes, Transit routes) swapped runtime.</div>
+        </div>
+
+        <!-- Q65 -->
+        <div class="qa-card">
+            <div class="q-num">65.</div>
+            <div class="q-text">What is the Decorator design pattern?</div>
+            <div class="answer-body">
+                Decorator Pattern dynamically injects extra, custom functional properties and behavioral features across core object instances seamlessly at runtime by leveraging object wrapper chains, skipping inheritance patterns strictly. (e.g., Adding Milk, Sugar add-ons decorators wrapped over base Espresso coffee objects).</div>
+        </div>
+
+        <!-- Q66 -->
+        <div class="qa-card">
+            <div class="q-num">66.</div>
+            <div class="q-text">What is the Builder design pattern? When is it useful?</div>
+            <div class="answer-body">
+                Builder Pattern helps step by step construction of complex objects configurations which are packed with multi parameterized constructor input options variables properties. Prevents telescoping constructor nightmares by compiling readable properties initialization method chains.</div>
+        </div>
+
+        <!-- Q67 -->
+        <div class="qa-card">
+            <div class="q-num">67.</div>
+            <div class="q-text">What is the Adapter design pattern?</div>
+            <div class="answer-body">
+                Adapter Pattern acts as a bridge translator code layer enabling two completely incompatible interfaces systems to comfortably talk and share data structures with each other. (e.g., Wrapping old legacy database payload records to newer standard clean JSON formats models).</div>
+        </div>
+
+        <!-- Q68 -->
+        <div class="qa-card">
+            <div class="q-num">68.</div>
+            <div class="q-text">What is the difference between the Factory pattern and the Builder pattern?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Factory Pattern:</strong> Designed strictly to generate, instantiate and return object instances in a single shot action call.</li>
+                    <li><strong>Builder Pattern:</strong> Tailored specifically to assemble complex object hierarchies step-by-step through parameter execution chain definitions before calling final build method.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q69 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">69.</div>
+            <div class="q-text">What is the difference between composition and inheritance? When would you prefer one over the other?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Inheritance:</strong> establishes tight taxonomic coupling links (`Is-A` relationship logic, e.g., Car is a Vehicle). Hard to maintain if parent changes characteristics properties.</li>
+                    <li><strong>Composition:</strong> establishes flexible loosely coupled relationships (`Has-A` relationship logic, e.g., Car has an Engine class dependency object reference). Highly decoupled, swappable runtime. Preferred inside OOP design structures.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q70 -->
+        <div class="qa-card">
+            <div class="q-num">70.</div>
+            <div class="q-text">What is the DRY principle?</div>
+            <div class="answer-body">
+                <strong>DRY (Don't Repeat Yourself):</strong> Every piece of core software logic domain parameters representations must have single, clean, unambiguous representations within systems database repositories structures. Strictly bypass copy pasting duplicated blocks profiles models configurations.</div>
+        </div>
+
+        <!-- Q71 -->
+        <div class="qa-card">
+            <div class="q-num">71.</div>
+            <div class="q-text">What is the KISS principle?</div>
+            <div class="answer-body">
+                <strong>KISS (Keep It Simple, Stupid):</strong> software architectures class components must prioritize readability, simple clean executions architectures strictly. Avoid implementing complex over-engineered setups until demand scaling metrics demand operations.</div>
+        </div>
+
+        <!-- Q72 -->
+        <div class="qa-card">
+            <div class="q-num">72.</div>
+            <div class="q-text">What is the YAGNI principle?</div>
+            <div class="answer-body">
+                <strong>YAGNI (You Aren't Gonna Need It):</strong> Skip writing extra code blocks, adding extra dynamic configurations databases schemas and modules under assumptions that "it might be required down the road". Write strictly what is demanded by functional specs today.</div>
+        </div>
+
+        <!-- Q73 -->
+        <div class="qa-card">
+            <div class="q-num">73.</div>
+            <div class="q-text">What is coupling and cohesion? What is desirable — high or low coupling?</div>
+            <div class="answer-body">
+                <strong>Coupling:</strong> level of interdependence and relationships tightness between distinct software modules classes models setups.<br>
+                <strong>Cohesion:</strong> level of clarity and focal point accuracy of actions inside single package module setups code class files.<br>
+                <strong>Target Desired State:</strong> <span class="hl">Low Coupling, High Cohesion</span> is always key target goals.</div>
+        </div>
+
+        <!-- Q74 -->
+        <div class="qa-card">
+            <div class="q-num">74.</div>
+            <div class="q-text">What does "programming to an interface, not to an implementation" mean?</div>
+            <div class="answer-body">
+                Variable mappings, method parameters, and code dependencies definitions must always reference base abstractions templates interfaces types directly rather than concrete subclass types. Swapping components becomes easy. (e.g., `List&lt;String&gt; items = new ArrayList&lt;&gt;()`).</div>
+        </div>
+
+        <!-- Q75 -->
+        <div class="qa-card">
+            <div class="q-num">75.</div>
+            <div class="q-text">What is encapsulation and why is it important in LLD?</div>
+            <div class="answer-body">
+                Encapsulation is bundling of data variables and operations models securely inside class templates, hiding class state details variables using private modifiers, and exposing controlled interactions only. Prevents unpredictable class state corruptions from external classes.</div>
+        </div>
+
+        <!-- Q76 -->
+        <div class="qa-card">
+            <div class="q-num">76.</div>
+            <div class="q-text">What is an UML class diagram? What does it represent?</div>
+            <div class="answer-body">
+                Unified Modeling Language class diagram represents graphical maps and blueprints detailing classes attributes, methods definitions, parameters, and relationships configurations structural models of OOP systems visual models.</div>
+        </div>
+
+        <!-- Q77 -->
+        <div class="qa-card">
+            <div class="q-num">77.</div>
+            <div class="q-text">What are the different types of relationships in UML — association, aggregation, composition, inheritance?</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>Association:</strong> Simple loose structural connections references among classes (e.g., Driver drives a Car).</li>
+                    <li><strong>Aggregation:</strong> Loose HAS-A link (e.g., Department has Professors, but professors survive if department closes down).</li>
+                    <li><strong>Composition:</strong> Tight HAS-A dependency (e.g., House has Rooms, rooms cannot survive if house gets demolished).</li>
+                    <li><strong>Inheritance:</strong> Taxonomic IS-A hierarchy mapping (e.g., Dog is an Animal).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q78 -->
+        <div class="qa-card">
+            <div class="q-num">78.</div>
+            <div class="q-text">How do you identify classes, attributes, and methods from a problem statement during LLD?</div>
+            <div class="answer-body">
+                Using syntactic grammatical parsing analysis patterns rules:<br>
+                <ul class="notes-list">
+                    <li><strong>Nouns (संज्ञा):</strong> Map directly to system classes blueprints models (e.g., Book, Member, Ticket).</li>
+                    <li><strong>Verbs (क्रिया):</strong> Map directly to methods executions operations templates (e.g., issueBook(), validateCard()).</li>
+                    <li><strong>Adjectives/Adverbs:</strong> Map directly to attributes variables configurations values (e.g., isOverdue, limitAmount).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q79 -->
+        <div class="qa-card">
+            <div class="q-num">79.</div>
+            <div class="q-text">What is the Model-View-Controller (MVC) pattern?</div>
+            <div class="answer-body">
+                MVC is an application design decoupling architectural pattern:<br>
+                <ul class="notes-list">
+                    <li><strong>Model:</strong> Core databases datasets operations business state records entity structures.</li>
+                    <li><strong>View:</strong> End-user interfaces rendering pages visualizations frames dashboards.</li>
+                    <li><strong>Controller:</strong> Routing interception block managing incoming requests interactions, manipulating models state, and forwarding rendering instructions towards views.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Q80 -->
+        <div class="qa-card">
+            <div class="q-num">80.</div>
+            <div class="q-text">What is the Repository pattern?</div>
+            <div class="answer-body">
+                Repository pattern provides a clean abstraction layer mapping decoupling core database query manipulations frameworks and operations from actual application domain transactional business layers completely, making domain logic test-friendly and databases agnostic.</div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 4 ==================== -->
+        <h2 id="sec4" class="section-heading">Section 4: Comparisons and Trade-offs</h2>
+
+        <!-- Q81 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">81.</div>
+            <div class="q-text">Monolithic vs Microservices — what are the trade-offs?</div>
+            <div class="answer-body">
+                Monolith offers fast early-stage speed, easy debug flows, simple atomic local memory database operations. But scale bounds create giant build deploy limits and high blast radius risks. Microservices offer autonomous modular scale setups, isolated failure boundaries, and customized team scaling structures. But they carry high networking orchestration complexities, tracing challenges, latency overheads, and eventual consistency costs.</div>
+        </div>
+
+        <!-- Q82 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">82.</div>
+            <div class="q-text">SQL vs NoSQL — when to use which?</div>
+            <div class="answer-body">
+                Choose SQL when transactional safety parameters (ACID compliance), complex relational joins queries, and highly structured standardized flat rows schemas are primary business criteria (e.g., Ledger balance, checkout orders transactions). Choose NoSQL when scale requirements demand rapid horizontal cluster scaling models, flat unstructured streaming schemas data pipelines, and fast document queries (e.g., clickstream logs, chat archives).</div>
+        </div>
+
+        <!-- Q83 -->
+        <div class="qa-card">
+            <div class="q-num">83.</div>
+            <div class="q-text">REST vs GraphQL — compare and contrast for junior-level understanding.</div>
+            <div class="answer-body">
+                REST delivers static data envelopes through multiple distinct endpoint URLs targets. Client apps suffer over-fetching unwanted heavy dataset fields payloads blocks. GraphQL runs over a single unified gateway path processing dynamic character query patterns, giving client apps precision power to grab exactly the fields they need.</div>
+        </div>
+
+        <!-- Q84 -->
+        <div class="qa-card">
+            <div class="q-num">84.</div>
+            <div class="q-text">Caching at the application level vs caching at the database level — what is the difference?</div>
+            <div class="answer-body">
+                App level caching caches processed objects model values in external memory pools (Redis RAM) nearest to runtime operations bypassing database network entirely. Database level internal query caches optimize native query engines execution plans structures bypassing disk operations but still requires active network calls from app servers to database servers.</div>
+        </div>
+
+        <!-- Q85 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">85.</div>
+            <div class="q-text">Vertical scaling vs Horizontal scaling — trade-offs?</div>
+            <div class="answer-body">
+                Vertical scaling requires zero complex network coding changes but faces strict hardware capacity bounds, extreme price tags spikes, and SPOF risks. Horizontal scaling demands distributed design architectures (load balancers, data consistency logic) but delivers infinite scalable horizons and dynamic elastic cost-efficient options.</div>
+        </div>
+
+        <!-- Q86 -->
+        <div class="qa-card">
+            <div class="q-num">86.</div>
+            <div class="q-text">Strong consistency vs Eventual consistency — when would you prefer one?</div>
+            <div class="answer-body">
+                Strong consistency is chosen when reading stale data breaks immediate financial transaction validations or ledger properties (e.g., cash withdrawals, ledger credit check). Eventual consistency is preferred for massive scaling read profiles where minor delayed updates are highly acceptable without impacts (e.g., Twitter follower lists, social comments list).</div>
+        </div>
+
+        <!-- Q87 -->
+        <div class="qa-card">
+            <div class="q-num">87.</div>
+            <div class="q-text">Pull-based vs Push-based architecture — explain with an example.</div>
+            <div class="answer-body">
+                Pull base systems require target receivers to continuously run request polls queries looking for state updates (e.g., local backup cron task checking remote server logs updates). Push base systems instantly broadcast event actions payloads towards registered downstream receivers as soon as state updates trigger (e.g., live stock ticker streaming prices directly to dashboard via WebSockets).</div>
+        </div>
+
+        <!-- Q88 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">88.</div>
+            <div class="q-text">Synchronous communication vs Asynchronous communication — trade-offs?</div>
+            <div class="answer-body">
+                Sync communication models are simple to code and trace but create tight request thread blocking dependencies and high latency spikes. Async communication models free up resource threads and handle traffic spikes smoothly but make error tracing, database rollback, and transaction flows tracing highly complex.</div>
+        </div>
+
+        <!-- Q89 -->
+        <div class="qa-card">
+            <div class="q-num">89.</div>
+            <div class="q-text">Load balancer vs API Gateway — are they the same thing?</div>
+            <div class="answer-body">
+                No. Load Balancer sits on transport/network levels distributing raw traffic loads across replica servers cluster pools. API Gateway sits on application levels orchestrating advanced features like authentication checks, payload validation schemas, rate limit boundaries, CORS rules, and metrics telemetry across multiple distinct service groups.</div>
+        </div>
+
+        <!-- Q90 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">90.</div>
+            <div class="q-text">Composition vs Inheritance — why is composition often preferred?</div>
+            <div class="answer-body">
+                Inheritance shatters OOP encapsulation boundaries because child classes get tightly bound to parents internal implementations characteristics (Fragile base class problem). If parent base logic changes, subclasses might break unexpectedly. Composition uses flexible interface properties injected runtime, keeping systems highly decoupled.</div>
+        </div>
+
+        <!-- Q91 -->
+        <div class="qa-card">
+            <div class="q-num">91.</div>
+            <div class="q-text">Singleton vs Static class — what is the difference?</div>
+            <div class="answer-body">
+                Singleton is a true heap memory object instance that can implement interfaces, leverage polymorphism OOP extensions, support lazy initialization steps, and be easily mocked out during unit tests. Static class is just a compilation unit container of global procedural methods, instantly loaded on classloader start, hard to mock or decouple.</div>
+        </div>
+
+        <!-- Q92 -->
+        <div class="qa-card">
+            <div class="q-num">92.</div>
+            <div class="q-text">TCP vs UDP — when would you use one over the other in a system?</div>
+            <div class="answer-body">
+                Choose TCP when absolute sequential packet arrival, safe delivery handshakes, and error retry loops are mandatory properties (e.g., file transfer transfers, web page loads, secure SMTP mail transfers). Choose UDP when extreme transmission speeds are prioritized over packet loss risks (e.g., real-time multiplayer gaming coordinates, live audio-video calls).</div>
+        </div>
+
+        <!-- Q93 -->
+        <div class="qa-card">
+            <div class="q-num">93.</div>
+            <div class="q-text">Relational Database vs Key-Value Store — when to use which?</div>
+            <div class="answer-body">
+                Use Relational DBs when schemas are strict, tables require foreign key relations validations, and business logic demands strong relational joins. Use Key-Value Store when lightning fast lookup of records basis single unique string keys is primary criteria (e.g., tracking user active login auth tokens, caching session attributes).</div>
+        </div>
+
+        <!-- Q94 -->
+        <div class="qa-card">
+            <div class="q-num">94.</div>
+            <div class="q-text">Polling vs WebSockets — compare performance and use cases.</div>
+            <div class="answer-body">
+                Polling creates high system resource waste because clients continuously hit HTTP headers requests seeking changes. WebSockets establish a single lightweight persistent bidirectional TCP pipeline eliminating HTTP overhead completely, perfect for high frequency real-time updates (e.g., collaborative editing, multiplayer coordinate tracking).</div>
+        </div>
+
+        <!-- Q95 -->
+        <div class="qa-card">
+            <div class="q-num">95.</div>
+            <div class="q-text">Normalization vs Denormalization — what are the trade-offs?</div>
+            <div class="answer-body">
+                Normalization breaks tables down systematically to eliminate redundant data, ensuring high data write integrity and low storage costs but demands expensive SQL joins on reads. Denormalization purposefully flat duplicates data in records to optimize read lookup speeds at the expense of high write operations maintenance costs.</div>
+        </div>
+
+        <!-- Q96 -->
+        <div class="qa-card">
+            <div class="q-num">96.</div>
+            <div class="q-text">Write-heavy system vs Read-heavy system — how does this affect your design choices?</div>
+            <div class="answer-body">
+                Read-Heavy systems prioritize deep Caching strategies (Redis, CDN edge networks), Read Database Replicas nodes scales, and indexed schemas. Write-Heavy systems prioritize ingestion Buffers/Queues patterns (Kafka stream buffers), Log-Structured database models (LSM trees Cassandra keyspace designs), and DB Sharding setups to balance write locks load.</div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 5 ==================== -->
+        <h2 id="sec5" class="section-heading">Section 5: Practical & Scenario-Based</h2>
+
+        <!-- Q97-115 Core Summary Block -->
+        <div class="qa-card">
+            <div class="q-num">97-115.</div>
+            <div class="q-text">High-Yield Scenario Solutions & Recovery Blueprints (Cheat Sheet)</div>
+            <div class="answer-body">
+                <ul class="notes-list">
+                    <li><strong>97. URL Shortener HLD:</strong> User POST ➔ Base62 Tokenizer generates 6-char `xyz123` ➔ Cache/DB mapping stores long URL ➔ GET redirects browser with 302 redirect.</li>
+                    <li><strong>98. Chat App Components:</strong> Client ➔ WebSocket Gateway ➔ Push Service notifications handler ➔ Cassandra database for message history ➔ Redis memory maps for online presence.</li>
+                    <li><strong>99. Parking Lot (LLD):</strong> Singleton `ParkingLot` ➔ List of `Floor` ➔ List of `ParkingSpot` (BIKE, CAR, LARGE). Strategy pattern calculates billing fee algorithms.</li>
+                    <li><strong>100. Library System (LLD):</strong> `Catalog` holds copies of `BookItem`. State Pattern manages book item condition (`Available`, `Issued`, `Overdue`).</li>
+                    <li><strong>101. Social Feed Newsfeed:</strong> Fan-out on write (PUSH) for normal users, Fan-out on read (PULL) for celebrity accounts to prevent server choke spikes.</li>
+                    <li><strong>102. Elevator System (LLD):</strong> `ElevatorController` executes scheduling optimization algorithms (SCAN) to coordinate `ElevatorCar` states (UP, DOWN, IDLE).</li>
+                    <li><strong>103. Tic-Tac-Toe Game (LLD):</strong> `Board` manages `char grid[3][3]`. `Game` orchestrates game loops verifying boundaries checking turn win conditions.</li>
+                    <li><strong>104. File Store Storage (Google Drive):</strong> Split large media assets files into mini byte chunks (chunking), deduplicate using chunk SHA signatures, store blocks in S3 blob stores.</li>
+                    <li><strong>105. Notification System:</strong> Asynchronous workers process notification channels separately from message queues (Email, Twilio SMS, Push) with retry and rate-limiting blocks.</li>
+                    <li><strong>106. Rate Limiter System:</strong> Use Token Bucket or Leaky Bucket algorithm stored in Redis cache to dynamically block requests exceeding set time-window thresholds.</li>
+                    <li><strong>107. E-Commerce Scale System:</strong> Catalog indices are powered by ElasticSearch; shopping cart operations cache inside Redis; orders are decoupled asynchronously via Kafka streams.</li>
+                    <li><strong>108. Logging / Monitoring:</strong> Log collection daemons (Logstash/Fluentd) asynchronously push stream dumps towards ELK (Elasticsearch/Logstash/Kibana) analysis servers.</li>
+                    <li><strong>109. Vending Machine (LLD):</strong> State Pattern coordinates states transition behaviors: `IdleState`, `HasCoinState`, `DispensingState`, `NoProductState`.</li>
+                    <li><strong>110. Hotel Booking LLD System:</strong> Manage room inventory blocks with Database version number checking (Optimistic Locking) to avoid concurrent double booking collisions.</li>
+                    <li><strong>111. Handling Service Crash Down:</strong> Wrap calling requests in Circuit Breakers, return immediate static fallback values (Degraded mode response), alert operations via PagerDuty.</li>
+                    <li><strong>112. Database Bottleneck Fixes:</strong> Query index audits, DB scaling replicas setups, Cache layers addition (Redis), and horizontal DB shard partition splits.</li>
+                    <li><strong>113. Slow API Debugging:</strong> APM trace analysis (Datadog/Jaeger) ➔ DB Query profiling (EXPLAIN plan audit) ➔ N+1 database queries loop audits ➔ Cache injection setups.</li>
+                    <li><strong>114. Handling sudden 10x Scale Traffic Spikes:</strong> Auto-scale cloud application servers horizontally, enforce strict edge caching policies (CDN), utilize message queue buffers.</li>
+                    <li><strong>115. Sending Signup Email:</strong> <span class="hl">Always Asynchronous!</span> Signup endpoint commits record ➔ Pushes email payload inside queue ➔ returns 200 OK fast. Background email workers process actual dispatch.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 6 ==================== -->
+        <h2 id="sec6" class="section-heading">Section 6: 20 Real-World System Design Examples</h2>
+
+        <!-- EX 1 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">Ex 1.</div>
+            <div class="q-text">URL Shortener (like bit.ly) - End-to-End Blueprint</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Long URL inputs ➔ Unique short token generation ➔ Redirection redirects correctly ➔ optional analytics tracing.<br>
+                <strong>NFRs:</strong> Availability uptime focus, ultra low latency redirection under 50ms, scalable base database mapping.<br>
+                <div class="diagram-container">
+                    <div class="diagram-title">Redirect lookup pipeline</div>
+                    <div class="sketchy-flow">
+                        <div class="sketch-box">User Client 👥</div>
+                        <div class="sketch-arrow">➔ GET /ab3xZ9 ➔</div>
+                        <div class="sketch-box" style="background:#fed7aa;">LB / App Server 🖥️</div>
+                        <div class="sketch-arrow">➔ Query Cache ➔</div>
+                        <div class="sketch-box" style="background:#bae6fd;">Redis (Fast check)</div>
+                    </div>
+                </div>
+                <div class="visual-container">
+                    <strong>Relational Mapping Schema Design</strong>
+                    <div class="sketch-db">
+                        Table: URL_MAPS<br>
+                        - id : BigInt [PK]<br>
+                        - short_code : Varchar(10) [Indexed]<br>
+                        - long_url : Text<br>
+                        - created_at : Timestamp
+                    </div>
+                </div>
+                <strong>Execution Path:</strong> App converts auto increment ID keys towards Base62 values string arrays (`ab3xZ9`) ➔ caches mappings in Redis ➔ redirects incoming routes using HTTP 302 (for analytics click counts) or HTTP 301 (browser caching support).
+            </div>
+        </div>
+
+        <!-- EX 2 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">Ex 2.</div>
+            <div class="q-text">Parking Lot System - Detailed LLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Assign slot allocation, support diverse vehicle models (Compact, Truck, Bike), automatic billing calculations systems upon exit, real-time availability dashboard.<br>
+                <strong>Core Class blueprint structures:</strong><br>
+                <ul class="notes-list">
+                    <li>`ParkingLot`: Singleton master controller managing multiple Floors.</li>
+                    <li>`Floor`: tracks array of ParkingSpot objects types.</li>
+                    <li>`ParkingSpot` (Abstract base): properties `spotId`, `isOccupied`, `type`.</li>
+                    <li>`Vehicle` (Abstract): child implementations `Car`, `Motorcycle`, `Truck` defining properties license.</li>
+                    <li>`Ticket`: ticketId, entryTime, assignedSpot reference object.</li>
+                </ul>
+                <strong>Applied Design Patterns:</strong> <strong>Singleton Pattern</strong> enforces single ParkingLot component; <strong>Factory pattern</strong> handles diverse Vehicle objects generation; <strong>Strategy pattern</strong> swappably chooses pricing engine models dynamically basis duration inputs.
+            </div>
+        </div>
+
+        <!-- EX 3 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">Ex 3.</div>
+            <div class="q-text">Library Management System - Detailed LLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Book searching capabilities, issues checkout borrower records, limits check, overdue fine computations. <br>
+                <strong>Classes layout model:</strong><br>
+                <ul class="notes-list">
+                    <li>`Library`: catalogs repository reference list, Members accounts registries.</li>
+                    <li>`Book`: Title, Author, ISBN structural blueprints parameters.</li>
+                    <li>`BookItem` (extends Book): represents actual physical copy copy barcode, `isAvailable` status, `dueDate` tracker.</li>
+                    <li>`Account` (Abstract): Base user class extended by `Member` and `Librarian`.</li>
+                </ul>
+                <strong>State Pattern application:</strong> BookItem class coordinates state variations using State Design Pattern (`AvailableState`, `IssuedState`, `ReservedState`, `LostState`) to gracefully handle issues operations safely.
+            </div>
+        </div>
+
+        <!-- EX 4 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">Ex 4.</div>
+            <div class="q-text">Chat Application (WhatsApp Basic scale) - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> One-to-one real-time text exchange messaging, delivery receipt tracking (sent, delivered, read receipts), active online status indicators.<br>
+                <strong>NFRs:</strong> Strict sequential message order metrics consistency, high uptime, low message delivery latency.<br>
+                <div class="diagram-container">
+                    <div class="diagram-title">WebSocket duplex connection path</div>
+                    <div class="sketchy-flow">
+                        <div class="sketch-box">User A 📱</div>
+                        <div class="sketch-arrow">➔ WS Handshake ➔</div>
+                        <div class="sketch-box" style="background:#e9d5ff;">WebSocket Gateway Node</div>
+                        <div class="sketch-arrow">➔ Route ➔</div>
+                        <div class="sketch-box">User B 📱</div>
+                    </div>
+                </div>
+                <strong>Databases Choice:</strong> Store messaging records in NoSQL distributed databases (Cassandra or HBase clusters) designed to handle ultra high sequential write/read streams. Use Redis key-value storage maps to track users real-time online status metrics dynamically.
+            </div>
+        </div>
+
+        <!-- EX 5 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 5.</div>
+            <div class="q-text">Elevator System Control Management - LLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Coordinate elevator cabins movement steps, receive up/down floor commands efficiently, optimize waiting times.<br>
+                <strong>Core Class design setup:</strong><br>
+                <ul class="notes-list">
+                    <li>`ElevatorController` (Singleton): orchestrates multiple Elevator cars commands.</li>
+                    <li>`Elevator`: currentFloor, directionState (UP, DOWN, IDLE), doorStatus, requestsQueue.</li>
+                    <li>`Request`: originFloor, direction, destinationFloor variables.</li>
+                </ul>
+                <strong>Scheduling Execution Logic:</strong> ElevatorController implements optimization algorithms (SCAN algorithm) to service sequential requests targets in current direction of motion before reversing.
+            </div>
+        </div>
+
+        <!-- EX 6 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 6.</div>
+            <div class="q-text">Food Delivery App Architecture (Zomato/Swiggy model) - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Menu browsing, real-time checkout placing, live driver location tracking maps integration.<br>
+                <strong>Core microservices layout:</strong> decoupled modules (Order service, Restaurant catalog service, Delivery matching service, notification service) communicating via API Gateway. Redis Cache hosts restaurants active menu records. Dynamic geolocation updates coordinates are pushed using persistent connections from drivers mobile clients straight inside geospatial indexes database buffers asynchronously.
+            </div>
+        </div>
+
+        <!-- EX 7 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 7.</div>
+            <div class="q-text">Netflix Video Streaming Engine Ecosystem - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Video searching discovery catalog feeds, buffering free video streaming playbacks worldwide.<br>
+                <strong>Key system principles to explain:</strong><br>
+                <ul class="notes-list">
+                    <li>Videos are stored as chunks within Object stores S3 buckets.</li>
+                    <li>Adaptive Bitrate Streaming (HLS or DASH protocol systems) automatically segments video files resolutions sizes basis user local network bandwidth runtime.</li>
+                    <li>Globally distributed Content Delivery Networks (CDNs) edge servers cache video streams nearest to consumers location to completely avoid primary origin servers load completely.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- EX 8 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 8.</div>
+            <div class="q-text">Vending Machine System Design Framework - LLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Item selection, cash acceptance authentication, item dispatch, dispensing change loops. <br>
+                <strong>OOP State Pattern application:</strong> Machine coordinates state changes utilizing the State Design Pattern. Create independent State subclasses templates: `IdleState`, `ProductSelectedState`, `MoneyInsertedState`, `DispensingState`. System context instance transitions among states safely basis transaction interactions inputs.
+            </div>
+        </div>
+
+        <!-- EX 9 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 9.</div>
+            <div class="q-text">Highly Scalable Notification Architecture - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Decoupled ingestion of notification triggers, support multi channel alert dispatch (SMS, Email alerts, Mobile push notifications), rate limiting metrics tracing.<br>
+                <strong>Data pipelines stream design:</strong> Microservices publish notification event payloads (e.g., `order_shipped`) directly into Kafka message streams. Dedicated Notification Workers pull tasks asynchronously, verify customer channel priorities preferences indexes, and dispatch payloads towards respective messaging gateways (Twilio SMS api, SendGrid Email API) with automatic exponential retry logics blocks.
+            </div>
+        </div>
+
+        <!-- EX 10 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">Ex 10.</div>
+            <div class="q-text">Ride Sharing Geolocation Architecture (Uber Model) - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Real-time moving coordinate tracking (GPS updates from driver phones), match nearby drivers with riders, dynamic ride routing pricing calculations.<br>
+                <strong>Geospatial indexing implementation:</strong> Drivers dispatch continuous location updates (WebSockets) back to servers. Server stores coordinates in memory grids running **Geospatial indexing libraries like Google S2 or Uber H3 (hexagonal grid maps index)**. Matching service executes fast local search query loops against active geospatial indexes coordinates to quickly identify open drivers within 2-3KM rings instantly.
+            </div>
+        </div>
+
+        <!-- EX 11 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 11.</div>
+            <div class="q-text">Enterprise E-Commerce Catalog & Checkout Architecture - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Catalog browsing with text query search filters, shopping cart managers tracking, payment checkout pipelines orders storage.<br>
+                <strong>Ecosystem Components:</strong> Product search is decoupled towards **ElasticSearch nodes** running textual reverse-indexing maps. Cart records stay housed inside cached memory dictionaries (Redis sessions) to speed checkout actions. Orders processing transactions write atomic records into PostgreSQL Relational DB configurations securely supporting ACID compliance.
+            </div>
+        </div>
+
+        <!-- EX 12 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 12.</div>
+            <div class="q-text">ATM Hardware Integration Controller Software Design - LLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Card verification authentication validations, cash withdrawal limits checks, ledger balance modifications updates, hardware cash dispenser commands loops.<br>
+                <strong>Core logic:</strong> Enforces highly rigorous security sequence boundaries. Once PIN registers authentication, operations must run as an **atomic transaction block**. If physical money dispenser crashes during dispatch, transaction immediately rolls back inside bank master DB securely.
+            </div>
+        </div>
+
+        <!-- EX 13 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 13.</div>
+            <div class="q-text">Social Media Timeline Feed Generation Engine - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Feed compilation for home page timelines showing posts from users followed, support pagination load streams.<br>
+                <strong>Data compilation choices:</strong><br>
+                <ul class="notes-list">
+                    <li><strong>Push (Fan-out on Write):</strong> Post gets compiled straight inside followers homepage feed buffers instant post creation times. Low read latency par mega star accounts write storm bottlenecks.</li>
+                    <li><strong>Pull (Fan-out on Read):</strong> Feed gets compiled dynamic real-time query joins when user opens app. High read latency on requests loops.</li>
+                    <li><strong>Hybrid Blueprint:</strong> Utilize Push mapping sequences for standard user circles profiles, fallback to dynamic Pull execution patterns strictly for star celebrity profiles updates to bypass write storms.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- EX 14 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 14.</div>
+            <div class="q-text">Hotel Room Inventory Booking Availability System - LLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Real-time room booking reservation pipeline, calendar dates availability checks, concurrency checks blocks against double-bookings.<br>
+                <strong>OOP and DB concurrency logic:</strong> Maintain tables tracking Hotel, Room, BookingTransaction entity mappings. To prevent double allocation race conditions when two clients checkout same room at identical second, employ **Database Optimistic Concurrency Locking (data rows version checking mechanics)**.
+            </div>
+        </div>
+
+        <!-- EX 15 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 15.</div>
+            <div class="q-text">Distributed File Storage Grid (Google Drive Model) - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Safe file uploads from client, file sharing systems configurations maps permissions, versioning tracking.<br>
+                <strong>Core mechanics:</strong> Files are chopped into independent chunks segments. Data deduplication compares SHA-256 file chunk signatures; if chunk matches existing block inside cloud storage array, uploads are skipped saving storage space and bandwidth. Chunks map paths persist in PostgreSQL DB schemas, raw bytes reside in AWS S3 Object Stores.
+            </div>
+        </div>
+
+        <!-- EX 16 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 16.</div>
+            <div class="q-text">Interactive Tic-Tac-Toe Game Engine Logic Design - LLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Two player turn loops, block coordinate boundaries checks, automatic win line evaluation validations.<br>
+                <strong>OOP Structural modeling:</strong> `Board` class owns multidimensional matrix `char grid[3][3]`. `Player` subclass properties (name, symbol marker). `Game` class controls execution loops, alternates turns execution, calls board `checkWinner()` operations checking rows, columns, diagonals on every coordinate update safely.
+            </div>
+        </div>
+
+        <!-- EX 17 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 17.</div>
+            <div class="q-text">Online Learning Media CMS Platform (Udemy Architecture) - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Course catalog, lessons playlists, student progression maps, video streaming integration.<br>
+                <strong>Components mapping design:</strong> Courses schemas and lessons metadata records reside in relational tables indexes. Heavy video streams paths point straight towards Cloud CDN nodes caches linked globally with S3 assets directories buckets. Secure playback accesses are managed via authenticated temporary signatures URLs parameters validation checks.
+            </div>
+        </div>
+
+        <!-- EX 18 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">Ex 18.</div>
+            <div class="q-text">High-Yield Wallet Payment Engine - HLD Architecture</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Wallet credit checks, safe double-entry ledger balance transfers, zero data discrepancy on transactions failure drops.<br>
+                <strong>Core ledger design rules to mention:</strong><br>
+                <ul class="notes-list">
+                    <li>Strict **double-entry ledger system** (Debit of User A and Credit of User B must run together as a single atomic database transaction).</li>
+                    <li>Always mandate **API Idempotency-Keys (deduplication hashes)** in headers to securely drop duplicated network retry calls from charging accounts twice.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- EX 19 -->
+        <div class="qa-card">
+            <div class="q-num">Ex 19.</div>
+            <div class="q-text">Search Autocomplete Suggestion Core Engine Infrastructure - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Real-time character keystroke lookup recommendations, list top search results matching search prefix.<br>
+                <strong>Core data structure optimization:</strong> Autocomplete suggestions run over specialized tree indexing structures like **Trie (Prefix matching trees data structures)**. To keep lookup times under 10ms, top searched query suggestions are pre-computed periodically by background offline analytics jobs and cached inside Redis memory hashes indexed by prefixes.
+            </div>
+        </div>
+
+        <!-- EX 20 -->
+        <div class="qa-card">
+            <span class="star-tag">⭐ Top 20 Priority</span>
+            <div class="q-num">Ex 20.</div>
+            <div class="q-text">Mass Movie Ticket Booking Concurrency Engine (BookMyShow model) - HLD</div>
+            <div class="answer-body">
+                <strong>Functional Requirements:</strong> Movie catalog navigation, show selection, real-time seat map checks blocks, seat locks management during checkout checkout steps.<br>
+                <strong>Concurrency locking strategy:</strong> Prevent double booking of seats by using a separate **Seat Cache Lock Manager (Redis cached short lock entries)** with a strict 10-minute expiration timer (TTL). While seat status is locked in Redis, other concurrent booking attempts get blocked. If payment registers success, update seat status permanently to BOOKED in primary DB; else, drop Redis lock clearing seats.
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 7 ==================== -->
+        <h2 id="sec7" class="section-heading">Section 7: Common Mistakes & Best Practices</h2>
+        <div class="qa-card">
+            <div class="answer-body">
+                <div class="post-it post-it-mistake">
+                    <strong>130-135. High Probability Interview Traps & Core Strategy Rules:</strong><br>
+                    <ul class="notes-list" style="color: #991b1b; margin-top: 5px;">
+                        <li><strong>130. Jump to architecture fast:</strong> Avoid drawing HLD components right after hearing the question. Always spend first 5 minutes writing down precise Functional requirements, scaling metrics constraints (NFRs) clearly with interviewers.</li>
+                        <li><strong>131. Proposing a magic tool:</strong> Avoid saying "We will use NoSQL database because it's scalable" without analyzing schema data models relationships. Every technology choice is a trade-off.</li>
+                        <li><strong>132. Over Engineering:</strong> Do not design Kafka streams, Consistent Hashing Rings, and global S3 replication pools for simple systems whose scale needs are low. Choose design patterns matching target scale specifications.</li>
+                        <li><strong>133. Ignoring Network Bottlenecks:</strong> Forgetting REST timeouts, N+1 queries database loop checks, and API rate-limiting protections shatters system viability easily. Keep tracing and fallback policies defined in design loops.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider">✍️ ✦ ✦ ✦ ✍️</div>
+
+        <!-- ==================== SECTION 8 ==================== -->
+        <h2 id="sec8" class="section-heading">Section 8: Rapid Fire (One-Liners)</h2>
+        <div class="qa-card">
+            <div class="answer-body" style="font-size: 21px;">
+                <ul class="notes-list">
+                    <li><strong>136. CDN stand for:</strong> Content Delivery Network.</li>
+                    <li><strong>137. SPOF stand for:</strong> Single Point of Failure.</li>
+                    <li><strong>138. Redis use:</strong> High-speed Distributed in-memory caching and session state management.</li>
+                    <li><strong>139. Popular message queue systems:</strong> Apache Kafka, RabbitMQ.</li>
+                    <li><strong>140. MongoDB database type:</strong> NoSQL Document-based Store database.</li>
+                    <li><strong>141. PostgreSQL database type:</strong> Relational SQL Object-Relational database system.</li>
+                    <li><strong>142. API stand for:</strong> Application Programming Interface.</li>
+                    <li><strong>143. Reverse proxy example:</strong> Nginx, Envoy.</li>
+                    <li><strong>144. CRUD stand for:</strong> Create, Read, Update, Delete.</li>
+                    <li><strong>145. Default Port HTTP & HTTPS:</strong> HTTP default port 80, HTTPS default port 443.</li>
+                    <li><strong>146. NoSQL types:</strong> Document-Store (MongoDB), Key-Value (Redis), Wide-Column (Cassandra), Graph (Neo4j).</li>
+                    <li><strong>147. SOLID 'S' stand for:</strong> Single Responsibility Principle.</li>
+                    <li><strong>148. Design pattern restricting single class instance:</strong> Singleton Design Pattern.</li>
+                    <li><strong>149. Time complexity hash table lookup:</strong> $O(1)$ average time complexity.</li>
+                    <li><strong>150. Real world Observer use case:</strong> Real-time Stock broker price alert notifications systems.</li>
+                    <li><strong>151. REST stand for:</strong> REpresentational State Transfer.</li>
+                    <li><strong>152. Is HTTP stateful or stateless?:</strong> <span class="hl">HTTP is completely Stateless</span> protocol.</li>
+                    <li><strong>153. DNS stand for:</strong> Domain Name System.</li>
+                    <li><strong>154. Load balancer typical layer:</strong> Layer 4 (Transport layer) or Layer 7 (Application routing layer).</li>
+                    <li><strong>155. Benefit of microservices over monolith:</strong> Decoupled deployments pipelines and isolated system failure boundaries.</li>
+                </ul>
+            </div>
+        </div>
+
+        <p style="text-align: center; margin-top: 60px; font-family: var(--heading-font); font-size: 32px; color: var(--marker-red); font-weight: bold; transform: rotate(-1.2deg);">
+            ★ ★ ★ End of Complete Digitized Study Binder --- Best of luck with your System Design interviews! ★ ★ ★
+        </p>
+    </div>
+
+</body>
+</html>

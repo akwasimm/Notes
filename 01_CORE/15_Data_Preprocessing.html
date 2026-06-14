@@ -1,0 +1,1378 @@
+Topper's Data Preprocessing Notes:index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topper's Scanned Notebook - Data Preprocessing (135 Qs Master Kit)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Patrick+Hand&family=Schoolbell&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS RESET & VARIABLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --paper-bg: #fdfaf2;
+            --paper-line: #cfe2f3;
+            --margin-line: #fca5a5;
+            --blue-pen: #1e3a8a;
+            --red-marker: #c02626;
+            --pencil-gray: #374151;
+            --highlighter: rgba(254, 240, 138, 0.9);
+            --desk-bg: #cbd5e1;
+            --card-shadow: 0 10px 30px -5px rgba(0,0,0,0.1), 0 8px 12px -6px rgba(0,0,0,0.1);
+        }
+
+        .dark-study-mode {
+            --paper-bg: #2b2827;
+            --paper-line: #44403c;
+            --margin-line: #78716c;
+            --blue-pen: #93c5fd;
+            --red-marker: #f87171;
+            --pencil-gray: #e7e5e4;
+            --highlighter: rgba(234, 179, 8, 0.4);
+            --desk-bg: #1e1b18;
+            --card-shadow: 0 12px 30px rgba(0,0,0,0.6);
+        }
+
+        body {
+            background-color: var(--desk-bg);
+            font-family: 'Patrick Hand', cursive;
+            color: var(--pencil-gray);
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        /* LAPTOP SCREEN SPLIT LAYOUT */
+        .workspace {
+            max-width: 100%;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR LEFT PANEL */
+        .sidebar {
+            background: #ffffff;
+            border-right: 2px solid #e2e8f0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-dark {
+            background: #242427;
+            border-color: #3f3f46;
+            color: #f4f4f5;
+        }
+
+        .sidebar h2 {
+            color: #c02626;
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            border-bottom: 2px dashed #c02626;
+            padding-bottom: 6px;
+            text-align: center;
+        }
+
+        .progress-container {
+            margin-bottom: 15px;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .sidebar-dark .progress-container {
+            background: #3f3f46;
+            border-color: #52525b;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #22c55e;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex-grow: 1;
+        }
+
+        .stack-title {
+            font-size: 0.95rem;
+            color: #4b5563;
+            margin-top: 8px;
+            margin-bottom: 2px;
+            padding-left: 6px;
+            border-left: 3px solid #2563eb;
+            font-weight: bold;
+        }
+
+        .sidebar-dark .stack-title {
+            color: #d1d5db;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            text-align: left;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.05rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: inherit;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #fef08a;
+            color: #854d0e;
+            transform: translateX(4px);
+        }
+
+        .sidebar-dark .nav-btn:hover, .sidebar-dark .nav-btn.active {
+            background: #eab308;
+            color: #1c1917;
+        }
+
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-action {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            font-family: 'Schoolbell', cursive;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-action:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-accent {
+            background: #ea580c;
+        }
+        .btn-accent:hover {
+            background: #c2410c;
+        }
+
+        /* NOTEBOOK MAIN WRAPPER */
+        .notebook-wrapper {
+            height: 100vh;
+            overflow-y: auto;
+            padding: 20px 30px;
+        }
+
+        .notebook-page {
+            background-color: var(--paper-bg);
+            min-height: calc(100vh - 40px);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            padding: 40px 40px 40px 110px;
+            background-image: 
+                radial-gradient(var(--paper-bg) 20%, transparent 20%),
+                radial-gradient(var(--paper-bg) 20%, transparent 20%),
+                linear-gradient(var(--paper-line) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 2.2rem;
+            line-height: 2.2rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .notebook-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 85px;
+            bottom: 0;
+            width: 2px;
+            border-left: 2px solid var(--margin-line);
+        }
+
+        .binder-holes {
+            position: absolute;
+            top: 30px;
+            left: 28px;
+            bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            height: calc(100% - 60px);
+        }
+
+        .hole {
+            width: 18px;
+            height: 18px;
+            background: #0f172a;
+            border-radius: 50%;
+            border: 2px solid #64748b;
+            box-shadow: inset 3px 3px 6px rgba(0,0,0,0.6);
+        }
+
+        .handwritten-red {
+            color: var(--red-marker);
+            font-family: 'Kalam', cursive;
+            font-weight: 700;
+            font-size: 1.55rem;
+            margin-top: 0.8rem;
+            margin-bottom: 0.4rem;
+            line-height: 2.2rem;
+            letter-spacing: -0.4px;
+            transform: rotate(-0.2deg);
+        }
+
+        .handwritten-blue {
+            color: var(--blue-pen);
+            font-family: 'Caveat', cursive;
+            font-weight: 600;
+            font-size: 1.5rem;
+            line-height: 2.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .highlight {
+            background: var(--highlighter);
+            border-radius: 12px 6px 14px 4px;
+            padding: 1px 6px;
+            display: inline;
+        }
+
+        .question-card {
+            margin-bottom: 3rem;
+            position: relative;
+            padding-bottom: 1.8rem;
+            border-bottom: 2px dashed rgba(148, 163, 184, 0.2);
+        }
+
+        .q-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background: #c02626;
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Schoolbell', cursive;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .checkbox-mastered {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #22c55e;
+        }
+
+        .sketch-diagram {
+            border: 2px solid var(--pencil-gray);
+            border-radius: 20px 12px 28px 14px/12px 28px 14px 20px;
+            background: rgba(255, 255, 255, 0.45);
+            padding: 15px;
+            margin: 1.2rem 0;
+            max-width: 580px;
+            display: block;
+        }
+
+        .sketch-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.15rem;
+            margin: 10px 0;
+        }
+
+        .sketch-table th, .sketch-table td {
+            border: 2px dashed var(--pencil-gray);
+            padding: 6px 12px;
+            text-align: left;
+        }
+
+        .sketch-table th {
+            background-color: rgba(0,0,0,0.05);
+            color: var(--red-marker);
+        }
+
+        .callout-sticky {
+            background: #fef08a;
+            border: 1px solid #facc15;
+            box-shadow: 5px 5px 10px rgba(0,0,0,0.1);
+            padding: 14px;
+            border-radius: 4px;
+            transform: rotate(-1deg);
+            max-width: 340px;
+            margin: 1.2rem 0;
+            color: #1e293b !important;
+            font-family: 'Caveat', cursive;
+            font-size: 1.35rem;
+            line-height: 1.6rem;
+        }
+
+        .callout-mistake {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #7f1d1d !important;
+            transform: rotate(0.8deg);
+        }
+
+        .callout-remember {
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            color: #0369a1 !important;
+            transform: rotate(-0.5deg);
+        }
+
+        .stamp-star {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fef08a;
+            border: 2px dashed #ca8a04;
+            color: #854d0e;
+            padding: 1px 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: 'Schoolbell', cursive;
+            transform: rotate(-1deg);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+
+        @media print {
+            body {
+                overflow: auto;
+                height: auto;
+            }
+            .sidebar, .notebook-wrapper {
+                height: auto;
+                overflow: auto;
+            }
+            .workspace {
+                display: block;
+                grid-template-columns: none;
+            }
+            .notebook-page {
+                box-shadow: none;
+                border: none;
+                background-color: white !important;
+                padding-left: 90px;
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="workspace">
+        <aside class="sidebar" id="sidebar">
+            <h2>📊 Preprocessing Notes</h2>
+            <input type="text" id="search" class="search-box" placeholder="🔍 Search notes (e.g. IQR, One-Hot, Scaling)...">
+            
+            <div class="progress-container">
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                    <span>Revision Mastery:</span>
+                    <span id="progress-pct">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="nav-btn active" onclick="filterSection('all')">📚 Complete Vault (135 Qs)</button>
+                <button class="nav-btn" onclick="filterSection('top20')">⭐ Top 20 Must-Know Targets</button>
+                
+                <div class="stack-title">📘 Section 1: Fundamentals</div>
+                <button class="nav-btn" onclick="filterSection('sec1')">&bull; Data Basics & Quality</button>
+
+                <div class="stack-title">📗 Section 2: Core Concepts</div>
+                <button class="nav-btn" onclick="filterSection('sec2_missing')">&bull; Missing Values</button>
+                <button class="nav-btn" onclick="filterSection('sec2_outliers')">&bull; Outlier Detection</button>
+                <button class="nav-btn" onclick="filterSection('sec2_encoding')">&bull; Categorical Encoding</button>
+                <button class="nav-btn" onclick="filterSection('sec2_scaling')">&bull; Feature Scaling</button>
+                <button class="nav-btn" onclick="filterSection('sec2_transform')">&bull; Data Transformation</button>
+                <button class="nav-btn" onclick="filterSection('sec2_engineering')">&bull; Feature Engineering</button>
+
+                <div class="stack-title">📂 Section 3-7: Advanced & Rapid</div>
+                <button class="nav-btn" onclick="filterSection('sec3_comparisons')">&bull; Comparisons & Trade-offs</button>
+                <button class="nav-btn" onclick="filterSection('sec4_practical')">&bull; Scenario Problems</button>
+                <button class="nav-btn" onclick="filterSection('sec5_architecture')">&bull; Pipelines & Leakage</button>
+                <button class="nav-btn" onclick="filterSection('sec6_mistakes')">&bull; Common Mistakes</button>
+                <button class="nav-btn" onclick="filterSection('sec7_rapid')">&bull; Rapid Fire One-Liners</button>
+            </nav>
+
+            <div class="controls">
+                <button class="btn-action" onclick="window.print()">𖖎 Export Scanned PDF</button>
+                <button class="btn-action btn-accent" onclick="toggleDarkStudyMode()">🌙 Late Night Study Mode</button>
+                <button class="btn-action" style="background:#22c55e;" onclick="markAllMastered()">✅ Mark All Mastered</button>
+            </div>
+        </aside>
+
+        <div class="notebook-wrapper">
+            <main class="notebook-page">
+                <div class="binder-holes">
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h1 class="handwritten-red" style="font-size: 2.4rem; border-bottom: 4px double var(--red-marker); display: inline-block; padding: 2px 15px;">
+                        Data Preprocessing Blueprint Ledger
+                    </h1>
+                    <p class="handwritten-blue" style="font-size: 1.35rem; font-style: italic; color: #4b5563;">
+                        Topper's Personal Revision Scans &bull; Complete Fresh Hinglish Ledger
+                    </p>
+                </div>
+
+                <div id="questions-wrapper">
+                    </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const preprocessingDatabase = [
+            // SECTION 1: Basics / Fundamentals (1-15)
+            {
+                id: 1, sec: "sec1", top20: true,
+                q: "What is data preprocessing and why is it important in data science?",
+                a: "Data preprocessing ek aisi technique hai jisme raw, messy data ko clean aur structured format me convert kiya jata hai taaki machine learning models usse sahi se samajh sakein.",
+                matlab: "Socho real-world data bilkul kachre jaisa hota hai—missing values, wrong formats, duplicate entries. Agar direct model me daaloge toh output bhi ganda aayega. Jaise computer science ka golden rule hai: 'Garbage In, Garbage Out'.",
+                bullets: [
+                    "Data quality ko improve karta hai.",
+                    "Model ki accuracy aur performance dono ko optimize karta hai."
+                ],
+                diagram: "preprocessing_pipeline"
+            },
+            {
+                id: 2, sec: "sec1",
+                q: "What are the main steps involved in data preprocessing?",
+                a: "Data preprocessing me basically 4 bade stages follow kiye jate hain sequential order me.",
+                bullets: [
+                    "Data Cleaning: Missing values ko impute karna aur outliers ko handle karna.",
+                    "Data Integration: Alag-alag sources se data ko aapas me merge karna.",
+                    "Data Transformation: Scaling, encoding, aur skewness ko normalization algorithms se treat karna.",
+                    "Data Reduction: Dimensionality reduction (like PCA) se unnecessary features hatana."
+                ]
+            },
+            {
+                id: 3, sec: "sec1",
+                q: "What is raw data and why can't we directly use it for machine learning models?",
+                a: "Raw data bina kisi filtering ya cleaning ka raw data hota hai jo seedhe database ya APIs se collect hota hai.",
+                matlab: "Machine learning algorithms pure mathematical models hote hain jo string text ya empty blank cells par mathematical optimization perform nahi kar sakte. Unhe bilkul neat, clean, aur normalized numerical formats chahiye hote hain."
+            },
+            {
+                id: 4, sec: "sec1",
+                q: "What is the difference between structured and unstructured data?",
+                a: "Structured data tabular columns and rows me perfectly aligned hota hai; unstructured data ka koi fixed schema ya format nahi hota.",
+                bullets: [
+                    "Structured: Relational databases, Excel files, CSV arrays.",
+                    "Unstructured: Raw images, voice notes clips, video frames streams, plain text strings files."
+                ]
+            },
+            {
+                id: 5, sec: "sec1",
+                q: "What is a dataset, and what are rows and columns called in data terminology?",
+                a: "Dataset ek centralized data matrix table hai. Rows ko hum Samples, Records, ya Observations bolte hain, aur Columns ko Features, Attributes, ya Variables bolte hain."
+            },
+            {
+                id: 6, sec: "sec1",
+                q: "What are features and labels in a dataset?",
+                a: "Features hamare model ke input predictive variables hote hain, aur Label hamara target value hota hai jise model ko predict karna seekhna hai.",
+                eg: "House Price prediction me: Area, Number of bedrooms are Features; actual Price is the Label."
+            },
+            {
+                id: 7, sec: "sec1",
+                q: "What is the difference between numerical and categorical data?",
+                a: "Numerical data pure mathematical numbers or counts hote hain jinpe arithmetic perform ho sake. Categorical data discrete textual categories or classes hote hain.",
+                eg: "Salary and Age are Numerical; City ('Delhi', 'Mumbai') and Gender are Categorical."
+            },
+            {
+                id: 8, sec: "sec1",
+                q: "What are the different types of numerical data (discrete vs continuous)?",
+                a: "Discrete data strictly distinct count integers values accept karta hai; continuous data kisi bhi range ke andar infinite decimal values carry kar sakta hai.",
+                eg: "No. of cars in garage = 3 (Discrete); Car Speed = 65.45 km/h (Continuous)."
+            },
+            {
+                id: 9, sec: "sec1",
+                q: "What are the different types of categorical data (nominal vs ordinal)?",
+                a: "Nominal data categories me koi inherent ranking ya natural mathematical order nahi hota; ordinal data elements me ek strict relational scale hierarchy exist karti hai.",
+                eg: "Nominal: Eye Color ('Blue', 'Green'); Ordinal: Education level ('B.Tech', 'M.Tech', 'PhD')."
+            },
+            {
+                id: 10, sec: "sec1",
+                q: "What percentage of a data scientist's time is typically spent on data preprocessing?",
+                a: "Data scientists apna lagbhag 70% se 80% time sirf aur sirf data cleaning, engineering, aur data munging tasks me hi spend karte hain.",
+                remember: "Real model building (`model.fit()`) toh bas baaki bache 10-20% time me ho jata hai!"
+            },
+            {
+                id: 11, sec: "sec1",
+                q: "What is data quality and why does it matter?",
+                a: "Data quality measure karti hai ki data kitna accurate, complete, aur consistent hai.",
+                matlab: "Garbage In, Garbage Out! Agar data quality bekar hogi, toh duniya ka best deep learning model bhi galat predictions hi nikalega."
+            },
+            {
+                id: 12, sec: "sec1",
+                q: "What are some common issues found in real-world datasets?",
+                a: "Real-world production data streams me ye common irregularities bar-bar dekhne ko milti hain.",
+                bullets: [
+                    "Missing entries or empty cells strings.",
+                    "Outliers due to system human entry errors.",
+                    "Inconsistent structural strings labels ('Male', 'male', 'M').",
+                    "Redundant duplicate records entries."
+                ]
+            },
+            {
+                id: 13, sec: "sec1",
+                q: "What is the difference between data cleaning and data transformation?",
+                a: "Data cleaning bad values or missing cells ko drop ya repair karne par focus karta hai; data transformation values ke format ya distribution limits ko restructure karta hai (like log-transform or scaling)."
+            },
+            {
+                id: 14, sec: "sec1",
+                q: "What is data wrangling/munging?",
+                a: "Raw data ko multi-source database pipelines se extract karke algorithm friendly format me transform aur clean karne ke complete iterative process ko Data Wrangling bolte hain."
+            },
+            {
+                id: 15, sec: "sec1",
+                q: "What libraries in Python are commonly used for data preprocessing?",
+                a: "Python data science ecosystem ke absolute core pillars wrappers.",
+                bullets: [
+                    "Pandas: Dataframe manipulation, slicing, and cleanings loops actions.",
+                    "NumPy: High-speed matrix arrays calculations and numerical vectorizations.",
+                    "Scikit-Learn: Premium data preprocessing modules like scalers and imputers tools."
+                ]
+            },
+
+            // SECTION 2: Core Concepts - Missing Values (16-26)
+            {
+                id: 16, sec: "sec2_missing",
+                q: "What are missing values in a dataset?",
+                a: "Jab kisi data column ya row attribute ke andar koi value store nahi hoti, toh wo placeholder cell missing value ban jata hai, jise Python Pandas dataframes me `NaN` (Not a Number) ya `None` se represent kiya jata hai."
+            },
+            {
+                id: 17, sec: "sec2_missing", top20: true,
+                q: "What are the different types of missing data (MCAR, MAR, MNAR)?",
+                a: "Statistical patterns mapping how missing entries occur in the matrix tracking layout data.",
+                bullets: [
+                    "MCAR (Missing Completely at Random): Value missing hone ka reason baki kisi bhi data attribute se connected nahi hai (e.g. completely random equipment glitch).",
+                    "MAR (Missing at Random): Missing entry ka reason kisi dusre observed feature par depend karta hai (e.g. surveys me men apni salary data hide kar dete hain).",
+                    "MNAR (Missing Not at Random): Missing hone ka reason us missing value ke khud ke piche chupa hota hai (e.g. high net-worth individuals tax audit ke dar se apni real property declare nahi karte)."
+                ]
+            },
+            {
+                id: 18, sec: "sec2_missing",
+                q: "How do you detect missing values in a dataset using Python?",
+                a: "Pandas dataframe hooks properties built-in shortcuts checks function run kiya jata hai scanning pipelines me.",
+                eg: "df.isnull().sum() -- Pure features columns ke missing element counts instantly compute karke de dega terminal par."
+            },
+            {
+                id: 19, sec: "sec2_missing", top20: true,
+                q: "What are the different techniques to handle missing values?",
+                a: "Missing cells treatment methodologies split patterns models pipelines.",
+                bullets: [
+                    "Deletion: Unnecessary records rows ko completely purge drop karna (`dropna()`).",
+                    "Imputation: Mathematical estimation standard algorithms se cell gaps fill up karna (`fillna()`).",
+                    "Predictive Modeling: Machine learning methods se values output fill map karna."
+                ],
+                diagram: "missing_data_imputation"
+            },
+            {
+                id: 20, sec: "sec2_missing",
+                q: "What is mean/median/mode imputation?",
+                a: "Empty gaps data points ko filled numerical sets ke central tendency averages markers se fill karna imputation kehlata hai.",
+                eg: "Numerical features me empty cells ko mean/median value se swap kar dete hain; categorical strings me sabse high frequency wale 'Mode' label se missing values ko replace karte hain."
+            },
+            {
+                id: 21, sec: "sec2_missing", top20: true,
+                q: "When would you use mean imputation vs median imputation?",
+                a: "Data distribution pattern checking criteria configuration lines parameters values.",
+                bullets: [
+                    "Mean Imputation: Tab deploy karo jab data perfectly normal distribution (symmetric bell-curve) follow karta ho bina kisi outlier variables distortion ke.",
+                    "Median Imputation: Jab data skewness asymmetric distribution follow karta ho ya heavy outliers present hon. Median outliers se distort nahi hota, isliye behtar fallback choice hai skew data ke liye."
+                ]
+            },
+            {
+                id: 22, sec: "sec2_missing",
+                q: "What is forward fill and backward fill in handling missing values?",
+                a: "Time-series sequential rows analysis data trackers utility approaches.",
+                bullets: [
+                    "Forward Fill (ffill): Pichli row ki value ko agli khali missing entry me forward copy-paste kar deta hai.",
+                    "Backward Fill (bfill): Agli oncoming valid row record ki value ko pichli khali state target cell me reverse inject copy kar deta hai."
+                ]
+            },
+            {
+                id: 23, sec: "sec2_missing",
+                q: "When is it acceptable to delete rows with missing values?",
+                a: "Jab dataset bohot bada ho aur missing counts data lines strictly minimal scale par ho (less than 2-5% rows), tab rows delete karne se statistical representation collapse nahi hota framework me."
+            },
+            {
+                id: 24, sec: "sec2_missing",
+                q: "What is the drawback of simply deleting rows with missing values?",
+                a: "Wipes out massive information signals patterns, reduces dataset training size footprint drastically, and introduces high statistical bias checks if missingness follows non-random MNAR trends updates loops panels."
+            },
+            {
+                id: 25, sec: "sec2_missing",
+                q: "What is KNN imputation for missing values?",
+                a: "K-Nearest Neighbors model deployment tool approach! Missing value wale data sample ke k-closest structural neighboring datapoints analytics scan maps run karke, unke patterns values ka weighted average nikal kar khali spaces fill up karta hai."
+            },
+            {
+                id: 26, sec: "sec2_missing",
+                q: "How do you handle missing values in categorical columns?",
+                a: "Impute with the most high-frequency category label (Mode Imputation), ya fir empty cell rows me ek naya standalone character string label token inject kar do like 'Unknown' ya 'Missing'."
+            },
+
+            // Outliers (27-36)
+            {
+                id: 27, sec: "sec2_outliers", top20: true,
+                q: "What is an outlier in a dataset?",
+                a: "Outlier ek aisa abnormal datapoint hai jo baki bache pure dataset ke normal clustering trend distribution pattern se bohot zyada door or asymmetric isolated position par khada hota hai.",
+                eg: "Class me baki sabki pocket money 1,000/- hai, par ek rich kid ki pocket money 5,000,000/- hai. Toh ye big numeric entry pure analysis me outlier alert ban jayegi.",
+                diagram: "outlier_boxplot"
+            },
+            {
+                id: 28, sec: "sec2_outliers",
+                q: "Why is it important to detect and handle outliers?",
+                a: "Outliers mathematically mean and variance metrics coordinates ko itna kharab pull kar dete hain jisse simple algorithms (like Linear Regression, Logistic, Neural networks) coordinate weights calculation skew ho jate hain aur performance crush ho jati hai."
+            },
+            {
+                id: 29, sec: "sec2_outliers",
+                q: "What are the different methods to detect outliers?",
+                a: "Outlier tracking standard algorithms diagnostics pipelines setups metrics checked structures.",
+                bullets: [
+                    "Visualizations techniques using Boxplots ya Scatterplots arrays layers.",
+                    "Mathematical IQR (Interquartile Range) boundary limits checks criteria layout.",
+                    "Statistical Z-score normal bell distribution calculations filters thresholds maps.",
+                    "Advanced models tools setups like Isolation Forest or DBSCAN unsupervised anomalies detectors."
+                ]
+            },
+            {
+                id: 30, sec: "sec2_outliers", top20: true,
+                q: "Explain the IQR method for outlier detection.",
+                a: "IQR (Interquartile Range) data metrics boundaries split configuration rules check pipeline approach hai.",
+                bullets: [
+                    "Calculate $IQR = Q3 - Q1$, jahan Q3 is 75th percentile aur Q1 is 25th percentile data layers tokens.",
+                    "Define safe boundaries limits parameters setup: $Lower\_Bound = Q1 - 1.5 \\times IQR$ and $Upper\_Bound = Q3 + 1.5 \\times IQR$.",
+                    "Is boundary bracket se bahar nikalne wale saare extreme datapoints configurations strict outliers categorizations me dump ho jate hain."
+                ],
+                diagram: "outlier_boxplot"
+            },
+            {
+                id: 31, sec: "sec2_outliers",
+                q: "How does the Z-score method work for outlier detection?",
+                a: "Z-score data coordinate point ko standard normal deviations indices me evaluate transform karta hai. Formula: $Z = \\frac{(x - \\mu)}{\\sigma}$. Agar kisi cell data point ka computed absolute Z-score threshold criteria value 3 se badi aaye ($|Z| > 3$), use direct outlier declare kar dete hain.",
+                remember: "Z-score method strictly assume karta hai ki tumhara data perfectly normal distribution bell curve format follow karta hai lines templates checks."
+            },
+            {
+                id: 32, sec: "sec2_outliers",
+                q: "What is the difference between univariate and multivariate outliers?",
+                a: "Univariate outlier single feature column scale check boundary me hi bohot extreme bad behavior dikha deta hai (e.g. Age = 500). Multivariate outliers multiple feature columns space grids coordination intersections par anomalies generate karte hain (e.g. Age = 5, Salary = 200,000/- discrete vectors conflict paths)."
+            },
+            {
+                id: 33, sec: "sec2_outliers",
+                q: "What are the different ways to handle outliers?",
+                a: "Outlier treatment approaches choice frameworks guidelines.",
+                bullets: [
+                    "Trimming: Anomaly rows points records ko directly drop dump delete karna matrix tables se.",
+                    "Capping / Winsorization: Extremed outliers thresholds values ko upper lower max scale values boundary metrics se force overwrite constraints fit kar dena.",
+                    "Log Transformation: Data logs values compression perform karke variances scales down squash karna parameters lines loops."
+                ]
+            },
+            {
+                id: 34, sec: "sec2_outliers",
+                q: "Should you always remove outliers from your dataset?",
+                a: "Nahi! Bilkul blind dropping anti-pattern practice hai data science platforms pipelines checking variables. Fraud detection logs systems checking anomalies analytics applications models checking loops me outliers hi main real dynamic insights parameters signal hote hain.",
+                mistake: "Outliers natural fraud alerts indicators ho sakte hain. Unhe dropping se pehle data source validation checks run karna absolute mandatory requirement rules hai."
+            },
+            {
+                id: 35, sec: "sec2_outliers",
+                q: "What is capping/winsorization in outlier treatment?",
+                a: "Extreme values tracking capping configurations model rules sets boundaries checking logic loops.",
+                eg: "95th percentile value se upar aane wale har heavy dataset records points ko force change karke straight away precisely equal to 95th percentile caps limit value overwrite fix kar dena, data loss prevention backup techniques parameters configurations rules indicators tracking."
+            },
+            {
+                id: 36, sec: "sec2_outliers",
+                q: "How do you visualize outliers in a dataset?",
+                a: "Use Seaborn/Matplotlib libraries data viz plotting functions graphs setups indicators configurations lines checking parameters.",
+                bullets: [
+                    "Boxplot: Central diamond points and fences whiskers configurations show outliers lines clearly.",
+                    "Scatterplot: High dimension cross plots showing single flying datapoints far separated cleanly pipelines maps checks analytics loops systems."
+                ],
+                diagram: "outlier_boxplot"
+            },
+
+            // Data Encoding (37-47)
+            {
+                id: 37, sec: "sec2_encoding", top20: true,
+                q: "Why do we need to encode categorical variables?",
+                a: "Machine learning model math optimization algorithm layers strictly matrix linear equation systems properties solve karte hain, unhe string texts characters ('Delhi', 'Paris') parse karna nahi aata.",
+                matlab: "Isiliye text arrays groups string entries labels ko algorithms inputs parameters throw karne se pehle standard process maps standard numbers format matrices codes tokens me mapping encode karna mandatory pipeline framework rule model benchmarks properties setups checks layout models."
+            },
+            {
+                id: 38, sec: "sec2_encoding",
+                q: "What is Label Encoding?",
+                a: "Label encoding har ek discrete text categorical item label character ko numerical sorting index matrix counting allocation numbers map assign kar deta hai uniquely sequential parameters workflows paths.",
+                eg: "Gender categories: ['Female', 'Male'] auto transform formats tokens numbers: [0, 1] properties validations checks structures code metrics loops."
+            },
+            {
+                id: 39, sec: "sec2_encoding",
+                q: "What is One-Hot Encoding?",
+                a: "One-Hot encoding categorizations arrays values elements ko binary dynamic vectors bit rows structural formats check modules parameters matrices indicators arrays me expand maps split kar deta hai.",
+                eg: "City columns maps ['Delhi', 'Mumbai'] splits to dual dedicated columns: City_Delhi matrix bit paths [1, 0] or [0, 1] configurations setups flags checking tracking grids dashboards lines variables profiles codes updates panels configurations.",
+                diagram: "encoding_onehot"
+            },
+            {
+                id: 40, sec: "sec2_encoding", top20: true,
+                q: "What is the difference between Label Encoding and One-Hot Encoding?",
+                a: "Encoding design strategy paradigm architectures execution matrix sizes parameters loops.",
+                bullets: [
+                    "Label encoding maps variables parameters straight within single structural columns matrices codes tokens numbers assignments sequence paths.",
+                    "One Hot encoding expands table horizontal footprint dimensions dynamically by constructing fresh standalone binary column masks for each unique category variable value entry target, increasing computational memory allocations footprint variables scopes checking systems trackers sets."
+                ],
+                diagram: "encoding_onehot"
+            },
+            {
+                id: 41, sec: "sec2_encoding", top20: true,
+                q: "When should you use Label Encoding vs One-Hot Encoding?",
+                a: "Category traits evaluation sequence choice rules guidelines parameters workflows pipelines checks variables frameworks designs.",
+                bullets: [
+                    "One-Hot Encoding: Perfect choice for Nominal variables categories containing zero priority ordinal hierarchy paths (e.g. Colors, Countries), keeping unique categories sizes reasonably under bounds thresholds.",
+                    "Label / Ordinal Encoding: Strict mandatory choice when category sets contain directional relative rankings variables scales checkpoints profiles structures loops checks validations data maps (`'Low'->0, 'Medium'->1, 'High'->2`)."
+                ]
+            },
+            {
+                id: 42, sec: "sec2_encoding",
+                q: "What is the dummy variable trap?",
+                a: "Dummy Variable Trap ek aisi problem hai jahan One-Hot encoded binary features highly correlated mapping structures arrays ban jate hain, jisse multicollinearity issue trigger hota hai model optimization equations me panels frameworks rules settings controls variables metrics.",
+                eg: "If City_Delhi is 0, then City_Mumbai must be 1 default logic configuration arrays. Both features provide identical overlapping pattern signals, confusing regression estimators calculations loops channels properties checked lines.",
+                diagram: "encoding_onehot"
+            },
+            {
+                id: 43, sec: "sec2_encoding",
+                q: "How do you avoid the dummy variable trap?",
+                a: "By dropping exactly single generated dummy columns element out from encoding output matrix collections pipelines checks parameters. Always activate attributes parameter configuration keys like `drop_first=True` inside Pandas methods implementations profiles indicators.",
+                eg: "If n unique categories present fields grids, map strictly only n-1 structural binary column matrices blocks paths metrics checks."
+            },
+            {
+                id: 44, sec: "sec2_encoding",
+                q: "What is Ordinal Encoding and when is it used?",
+                a: "Categorical variable encoding mechanism specifically cooked to explicitly respect natural structural order priority ranks across categorical properties text tokens arrays maps.",
+                eg: "Customer review rating scores ('Poor', 'Average', 'Excellent') mapped sequentially to structural values tokens indices profiles targets logs tracking."
+            },
+            { id: 45, sec: "sec2_encoding", q: "What is Target Encoding/Mean Encoding?", a: "Advanced encoding technique substituting text string categorical labels with calculated mean statistical probability figures of the target label variables extracted across those specific localized categorical clusters elements records profiles validations checks data maps tracking." },
+            { id: 46, sec: "sec2_encoding", q: "What is Binary Encoding?", a: "Hybrid memory optimized encoding tool that first label-encodes categories labels then converts numerical assignments down into binary code columns bits splitting layouts fields to limit dimensions footprint variables parameters checks loops properties." },
+            {
+                id: 47, sec: "sec2_encoding",
+                q: "How do you handle categorical variables with high cardinality?",
+                a: "High cardinality implies columns containing too many unique distinct categories strings parameters labels (e.g. Zip codes arrays). Avoid One-Hot encoding to prevent memory crash dimensions spikes. Instead deploy Target Encoding, Frequency Encoding, or bin low-frequency labels into a shared 'Other' category block."
+            },
+
+            // Feature Scaling (48-58)
+            {
+                id: 48, sec: "sec2_scaling", top20: true,
+                q: "What is feature scaling and why is it necessary?",
+                a: "Feature scaling numerical metrics columns variables ranges boundaries ko transform karke ek standard common range scale platform bracket parameters ke andar fix align karne ki processing logic hai.",
+                matlab: "Socho ek feature column me Salary hai thousands me (50,000) aur dusre feature column me Age hai numbers me (25). Gradient Descent optimization loops ya Distance based calculations calculations algorithms default rules me Age variables priority ko compute ignore kar denge aur Salary magnitudes ko dominance denge, model output skew ho jayega dashboards parameters configurations checks tracks lines variables.",
+                diagram: "feature_scaling"
+            },
+            {
+                id: 49, sec: "sec2_scaling",
+                q: "What is normalization (Min-Max Scaling)?",
+                a: "Normalization data metrics properties values range configurations coordinates mapping ko compress shift karke strictly custom standard boundaries limits parameters interval $[0, 1]$ ya $[-1, 1]$ range ke andar lock squash kar deta hai variables verification setups parameters.",
+                diagram: "feature_scaling"
+            },
+            {
+                id: 50, sec: "sec2_scaling",
+                q: "What is standardization (Z-score normalization)?",
+                a: "Standardization target feature column values variables tracking details transform operations running standard center properties shifts data coordinates to achieve Mean = 0 and Standard Deviation = 1 properties metrics lines dashboards configurations checkpoints.",
+                diagram: "feature_scaling"
+            },
+            {
+                id: 51, sec: "sec2_scaling", top20: true,
+                q: "What is the difference between normalization and standardization?",
+                a: "Mathematical scaling transform structures mapping limits rules conditions data arrays trackers.",
+                bullets: [
+                    "Normalization scale shifts data variables into hard structural bounds boundaries intervals like exactly 0 to 1 interval grids checkpoints targets.",
+                    "Standardization does not cap max/min boundaries data limits limits, centers calculations distributions around absolute zero mean with unit variances. Normalization models compress outlier patterns tightly, whereas Standardization maintains outlier spacing signals visibility features scales configurations rules variables options checking.",
+                    "Normalization uses Min/Max variables constants. Standardization requires Mean and Standard deviation metrics computation inputs parameters structures."
+                ],
+                diagram: "feature_scaling"
+            },
+            {
+                id: 52, sec: "sec2_scaling", top20: true,
+                q: "When should you use normalization vs standardization?",
+                a: "Distribution characteristics evaluation choice frameworks pipelines checks workflows tools architectures.",
+                bullets: [
+                    "Normalization: Highly effective choice when data features do not match normal distribution parameters shapes (like image pixel RGB values matrices grids data scales arrays bounding limits range from 0 to 255 scaling bounds). Perfect choice for algorithms targeting specific intervals limits like neural networks pipelines data layers setups.",
+                    "Standardization: Mandatory default choice when data shapes approximate normal distributions curves patterns. Preferred baseline optimization pre-step for machine learning models workflows algorithms like PCA projections matrix systems, Linear Regression steps, Support Vector Machines classifiers setups options checking lines variables profiles codes."
+                ]
+            },
+            {
+                id: 53, sec: "sec2_scaling",
+                q: "Which machine learning algorithms require feature scaling?",
+                a: "Distance math calculations based models algorithms and gradient descent convergence optimization processing frameworks logs targets.",
+                bullets: [
+                    "KNN classifiers, K-Means clusterers trackers (Distance checks metrics dependencies configurations maps).",
+                    "Support Vector Machines (SVM), PCA dimensionality reduction metrics projections lines.",
+                    "Linear Regression, Logistic Optimization engines, Neural Networks deep weights parameters gradient convergence pipelines."
+                ]
+            },
+            {
+                id: 54, sec: "sec2_scaling", top20: true,
+                q: "Which algorithms are not affected by feature scaling?",
+                a: "Tree-based machine learning classifiers and probability distribution rules models are entirely immune to feature scale magnitudes variances parameters.",
+                bullets: [
+                    "Decision Trees, Random Forest estimators, Gradient Boosting machines (XGBoost, LightGBM frameworks parameters analytics checks).",
+                    "Naïve Bayes conditional probability processors check tools structures configurations profiles loops.",
+                    "Tree algorithms evaluate conditions at single feature splits points thresholds level independently ($FeatureX \\ge 50$), absolute magnitudes variations across sibling features do not skew split decisions logic checks parameters pipelines workflows codes."
+                ]
+            },
+            { id: 55, sec: "sec2_scaling", q: "What is the formula for Min-Max scaling?", a: "Mathematical transformation equation parameters tracking bounds layouts data structures fields: $X_{scaled} = \\frac{X - X_{min}}{X_{max} - X_{min}}$ values verification targets loops indicators rules." },
+            { id: 56, sec: "sec2_scaling", q: "What is the formula for standardization?", a: "Mathematical distribution tracking transformation normalization equation setups parameters: $X_{standardized} = \\frac{X - \\mu}{\\sigma}$ where $\\mu$ evaluates mean metrics and $\\sigma$ calculates standard deviation properties lines checked setups parameters." },
+            { id: 57, sec: "sec2_scaling", q: "What is Robust Scaling and when is it used?", a: "Scaling tool that leverages Median and Interquartile Range (IQR) constants metrics to scale features instead of using standard mean configurations, protecting transformations steps from getting skewed or warped by extreme outliers variables entries values." },
+            {
+                id: 58, sec: "sec2_scaling",
+                q: "Should you fit the scaler on training data or entire data? Why?",
+                a: "Strictly execute fit operations exclusively over the Training Data sub-split arrays pool configuration checks variables properties rules profiles frameworks.",
+                bullets: [
+                    "Fitting calculations over entire cumulative datasets pool triggers immediate data leakage conditions.",
+                    "Test dataset profiles metrics (mean, variance parameters) leak early straight inside training parameters contexts, breaking validation integrity metrics guidelines completely loops checks dashboards structures."
+                ]
+            },
+
+            // Data Transformation (59-66)
+            { id: 59, sec: "sec2_transform", q: "What is data transformation in preprocessing?", a: "Applying operational mathematical modification functions (log, exponents, scaling functions) onto feature vectors layers to alter distribution properties skewness geometry patterns or scale ranges definitions to optimize model ingestion phases checks validations parameters metrics." },
+            {
+                id: 60, sec: "sec2_transform",
+                q: "What is log transformation and when is it used?",
+                a: "Applying natural logarithm calculations functions over highly right-skewed positive continuous numerical columns inputs parameters grids layout templates components dashboards.",
+                eg: "Transforming target column variables: `df['scaled_income'] = np.log1p(df['raw_income'])` compression loops tracks variables options."
+            },
+            { id: 61, sec: "sec2_transform", q: "What is the purpose of applying log transformation to skewed data?", a: "Log functions mathematically compress massive extreme high scale magnitude data values values closer down towards center while expanding separation limits across smaller numerical scales, morphing highly skewed asymmetric data plots back towards symmetric normal distributions layouts schemas models configurations checked variables loops." },
+            { id: 62, sec: "sec2_transform", q: "What is square root transformation?", a: "Moderate variance compression tool technique that computes square root roots calculations over skewed values, less aggressive transformation sweep than standard log models calculations checks properties logs checking." },
+            { id: 63, sec: "sec2_transform", q: "What is Box-Cox transformation?", a: "Advanced parametric optimization power transformation tool function that auto evaluates optimal exponential variance lambda parameter factors to transform non-normal variables distributions structures directly into near normal geometry plots cleanly." },
+            { id: 64, sec: "sec2_transform", q: "Why do we need to transform skewed data?", a: "Many standard parametric models algorithms (like linear regressions models, ANOVA tests tools, classic neural architectures) strictly operate under optimal assumptions that error variances follow uniform normal distributions profiles. Transforming skewness repairs performance scores metrics guidelines fields checking layouts." },
+            { id: 65, sec: "sec2_transform", q: "What is binning/discretization of data?", a: "Converting continuous continuous numerical range values arrays columns into distinct categorical interval bins brackets blocks properties data structures variables (e.g. converting numerical Age numbers straight into discrete categories labels buckets: 'Child', 'Adult', 'Senior')." },
+            { id: 66, sec: "sec2_transform", q: "What is the difference between equal-width and equal-frequency binning?", a: "Equal width cuts intervals space into mathematically equal size distance increments across limits, equal frequency designs adjust interval dividers thresholds dynamically to force an identical number of observations counts inside each generated bucket container space checks validations loops lines parameters." },
+
+            // Feature Engineering Basics (67-75)
+            {
+                id: 67, sec: "sec2_engineering", top20: true,
+                q: "What is feature engineering?",
+                a: "Feature engineering domain expertise aur mathematical tools rules use karke raw data columns columns variables se fresh custom properties informative features extract or synthesize karne ki creative craft practice hai.",
+                matlab: "Model ko direct raw data points dene ki bajaye unhe data metrics combinations preprocess karke dena. Jaise 'Timestamp Login' aur 'Timestamp Logout' features se direct subtract karke ek single much higher predictive power value feature create karna: 'Total Session Duration minutes metrics parameters variables checking workflows loops.'",
+                remember: "Better features almost always outperform complex model parameter hyper tuning loops changes grids frameworks!"
+            },
+            { id: 68, sec: "sec2_engineering", q: "What is the difference between feature selection and feature extraction?", a: "Feature selection sifts out a clean valuable subset out from original columns arrays dropping trash features without altering values geometry, feature extraction projects shifts entire dataset space down into brand new compressed mathematical proxy features coordinates systems (like PCA elements structures configurations paths)." },
+            { id: 69, sec: "sec2_engineering", q: "What is feature creation? Give an example.", a: "Combining or transforming existing column fields metrics to formulate highly informative custom properties variables trackers.",
+                eg: "Extracting 'Is_Weekend' boolean flag tokens indicators straight out from generic calendar Date strings columns parameters validations checks logs data." },
+            { id: 70, sec: "sec2_engineering", q: "What is dimensionality reduction? Why is it needed?", a: "Compressing high volume feature counts vectors shapes down into lightweight lower dimension spaces models, saving processing server hardware specs RAM capacities and blocking data clutter patterns checks loops variables configurations." },
+            { id: 71, sec: "sec2_engineering", q: "What is the curse of dimensionality?", a: "As feature column counts scale exponentially towards infinity, the volume space coordinates grow so sparsely that data point proximity distances become uniformly equalized, destroying statistical data patterns clustering capability entirely while exponentially escalating model overfitting vulnerabilities loops constraints parameter checks." },
+            { id: 72, sec: "sec2_engineering", q: "What is PCA (Principal Component Analysis) at a high level?", a: "Linear dimensionality reduction technique that projects correlated feature columns arrays into standalone orthogonal uncorrelated axes dimensions called Principal Components, maximizing data variance preservation metrics down lower dimension matrix shapes setups checks rules." },
+            { id: 73, sec: "sec2_engineering", q: "What is the difference between filter, wrapper, and embedded methods in feature selection?", a: "Filter tracks columns using fast localized statistical correlation indicators tests scores; wrapper runs algorithms loops repeatedly evaluating performance models over subset permutations choices; embedded runs selection automatically inside model instruction rules architectures training passes (like Lasso regularization L1 loops parameters tracking data systems)." },
+            { id: 74, sec: "sec2_engineering", q: "What is correlation and how is it used in feature selection?", a: "Statistical direction ratio matrix measuring linear dependence links between feature pairs. If two independent predictive columns hold near perfect duplicate correlation patterns, one can be dropped safely to eradicate multicollinearity errors validations setups." },
+            { id: 75, sec: "sec2_engineering", q: "What is multicollinearity and why is it a problem?", a: "Multicollinearity implies independent feature columns sharing heavy internal linear correlations patterns. Confuses parameter weight estimations math pipelines inside linear estimators models, making feature importance tracking coefficients extremely unstable and erratic over production code revisions parameters." },
+
+            // SECTION 3: Comparisons and Trade-offs (76-87)
+            { id: 76, sec: "sec3_comparisons", q: "What is the difference between data cleaning and data preprocessing? [Reinforcement]", a: "Data cleaning targets specific error repairs tasks (missing value imputations, duplicate purging sweeps, formatting cleanups labels), data preprocessing is an expansive umbrella macro pipeline containing cleaning steps alongside core scaling, encoding transformations, and feature selection frameworks lines checking setups." },
+            { id: 77, sec: "sec3_comparisons", q: "What is the trade-off between imputation and deletion for missing values?", a: "Deletion guarantees zero synthetic data biases injection risks but compromises data sample size footprints drastically. Imputation preserves high dataset records volumes for model exposure but risks warping distributions trends if imputed parameters logic introduces statistical noise profiles metrics paths checks." },
+            { id: 78, sec: "sec3_comparisons", top20: true,
+                q: "Mean imputation vs Median imputation - which is better for skewed data? [Reinforcement]",
+                a: "Median Imputation is absolute best choice for skewed distributions.",
+                bullets: [
+                    "Mean is highly fragile, getting pulled away from central clusters values heavily by extreme outlier magnitudes.",
+                    "Median tracks real center points accurately because percentile center rankings stay highly stable even in presence of extreme data spikes parameters checking loops."
+                ]
+            },
+            { id: 79, sec: "sec3_comparisons", q: "What is the trade-off between removing outliers and keeping them?", a: "Purging outliers cleans regression trajectories trends boosting base linear accuracies models, but blinds model visibility from rare genuine system anomaly patterns events targets (like sudden banking fraud operations indicators logs configurations checks)." },
+            { id: 80, sec: "sec3_comparisons", top20: true,
+                q: "One-Hot Encoding vs Label Encoding - what are the trade-offs?",
+                a: "Dimensionality inflation penalties vs false ordinal hierarchy assumptions maps checking.",
+                bullets: [
+                    "One-Hot encoding avoids making wrong ranking assumptions but triggers high memory column footprint expansions (Curse of dimensionality risks).",
+                    "Label encoding retains compact single column footprints layouts but introduces fake continuous math sequence value traps ($0 < 1 < 2$) that mislead distance-based estimators configurations rules checks."
+                ]
+            },
+            { id: 81, sec: "sec3_comparisons", top20: true,
+                q: "Normalization vs Standardization - what are the trade-offs?",
+                a: "Hard bounded intervals constraints vs preservation of outlier scaling distribution characteristics workflows.",
+                bullets: [
+                    "Normalization maps data cleanly down into constant bounds [0,1], ideal for bounded network weights pipelines, but compresses outliers signals down to invisibility.",
+                    "Standardization handles unbound normal scales fields preserving outliers variance properties safely without scaling distortions baseline thresholds boundaries parameters checking workflows options."
+                ]
+            },
+            { id: 82, sec: "sec3_comparisons", q: "What is the difference between data preprocessing and data augmentation?", a: "Preprocessing refactors existing data components formatting filters to prepare them safely for model ingest steps, data augmentation dynamically synthesizes entirely fresh additional synthetic training records variations (like cropping, rotating images blocks) to artificially scale up training database sizes footprints variables checks parameters lines." },
+            { id: 83, sec: "sec3_comparisons", q: "What is the difference between feature scaling and feature transformation?", a: "Scaling modifies range absolute magnitudes values bounds without altering the core probability distribution profile geometry curve, transformation shifts total probability distribution curve shapes maps (like turning log skew curves straight into normal Gaussian bell curve profiles layouts checking structures)." },
+            { id: 84, sec: "sec3_comparisons", q: "IQR method vs Z-score method for outlier detection - which is more robust?", a: "IQR method is significantly more robust. Uses stable percentile fences thresholds ($Q1, Q3$) unaffected by outliers. Z-score utilizes mean and standard deviations calculations which get skewed by the outliers themselves before diagnostic completion loops parameters checking setups." },
+            { id: 85, sec: "sec3_comparisons", q: "What is the trade-off between dimensionality reduction and information loss?", a: "Dropping dimensions speeds up compilation throughput and removes structural multi feature noise variables, but sacrifices specific minor variance signals segments, risking minor model underfitting errors checkpoints validations metrics." },
+            { id: 86, sec: "sec3_comparisons", q: "What is the difference between handling missing values before and after train-test split?", a: "Handling missing values before train test split causes data leakage anomalies because global mean/median figures incorporate test set insight strings. Preprocessing calculations must strictly compute parameters after split steps based on training splits profiles exclusively checkers parameters styles logs." },
+            {
+                id: 87, sec: "sec3_comparisons", top20: true,
+                q: "fit() vs transform() vs fit_transform() - what is the difference?",
+                a: "Core Scikit-Learn data preprocessing API method execution states controllers pipelines logic.",
+                bullets: [
+                    "fit(): Computes static operational transformation parameters from training data data pool (e.g. calculates mean $\\mu$ and std $\\sigma$ markers for scaling parameters) and saves them inside scaler memory mappings.",
+                    "transform(): Executes actual mathematical adjustment transformation mapping shifts across elements using parameters pre-computed by fit(). Applied symmetrically over train, validation and test splits datasets fields.",
+                    "fit_transform(): High-speed optimization shortcut macro method that computes parameters first and instantly fires transformations over same dataset block in single pass runs. Strictly valid for training data arrays sets exclusively checkers parameters."
+                ]
+            },
+
+            // SECTION 4: Practical and Scenario-based (88-102)
+            {
+                id: 88, sec: "sec4_practical", top20: true,
+                q: "You have a dataset with 30% missing values in one column. How would you handle it?",
+                a: "A standard production triage evaluation scenario choice paths rules metrics.",
+                bullets: [
+                    "If feature importance metrics reveal low significance signals, drop the entire feature column to avoid data imputation noise injection.",
+                    "If feature properties hold high value patterns, skip flat averages imputations. Deploy algorithmic predictors like KNN Imputer or iterative regression models, or assign an explicit 'Missing' string token indicator class variable to track the missing state explicitly as a pattern feature signal."
+                ]
+            },
+            { id: 89, sec: "sec4_practical", q: "A categorical column has 500 unique categories. How would you encode it?", a: "Avoid One-Hot encoding to prevent generating 500 sparse dummy data columns columns crashing systems memory resources. Re-track column using Target Encoding / Mean Encoding configurations, or collapse tail end low-frequency categories down into unified standalone 'Other' bucket blocks tracking channels." },
+            { id: 90, sec: "sec4_practical", q: "Your dataset has both numerical and categorical features. How do you preprocess them together?", a: "Leverage scikit-learn's `ColumnTransformer` model design pipeline container. This allows routing target numerical array lists directly to scalers blocks, while simultaneously passing categorical lists down encoding tracks within an individual execution stream step.",
+                eg: "preprocessor = ColumnTransformer(transformers=[('num', StandardScaler(), num_cols), ('cat', OneHotEncoder(), cat_cols)])" },
+            { id: 91, sec: "sec4_practical", q: "You notice your model is performing poorly. How would you check if preprocessing is the issue?", a: "Review data distributions pre vs post scaling check for clipping issues or squashed outlier indicators data loss patterns, confirm test tracking steps aren't leaking insights down training arrays, cross-check category encoders settings for hidden unmapped ranking value bias assertions parameters rules checks." },
+            { id: 92, sec: "sec4_practical", q: "How do you handle missing values in the test set?", a: "Impute them using the identical exact mean/median constants figures pre-computed and saved from the Training Split dataframe run. Never recalibrate or re-fit fresh statistics parameters over testing datasets lines boundaries.", rem: "Test splits must stay completely passive, mimicking raw external real world production pipelines streams." },
+            { id: 93, sec: "sec4_practical", q: "A column has values like 'Yes', 'No', 'yes', 'NO', 'Y', 'N'. How would you clean it?", a: "Deploy clean string normalization string methods operations maps columns inside Pandas variables dataframes workflows tracks.",
+                eg: "`df['col'] = df['col'].str.lower().str.strip().map({'yes':'Y', 'no':'N', 'y':'Y', 'n':'N'})` handles string standardizations flawlessly circles checks." },
+            { id: 94, sec: "sec4_practical", q: "Your numerical feature has a highly skewed distribution. What would you do?", a: "Apply variance stabilizing power transformations tools expressions directly over feature column arrays like computing NumPy log transitions (`np.log1p(df[col])`) or running Box-Cox/Yeo-Johnson transformation pipeline estimators metrics parameters checking loops." },
+            { id: 95, sec: "sec4_practical", q: "You have a date column in your dataset. How decorative extract variables would you preprocess it?", a: "Convert plain text Date strings into active datetime object configurations variables. Extract highly valuable localized sub features tracks like: `df[col].dt.year`, `df[col].dt.month`, `df[col].dt.dayofweek`, or compute distance durations metrics against fixed milestone anchors entries parameters checks." },
+            {
+                id: 96, sec: "sec4_practical", top20: true,
+                q: "How would you handle a dataset where one feature has values in thousands and another in decimals?",
+                a: "Apply robust Feature Scaling methodologies immediately straight across numerical columns layers.",
+                bullets: [
+                    "Deploy `StandardScaler` or `MinMaxScaler` modules from scikit learn library preprocessing workflows blocks.",
+                    "Scales magnitudes down to identical shared range levels frameworks (like normal center 0 mean distributions), eliminating magnitude dominance distortions completely loops lines checking parameters."
+                ]
+            },
+            { id: 97, sec: "sec4_practical", q: "Your dataset has duplicate rows. How would you handle them?", a: "Scan records entries using pandas duplicate lookup checks filters, purging redundant row matches completely via `df.drop_duplicates(inplace=True)` invocation runs to keep data arrays clean from artifact leaks models tracking channels." },
+            { id: 98, sec: "sec4_practical", q: "A feature has outliers that are genuine data points (not errors). What would you do?", a: "Avoid trimming/deleting rows because they hold valid system capabilities data. Re-route data scaling tracks using RobustScaler modules, or apply Winsorization capping parameters, or select robust non-linear estimators models like Random Forest models immune to outlier dominance distortions tracking paths." },
+            { id: 99, sec: "sec4_practical", q: "How do you preprocess text data at a basic level?", a: "Execute lower-casing maps string configurations, strip out uninformative punctuation markers and numerical codes characters, purge common stop words strings lists ('is', 'the' components tokens), run lemmatization text root reductions scripts, then convert tokens text arrays to numbers via TF-IDF or Bag of Words models frameworks checks." },
+            { id: 100, sec: "sec4_practical", q: "You're given a new unseen category in test data that wasn't in training. How do you handle it?", a: "Configure scikit learn's `OneHotEncoder` constructor with explicitly safe error deflection parameter keys like `handle_unknown='ignore'`. This auto forces unexpected oncoming test category rows items to parse as flat all-zero bit row columns arrays gracefully bypassing crash loops configurations." },
+            { id: 101, sec: "sec4_practical", q: "How would you preprocess data for a time-series problem?", a: "Maintain chronological linear row index order sorting sequences rigidly, block all random row shuffling tracks completely, handle missing cells using temporal trend propagation methods like forward fill or interpolation scripts, and feature-engineer relative performance metrics shifts values using lag rolling metrics loops (`df[col].shift(1)`)." },
+            { id: 102, sec: "sec4_practical", q: "Your dataset has features with different units (kg, lbs, meters, feet). What would you do?", a: "Execute engineering conversion equations functions first to standardize variables metrics into a single shared unit profile lane (e.g. all weight columns unified purely to kilograms figures), preceding standard feature scaling passes rules parameters checking tools frameworks design." },
+
+            // SECTION 5: Design and Architecture Basics (103-111)
+            { id: 103, sec: "sec5_architecture", q: "In what order should you perform preprocessing steps?", a: "Standard pipeline design chronology rules sequence: 1. Purge duplicate records, 2. Execute Train-Test split partitions, 3. Impute missing entries values, 4. Treat extreme outlier configurations, 5. Encode categorical strings labels, 6. Run Feature Scaling transformations over continuous numbers columns, 7. Pass data vectors down models tracking channels checks loops values parameters." },
+            {
+                id: 104, sec: "sec5_architecture", top20: true,
+                q: "Should you preprocess data before or after train-test split? Why?",
+                a: "ALWAYS execute structural data preprocessing transformations strictly AFTER completing the train-test split steps.",
+                bullets: [
+                    "Splitting data first guarantees an absolute separation barrier blocking evaluation testing data fields completely away from training data pipelines.",
+                    "Preprocessing before split allows global mean, min or max statistics tokens from testing pool to contaminate training equations parameters, triggering data leakage anomalies and rendering accuracy metrics invalid logs diagnostics pipelines."
+                ]
+            },
+            { id: 105, sec: "sec5_architecture", q: "What is a data preprocessing pipeline?", a: "An architectural chain construct container that seals data transformation execution steps (imputers, encoders, scalers) together into a singular unified object module, automating workflows transformations from raw streams down to clean arrays safely rules metrics settings variables." },
+            { id: 106, sec: "sec5_architecture", q: "How do you create a preprocessing pipeline using scikit-learn?", a: "Combine `Pipeline` module container with sequence step tuples tracking task operations classes configurations inside scikit learn structures.",
+                eg: "`pipe = Pipeline([('imputer', SimpleImputer(strategy='median')), ('scaler', StandardScaler())])` unifies execution pipelines parameters." },
+            { id: 107, sec: "sec5_architecture", q: "What is the ColumnTransformer in scikit-learn? [Reinforcement]", a: "A specialized pipeline hub utility designed to execute completely parallel independent transformation paths over distinct matching column arrays categories simultaneously together before merging vector outputs into single consolidated model arrays data frames panels." },
+            { id: 108, sec: "sec5_architecture", q: "Why is it important to save preprocessing parameters (like scaler mean/std)?", a: "Because when active live systems production API calls inject raw fresh un-preprocessed single user input fields, the production app must load and deploy the exact same scaling parameters mean/variance to transform inputs accurately before scoring estimations tracks." },
+            { id: 109, sec: "sec5_architecture", q: "How do you ensure consistent preprocessing between training and production?", a: "Export fully trained scikit-learn Pipeline objects as hard standalone binary artifacts packages using serialization tools like Joblib or Pickle frameworks, loading the complete preprocessing pipeline artifact cleanly inside live production web application microservices loops checks variables structures." },
+            {
+                id: 110, sec: "sec5_architecture", top20: true,
+                q: "What is data leakage and how can improper preprocessing cause it?",
+                a: "Data leakage is when information from the target testing set or future unseen data leaks into the training pipeline context, artificially inflating training accuracies while causing model performance to tank in production deployment views.",
+                mistake: "Computing scaling properties or missing value average constants over global full datasets prior to breaking test data splits allows test data characteristics to alter training algorithms parameter distributions weights calculations maps.",
+                remember: "Fit parameters on Train split ONLY. Transform parameters symmetrically over test structures loops paths benchmarks checks."
+            },
+            { id: 111, sec: "sec5_architecture", q: "How would you design a reusable preprocessing module for multiple projects?", a: "Abstract code segments down into custom modular class utilities extending scikit learn's base blueprints traits (`BaseEstimator`, `TransformerMixin`), creating structured self documenting package components callers can load and deploy across diverse pipelines schemas layouts controls." },
+
+            // SECTION 6: Common Mistakes (112-118)
+            { id: 112, sec: "sec6_mistakes", q: "What are common mistakes when handling missing values?", a: "Imputing empty cells globally prior to splits transformations causing leaks, applying mean calculations over distributions carrying extreme outlier distortions skewing balances, or ignoring missing state patterns fully skipping data validation pipelines checks tools parameters choices." },
+            { id: 113, sec: "sec6_mistakes", q: "What happens if you apply One-Hot Encoding before train-test split incorrectly?", a: "If the global dataset contains a highly rare category value label, encoding before splits spreads columns flags across both sets. Splitting down line traps structural column categories layout dimensions symmetrically, causing data leakage trace alignments irregularities checks parameters framework grids styles." },
+            {
+                id: 114, sec: "sec6_mistakes", top20: true,
+                q: "Why is it wrong to fit the scaler on the entire dataset including test data?",
+                a: "Because it fundamentally violates validation rules paradigms inside data engineering framework paths.",
+                bullets: [
+                    "The tester data set metrics parameters (max limits range or variance profiles boundaries) get captured inside fit algorithms matrix metrics equations.",
+                    "Triggers high data leakage risks, skewing validation accuracies and masking overfitting bugs until production deployment breaks metrics configurations graphs lines."
+                ]
+            },
+            { id: 115, sec: "sec6_mistakes", top20: true,
+                q: "What is the mistake of applying Label Encoding to nominal categorical data for tree-based models?",
+                a: "Label encoding maps nominal category items (like 'Delhi'=0, 'Mumbai'=1, 'New York'=2) straight onto a single continuous numeric line array format scale.",
+                bullets: [
+                    "Distance-based algorithms interpret these sequences as relative value ranks metrics ($0 < 1 < 2$), assuming New York carries higher numerical weight than Delhi.",
+                    "Tree models can work past it with extra split overhead, but it creates mathematical scale bias loops for distance based model families regression classifiers frameworks parameters checking systems paths options."
+                ]
+            },
+            { id: 116, sec: "sec6_mistakes", q: "What happens if you don't handle missing values before training a model?", a: "Most production machine learning algorithms engines (like Scikit-Learn libraries implementations of SVM, Linear or Logistic algorithms) instantly crash throwing hard runtime exception warnings like `ValueError: Input contains NaN, infinity or a value too large for dtype('float64')` structures parameters validation loops checks paths fields." },
+            { id: 117, sec: "sec6_mistakes", q: "What is the issue with using mean imputation for missing values in presence of outliers?", a: "Heavy outlier magnitudes warp the calculated mean value completely away from real typical data clusters centers points. Imputing with this distorted mean value injects artificial variance bias anomalies down all empty missing cells tracking records parameters setups pipelines." },
+            { id: 118, sec: "sec6_mistakes", q: "Why shouldn't you remove all outliers blindly? [Reinforcement]", a: "Because extreme datapoints are often high-value real events indicators logs (like cyber security penetration spikes signals or financial banking credit fraud anomalies records). Deleting them blindly leaves models completely blind against real world boundary security risks exceptions tracks." },
+
+            // SECTION 7: Rapid Fire (119-135)
+            { id: 119, sec: "sec7_rapid", top20: true, q: "What does df.isnull().sum() do?", a: "Scans dataframes columns returning cumulative sums counts of missing entries values per column feature lane seamlessly controls." },
+            { id: 120, sec: "sec7_rapid", q: "What does df.dropna() do?", a: "Purges and drops rows or columns carrying missing values out from active dataframes contexts layout structures." },
+            { id: 121, sec: "sec7_rapid", q: "What does df.fillna() do?", a: "Fills missing data cell gaps placeholder slots instantly with specified input constants parameters or array dictionary maps values checking." },
+            { id: 122, sec: "sec7_rapid", q: "What function in pandas removes duplicate rows?", a: "The `df.drop_duplicates()` method command line cleanup loop execution paths." },
+            { id: 123, sec: "sec7_rapid", q: "What is the default behavior of StandardScaler?", a: "Transforms columns numerical data arrays to center around Mean = 0 with a unit Standard Deviation = 1 property parameters." },
+            { id: 124, sec: "sec7_rapid", top20: true, q: "What is the range of values after Min-Max scaling?", a: "Compresses numeric metrics boundaries securely inside a strict bounded interval range of exactly 0 to 1 scaling space boundaries." },
+            { id: 125, sec: "sec7_rapid", top20: true, q: "What is the mean and standard deviation after standardization?", a: "Mean evaluates directly to absolute 0, and Standard Deviation simplifies directly to absolute 1 value properties." },
+            { id: 126, sec: "sec7_rapid", top20: true, q: "What does pd.get_dummies() do?", a: "Pandas high-speed encoding shortcut macro that auto transforms categorical columns strings into fresh standalone One-Hot binary dummy columns columns bit masks." },
+            { id: 127, sec: "sec7_rapid", q: "What is the purpose of LabelEncoder in scikit-learn?", a: "Transforms discrete string categorical text labels arrays into clean sequential numerical counting indices lines targets configurations parameters checks." },
+            { id: 128, sec: "sec7_rapid", q: "What does df.describe() tell you?", a: "Outputs statistical snapshot matrix showing count calculations, mean profiles, standard deviations, min, max, and quartile percentiles coordinates across numeric columns." },
+            { id: 129, sec: "sec7_rapid", q: "What is the purpose of df.info()?", a: "Prints structural diagnostic summaries detailing dataframe row counts sizes, column data type formats, memory allocations footprints, and non-null entry counts fields checks." },
+            { id: 130, sec: "sec7_rapid", q: "What does df.dtypes return?", a: "Returns explicit underlying data type classifications formats for all individual feature columns fields inside dataframes memory blocks tracking lines." },
+            { id: 131, sec: "sec7_rapid", q: "What visualization would you use to detect outliers? [Reinforcement]", a: "Boxplots or Scatterplots are the standard industry visualization choices to pinpoint outliers positions layout scales context." },
+            { id: 132, sec: "sec7_rapid", q: "What is the purpose of SimpleImputer in scikit-learn?", a: "Automates basic fallback values imputation steps (mean, median, mode) cleanly inside scikit learn modular preprocessing pipeline frameworks architectures." },
+            { id: 133, sec: "sec7_rapid", top20: true, q: "What does EDA stand for?", a: "Exploratory Data Analysis—the phase of scanning and plotting data to discover patterns, anomalies, and hypotheses before model building." },
+            { id: 134, sec: "sec7_rapid", q: "What is the 1.5*IQR rule? [Reinforcement]", a: "The multiplier fence rule used by boxplots to define outlier limits boundaries thresholds ($Q1 - 1.5 \\times IQR$ and $Q3 + 1.5 \\times IQR$ bounds checking lines)." },
+            { id: 135, sec: "sec7_rapid", q: "What library would you use to visualize data distribution?", a: "Seaborn library modules or Matplotlib charting tool plots (e.g., `sns.histplot(kde=True)` histograms curves mappings checking profiles loops lines)." }
+        ];
+
+        const wrapper = document.getElementById('questions-wrapper');
+        const searchInput = document.getElementById('search');
+        let activeSectionFilter = 'all';
+
+        function loadRevisionState() {
+            const masteredKeys = JSON.parse(localStorage.getItem('mastered_preprocess_vault_qs') || '[]');
+            masteredKeys.forEach(id => {
+                const el = document.getElementById(`chk-${id}`);
+                if (el) {
+                    el.checked = true;
+                    const card = document.getElementById(`card-${id}`);
+                    if (card) card.style.opacity = '0.75';
+                }
+            });
+            updateProgressPercentage();
+        }
+
+        function updateProgressPercentage() {
+            const checkboxes = document.querySelectorAll('.checkbox-mastered');
+            const checked = Array.from(checkboxes).filter(c => c.checked).length;
+            const pct = checkboxes.length > 0 ? Math.round((checked / checkboxes.length) * 100) : 0;
+            document.getElementById('progress-pct').innerText = `${pct}%`;
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+        }
+
+        function toggleMastered(id) {
+            const card = document.getElementById(`card-${id}`);
+            const chk = document.getElementById(`chk-${id}`);
+            let masteredKeys = JSON.parse(localStorage.getItem('mastered_preprocess_vault_qs') || '[]');
+
+            if (chk.checked) {
+                if(card) card.style.opacity = '0.75';
+                if (!masteredKeys.includes(id)) masteredKeys.push(id);
+            } else {
+                if(card) card.style.opacity = '1';
+                masteredKeys = masteredKeys.filter(k => k !== id);
+            }
+            localStorage.setItem('mastered_preprocess_vault_qs', JSON.stringify(masteredKeys));
+            updateProgressPercentage();
+        }
+
+        function toggleCheck(id) {
+            const chk = document.getElementById(`chk-${id}`);
+            if (chk) {
+                chk.checked = !chk.checked;
+                toggleMastered(id);
+            }
+        }
+
+        function markAllMastered() {
+            const checkboxes = document.querySelectorAll('.checkbox-mastered');
+            const masteredKeys = [];
+            checkboxes.forEach(chk => {
+                chk.checked = true;
+                const id = parseInt(chk.id.split('-')[1]);
+                const card = document.getElementById(`card-${id}`);
+                if(card) card.style.opacity = '0.75';
+                masteredKeys.push(id);
+            });
+            localStorage.setItem('mastered_preprocess_vault_qs', JSON.stringify(masteredKeys));
+            updateProgressPercentage();
+        }
+
+        function getDiagramHTML(type) {
+            if (type === "preprocessing_pipeline") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Standard Data Preprocessing Workflow Pipeline</div>
+                    <svg viewBox="0 0 520 140" style="width:100%; height:auto;">
+                        <rect x="10" y="45" width="90" height="50" rx="5" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="22" y="75" font-family="Caveat" font-size="16" fill="var(--blue-pen)">Raw Data</text>
+                        
+                        <path d="M 100,70 L 135,70" stroke="var(--red-marker)" stroke-width="2" marker-end="url(#arrow)"/>
+                        <rect x="135" y="45" width="100" height="50" rx="5" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="145" y="75" font-family="Caveat" font-size="16" fill="var(--blue-pen)">Data Cleaning</text>
+                        
+                        <path d="M 235,70 L 270,70" stroke="var(--red-marker)" stroke-width="2" marker-end="url(#arrow)"/>
+                        <rect x="270" y="45" width="110" height="50" rx="5" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="278" y="75" font-family="Caveat" font-size="15" fill="var(--blue-pen)">Transform/Scale</text>
+                        
+                        <path d="M 380,70 L 415,70" stroke="var(--red-marker)" stroke-width="2" marker-end="url(#arrow)"/>
+                        <rect x="415" y="45" width="95" height="50" rx="5" fill="var(--highlighter)" stroke="var(--pencil-gray)" stroke-width="1.5" />
+                        <text x="422" y="75" font-family="Caveat" font-size="15" fill="#000" font-weight="bold">Model Ready!</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "missing_data_imputation") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Strategies for Missing Entry Imputations</div>
+                    <svg viewBox="0 0 500 130" style="width:100%; height:auto;">
+                        <rect x="180" y="40" width="140" height="50" rx="6" fill="none" stroke="var(--pencil-gray)" stroke-width="2"/>
+                        <text x="195" y="70" font-family="Schoolbell" font-size="16" fill="var(--red-marker)">Missing Cell [ NaN ]</text>
+                        
+                        <path d="M 180,65 L 100,35" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <text x="15" y="30" font-family="Caveat" font-size="16" fill="var(--blue-pen)">Numerical: Mean/Median</text>
+                        
+                        <path d="M 320,65 L 400,35" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <text x="390" y="30" font-family="Caveat" font-size="16" fill="var(--blue-pen)">Categorical: Mode/'Unknown'</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "outlier_boxplot") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Outlier Boundaries Detection via Boxplot Whiskers</div>
+                    <svg viewBox="0 0 500 120" style="width:100%; height:auto;">
+                        <line x1="60" y1="60" x2="120" y2="60" stroke="var(--pencil-gray)" stroke-width="1.5" />
+                        <rect x="120" y="30" width="160" height="60" fill="none" stroke="var(--pencil-gray)" stroke-width="2"/>
+                        <line x1="200" y1="30" x2="200" y2="90" stroke="var(--blue-pen)" stroke-width="2"/>
+                        <line x1="280" y1="60" x2="380" y2="60" stroke="var(--pencil-gray)" stroke-width="1.5" />
+                        
+                        <text x="110" y="105" font-family="Caveat" font-size="14">Q1 (25th)</text>
+                        <text x="190" y="110" font-family="Caveat" font-size="14" fill="var(--blue-pen)">Median</text>
+                        <text x="265" y="105" font-family="Caveat" font-size="14">Q3 (75th)</text>
+                        
+                        <circle cx="430" cy="60" r="5" fill="var(--red-marker)" />
+                        <circle cx="455" cy="60" r="5" fill="var(--red-marker)" />
+                        <text x="415" y="45" font-family="Caveat" font-size="15" fill="var(--red-marker)">* Outliers *</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "encoding_onehot") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: One-Hot Encoding Transformation Matrix Expansion</div>
+                    <table class="sketch-table">
+                        <thead>
+                            <tr>
+                                <th>Raw Feature (City)</th>
+                                <th>-></th>
+                                <th>City_Delhi</th>
+                                <th>City_Mumbai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>"Delhi"</td>
+                                <td>-></td>
+                                <td style="background:var(--highlighter)">1</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>"Mumbai"</td>
+                                <td>-></td>
+                                <td>0</td>
+                                <td style="background:var(--highlighter)">1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>`;
+            }
+            if (type === "feature_scaling") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Feature Scaling Objective Layout</div>
+                    <svg viewBox="0 0 500 120" style="width:100%; height:auto;">
+                        <circle cx="60" cy="60" r="30" fill="none" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <text x="40" y="110" font-family="Caveat" font-size="14">Unscaled (Dominance Bias)</text>
+                        
+                        <path d="M 120,60 L 220,60" stroke="var(--red-marker)" stroke-width="2" marker-end="url(#arrow)"/>
+                        <text x="135" y="50" font-family="Caveat" font-size="14" fill="var(--red-marker)">Scaler fit_transform()</text>
+                        
+                        <rect x="260" y="35" width="180" height="50" rx="4" fill="var(--highlighter)" stroke="var(--pencil-gray)" stroke-width="1.5"/>
+                        <text x="270" y="65" font-family="Schoolbell" font-size="14" fill="#000">Unified Bounds Level [0 to 1]</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "table") {
+                return `
+                <div class="sketch-diagram">
+                    <table class="sketch-table">
+                        <thead>
+                            <tr>
+                                <th>Transformation Metric</th>
+                                <th>Approach Strategy Blueprint A</th>
+                                <th>Approach Strategy Blueprint B</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Data Isolation</td>
+                                <td>Shallow parameter scaling ranges</td>
+                                <td>Deep geometric probability conversions</td>
+                            </tr>
+                            <tr>
+                                <td>Operational Bounds</td>
+                                <td>Strict caps interval limits [0, 1]</td>
+                                <td>Continuous open normal distributions</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>`;
+            }
+            return '';
+        }
+
+        function renderTemplateLayouts(items) {
+            wrapper.innerHTML = '';
+            if(items.length === 0) {
+                wrapper.innerHTML = '<p class="handwritten-blue" style="text-align:center; margin-top:2rem; font-size:1.6rem;">Zero notes match your query tokens! Try checking terms spelling rules.</p>';
+                return;
+            }
+
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `card-${item.id}`;
+
+                let stampHTML = item.top20 ? `<span class="stamp-star">🏆 Top 20 High-Yield Core Focus</span>` : '';
+                let diagramHTML = item.diagram ? getDiagramHTML(item.diagram) : '';
+                
+                let bulletsHTML = '';
+                if (item.bullets && item.bullets.length > 0) {
+                    bulletsHTML = `<ul style="margin-left: 25px; margin-bottom: 10px; list-style-type: square; color: var(--blue-pen);">`;
+                    item.bullets.forEach(b => {
+                        bulletsHTML += `<li>${b}</li>`;
+                    });
+                    bulletsHTML += `</ul>`;
+                }
+
+                let calloutHTML = '';
+                if (item.tip) {
+                    calloutHTML += `<div class="callout-sticky">💡 <strong>Interview Blueprint Tip:</strong> ${item.tip}</div>`;
+                }
+                if (item.remember) {
+                    calloutHTML += `<div class="callout-sticky callout-remember">🔖 <strong>Remember Explicitly:</strong> ${item.remember}</div>`;
+                }
+                if (item.mistake) {
+                    calloutHTML += `<div class="callout-sticky callout-mistake">❌ <strong>Anti-Pattern Trap:</strong> ${item.mistake}</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="q-header">
+                        <input type="checkbox" class="checkbox-mastered" id="chk-${item.id}" onchange="toggleMastered(${item.id})">
+                        <span class="q-num">${index + 1}</span>
+                        <h3 class="handwritten-red" style="display:inline; vertical-align:middle; cursor:pointer;" onclick="toggleCheck(${item.id})">${item.q}</h3>
+                        ${stampHTML}
+                    </div>
+                    <div class="handwritten-blue" style="margin-left: 40px; margin-top: 5px;">
+                        <p style="margin-bottom: 8px;"><span class="highlight">${item.a}</span></p>
+                        ${item.matlab ? `<p style="margin-bottom:6px; font-style:italic;"><strong>Core Concept Breakdown:</strong> ${item.matlab}</p>` : ''}
+                        ${item.eg ? `<p style="margin-bottom:6px; font-family:'Schoolbell', cursive; color:#4b5563;"><strong>Practical Code / Scenario Anchor:</strong> <br><pre style="background:rgba(0,0,0,0.03); padding:8px; border-radius:4px; font-family:Courier, monospace; line-height:1.2rem; font-size:0.9rem; white-space:pre-wrap;">${item.eg}</pre></p>` : ''}
+                        ${bulletsHTML}
+                        ${diagramHTML}
+                        ${calloutHTML}
+                    </div>
+                `;
+                wrapper.appendChild(card);
+            });
+            loadRevisionState();
+        }
+
+        function filterSection(sectionId) {
+            activeSectionFilter = sectionId;
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            const targetBtn = Array.from(document.querySelectorAll('.nav-btn')).find(b => {
+                if (sectionId === 'all' && b.innerText.includes('Complete')) return true;
+                if (sectionId === 'top20' && b.innerText.includes('Top 20')) return true;
+                return b.onclick.toString().includes(`'${sectionId}'`);
+            });
+            if (targetBtn) targetBtn.classList.add('active');
+
+            let filtered = preprocessingDatabase;
+            if (sectionId === 'top20') {
+                filtered = preprocessingDatabase.filter(item => item.top20);
+            } else if (sectionId !== 'all') {
+                filtered = preprocessingDatabase.filter(item => item.sec === sectionId);
+            }
+            renderTemplateLayouts(filtered);
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const token = e.target.value.toLowerCase();
+            let scopeData = preprocessingDatabase;
+
+            if (activeSectionFilter === 'top20') {
+                scopeData = preprocessingDatabase.filter(item => item.top20);
+            } else if (activeSectionFilter !== 'all') {
+                scopeData = preprocessingDatabase.filter(item => item.sec === activeSectionFilter);
+            }
+
+            const matched = scopeData.filter(item => {
+                return item.q.toLowerCase().includes(token) || 
+                       item.a.toLowerCase().includes(token) ||
+                       (item.matlab && item.matlab.toLowerCase().includes(token));
+            });
+            renderTemplateLayouts(matched);
+        });
+
+        function toggleDarkStudyMode() {
+            document.body.classList.toggle('dark-study-mode');
+            document.getElementById('sidebar').classList.toggle('sidebar-dark');
+        }
+
+        window.onload = function() {
+            renderTemplateLayouts(preprocessingDatabase);
+        }
+    </script>
+</body>
+</html>

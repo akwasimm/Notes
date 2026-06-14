@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topper's OS Handwritten Notes - Complete Interview Prep</title>
+    <!-- Google Fonts for authentic handwritten styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Patrick+Hand&family=Schoolbell&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS RESET & VARIABLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --paper-bg: #fbf9f3;
+            --paper-line: #cde1f0;
+            --margin-line: #fca5a5;
+            --blue-pen: #1e3a8a;
+            --red-marker: #b91c1c;
+            --pencil-gray: #374151;
+            --highlighter: rgba(254, 240, 138, 0.9);
+            --desk-bg: #cbd5e1;
+            --card-shadow: 0 10px 30px -5px rgba(0,0,0,0.1), 0 8px 12px -6px rgba(0,0,0,0.1);
+        }
+
+        .dark-study-mode {
+            --paper-bg: #2d2a29;
+            --paper-line: #44403c;
+            --margin-line: #78716c;
+            --blue-pen: #93c5fd;
+            --red-marker: #f87171;
+            --pencil-gray: #e7e5e4;
+            --highlighter: rgba(234, 179, 8, 0.4);
+            --desk-bg: #1e1b18;
+            --card-shadow: 0 12px 30px rgba(0,0,0,0.6);
+        }
+
+        body {
+            background-color: var(--desk-bg);
+            font-family: 'Patrick Hand', cursive;
+            color: var(--pencil-gray);
+            padding: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        /* CONTAINER LAYOUT */
+        .workspace {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 25px;
+        }
+
+        /* HEADER & INDEX PANEL */
+        .sidebar {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            font-family: 'Schoolbell', cursive;
+            border: 2px solid #e2e8f0;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .sidebar-dark {
+            background: #242427;
+            border-color: #3f3f46;
+            color: #f4f4f5;
+        }
+
+        .sidebar h2 {
+            color: #b91c1c;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #b91c1c;
+            padding-bottom: 8px;
+            text-align: center;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .sidebar-dark .progress-container {
+            background: #3f3f46;
+            border-color: #52525b;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background: #e2e8f0;
+            height: 14px;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #22c55e;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            text-align: left;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.15rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: inherit;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #fef08a;
+            color: #854d0e;
+            transform: translateX(6px);
+        }
+
+        .sidebar-dark .nav-btn:hover, .sidebar-dark .nav-btn.active {
+            background: #eab308;
+            color: #1c1917;
+        }
+
+        .controls {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-action {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Schoolbell', cursive;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-action:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-accent {
+            background: #ea580c;
+        }
+        .btn-accent:hover {
+            background: #c2410c;
+        }
+
+        /* NOTEBOOK PAGE SIMULATION */
+        .notebook-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .notebook-page {
+            background-color: var(--paper-bg);
+            min-height: 100vh;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            padding: 50px 50px 50px 100px;
+            background-image: 
+                radial-gradient(var(--paper-bg) 20%, transparent 20%),
+                radial-gradient(var(--paper-bg) 20%, transparent 20%),
+                linear-gradient(var(--paper-line) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 2.2rem;
+            line-height: 2.2rem;
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Red margin line */
+        .notebook-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 80px;
+            bottom: 0;
+            width: 2px;
+            border-left: 2px solid var(--margin-line);
+        }
+
+        /* Binder ring holes on the left */
+        .binder-holes {
+            position: absolute;
+            top: 30px;
+            left: 28px;
+            bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+            height: calc(100% - 60px);
+        }
+
+        .hole {
+            width: 18px;
+            height: 18px;
+            background: #0f172a;
+            border-radius: 50%;
+            border: 2px solid #64748b;
+            box-shadow: inset 3px 3px 6px rgba(0,0,0,0.6);
+        }
+
+        /* HANDWRITING TEXT CLASSES */
+        .handwritten-red {
+            color: var(--red-marker);
+            font-family: 'Kalam', cursive;
+            font-weight: 700;
+            font-size: 1.6rem;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            line-height: 2.2rem;
+            letter-spacing: -0.4px;
+            text-transform: capitalize;
+            transform: rotate(-0.3deg);
+        }
+
+        .handwritten-blue {
+            color: var(--blue-pen);
+            font-family: 'Caveat', cursive;
+            font-weight: 600;
+            font-size: 1.5rem;
+            line-height: 2.1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .highlight {
+            background: var(--highlighter);
+            border-radius: 15px 5px 12px 4px;
+            padding: 1px 8px;
+            display: inline;
+        }
+
+        .circle-accent {
+            border: 2px dashed #e11d48;
+            border-radius: 250px 20px 220px 20px/20px 220px 20px 250px;
+            padding: 1px 6px;
+            display: inline-block;
+        }
+
+        /* QUESTION CARDS */
+        .question-card {
+            margin-bottom: 3.5rem;
+            position: relative;
+            padding-bottom: 2rem;
+            border-bottom: 2px dashed rgba(148, 163, 184, 0.25);
+        }
+
+        .q-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background: #b91c1c;
+            color: white;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Schoolbell', cursive;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .checkbox-mastered {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #22c55e;
+        }
+
+        /* SYSTEM SCHEMATICS / HAND-DRAWN DIAGRAMS */
+        .sketch-diagram {
+            border: 2px solid var(--pencil-gray);
+            border-radius: 25px 12px 35px 15px/12px 35px 15px 25px;
+            background: rgba(255, 255, 255, 0.45);
+            padding: 18px;
+            margin: 1.5rem 0;
+            max-width: 600px;
+            display: block;
+        }
+
+        .sketch-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.2rem;
+            margin: 12px 0;
+        }
+
+        .sketch-table th, .sketch-table td {
+            border: 2px dashed var(--pencil-gray);
+            padding: 8px 14px;
+            text-align: left;
+        }
+
+        .sketch-table th {
+            background-color: rgba(0,0,0,0.06);
+            color: var(--red-marker);
+        }
+
+        /* STICKY NOTES & MARGIN CARDS */
+        .callout-sticky {
+            background: #fef08a;
+            border: 1px solid #facc15;
+            box-shadow: 6px 6px 12px rgba(0,0,0,0.12);
+            padding: 16px;
+            border-radius: 4px;
+            transform: rotate(-1.2deg);
+            max-width: 340px;
+            margin: 1.5rem 0;
+            color: #1e293b !important;
+            font-family: 'Caveat', cursive;
+            font-size: 1.35rem;
+            line-height: 1.65rem;
+        }
+
+        .callout-mistake {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #7f1d1d !important;
+            transform: rotate(0.8deg);
+        }
+
+        .callout-remember {
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            color: #0369a1 !important;
+            transform: rotate(-0.4deg);
+        }
+
+        .stamp-star {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fef08a;
+            border: 2px dashed #d97706;
+            color: #78350f;
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: 'Schoolbell', cursive;
+            transform: rotate(-1.5deg);
+        }
+
+        /* DOODLES */
+        .doodle-bulb {
+            position: absolute;
+            right: 40px;
+            top: 20px;
+            width: 50px;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.15rem;
+            margin-bottom: 15px;
+        }
+
+        /* PRINT STYLING */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                color: #000;
+            }
+            .sidebar {
+                display: none !important;
+            }
+            .workspace {
+                display: block;
+            }
+            .notebook-page {
+                box-shadow: none;
+                border: none;
+                background-color: white !important;
+                padding-left: 90px;
+                page-break-after: always;
+            }
+            .btn-action, .search-box {
+                display: none !important;
+            }
+        }
+
+        /* RESPONSIVE LAYOUT */
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                position: relative;
+                top: 0;
+                width: 100%;
+            }
+            .notebook-page {
+                padding-left: 70px;
+            }
+            .notebook-page::before {
+                left: 60px;
+            }
+            .binder-holes {
+                left: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="workspace">
+        <!-- SIDEBAR INTERACTIVE PANEL -->
+        <aside class="sidebar" id="sidebar">
+            <h2>📔 Topper's OS Index</h2>
+            <input type="text" id="search" class="search-box" placeholder="🔍 Search notes (e.g. Thread, Semaphore, Paging)...">
+            
+            <div class="progress-container">
+                <div style="display:flex; justify-content:space-between; font-size:0.95rem;">
+                    <span>Revision Progress:</span>
+                    <span id="progress-pct">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="nav-btn active" onclick="filterSection('all')">📝 Complete OS Notebook (220 Qs)</button>
+                <button class="nav-btn" onclick="filterSection('top20')">⭐ Top 20 Must-Know Qs</button>
+                <button class="nav-btn" onclick="filterSection('sec1')">📘 Section 1: Fundamentals</button>
+                <button class="nav-btn" onclick="filterSection('sec2')">📗 Section 2: Process Management</button>
+                <button class="nav-btn" onclick="filterSection('sec3')">📙 Section 3: Synchronization</button>
+                <button class="nav-btn" onclick="filterSection('sec4')">📕 Section 4: Deadlocks</button>
+                <button class="nav-btn" onclick="filterSection('sec5')">📒 Section 5: Memory Management</button>
+                <button class="nav-btn" onclick="filterSection('sec6')">📁 Section 6: File Systems</button>
+                <button class="nav-btn" onclick="filterSection('sec7')">💿 Section 7: Disk Scheduling</button>
+                <button class="nav-btn" onclick="filterSection('sec8')">⚖️ Section 8: Comparisons</button>
+                <button class="nav-btn" onclick="filterSection('sec9')">💡 Section 9: Scenarios</button>
+                <button class="nav-btn" onclick="filterSection('sec10')">🏛️ Section 10: Architecture</button>
+                <button class="nav-btn" onclick="filterSection('sec11')">⚡ Section 11: Rapid Fire</button>
+                <button class="nav-btn" onclick="filterSection('sec12')">❌ Section 12: Common Mistakes</button>
+            </nav>
+
+            <div class="controls">
+                <button class="btn-action" onclick="window.print()">🖨️ Save as PDF / Print</button>
+                <button class="btn-action btn-accent" onclick="toggleDarkStudyMode()">🌙 Late Night Study Mode</button>
+                <button class="btn-action" style="background:#22c55e;" onclick="markAllMastered()">✅ Mark All Mastered</button>
+            </div>
+        </aside>
+
+        <!-- MAIN NOTEBOOK CONTAINER -->
+        <main class="notebook-container" id="notebook-container">
+            
+            <!-- PHYSICAL PAGE BLOCK -->
+            <section class="notebook-page" id="page-content">
+                <!-- binder loops visual simulation -->
+                <div class="binder-holes">
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+                </div>
+
+                <!-- TITLE PAGE STAMP -->
+                <div style="text-align: center; margin-bottom: 2.5rem; transform: rotate(-0.5deg);">
+                    <h1 class="handwritten-red" style="font-size: 2.6rem; border-bottom: 4px double var(--red-marker); display: inline-block; padding: 5px 20px;">
+                        Operating Systems (OS) Notes
+                    </h1>
+                    <p class="handwritten-blue" style="font-size: 1.45rem; font-style: italic; color: #475569;">
+                        🚀 Digitized Interview Notebook &bull; Authentic Engineering Hinglish
+                    </p>
+                </div>
+
+                <div id="questions-wrapper">
+                    <!-- QUESTIONS GENERATED VIA LIGHTWEIGHT JAVASCRIPT ENGINE -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- DATA BASE GENERATION & UI ENGINE -->
+    <script>
+        // OPERATING SYSTEMS COMPLETE 220 QUESTION MODEL
+        const osDatabase = [
+            // SECTION 1: Fundamentals (1-20)
+            {
+                id: 1, sec: "sec1", top20: true,
+                q: "What is an operating system and why do we need it?",
+                a: "OS basically ek soft link ya interface hai user aur hardware ke beech mein.",
+                matlab: "Bina OS ke, system ke parts (like hard disk, RAM, processor) se directly baat karna complex code likh ke karna padta. OS is complex tasks ko simple abstractions me pack kar deta hai.",
+                eg: "Socho ek restaurant manager hai jo client aur kitchen (hardware) ke beech pure interactions coordinate karta hai.",
+                bullets: [
+                    "User inputs and applications ko resources direct distribute karta hai.",
+                    "Files security, user profiles, aur network protocols access simplify karta hai."
+                ],
+                tip: "Humesha interview me batana ki OS has two primary goals: Convenience (for user) aur Efficiency (for hardware utilization)!"
+            },
+            {
+                id: 2, sec: "sec1",
+                q: "What are the main functions of an operating system?",
+                a: "OS dynamic system manage karne ke liye 5 critical workflows execute karta hai.",
+                bullets: [
+                    "Process Management: CPU allocation and threads execution tracking.",
+                    "Memory Management: Active RAM allocation/deallocation tasks coordinate karna.",
+                    "File System Management: Storage paths structure, metadata files maintain karna.",
+                    "Device Management: Hardware drivers connection check manage karna.",
+                    "Security/Access Control: Multiple accounts aur system access restrictions prevent karna."
+                ]
+            },
+            {
+                id: 3, sec: "sec1",
+                q: "What are the different types of operating systems?",
+                a: "Development patterns aur requirements ke basis par OS multi-category platforms me divided hai.",
+                bullets: [
+                    "Batch OS: Similar jobs group banakar ek saath run hoti hain.",
+                    "Multitasking / Time-Sharing: Single CPU concurrent users tasks execute karta hai.",
+                    "Real-Time OS (RTOS): Time constraint processes strictly coordinate karta hai (e.g., Satellites, Missiles system).",
+                    "Distributed OS: Multiple computational nodes dynamic networking connection control rakhte hain.",
+                    "Mobile/Embedded OS: Specific constraints, customized portable targets (e.g., Android, iOS)."
+                ]
+            },
+            {
+                id: 4, sec: "sec1",
+                q: "What is the difference between system software and application software?",
+                a: "System software hardware execution platform design controls karta hai, jabki Application software direct user utility tools execution platform hai.",
+                diagram: "table",
+                bullets: [
+                    "System Software examples: OS, Compiler, Device Drivers.",
+                    "Application Software examples: Chrome browser, Spotify, MS Word."
+                ]
+            },
+            {
+                id: 5, sec: "sec1",
+                q: "What is a kernel in an operating system?",
+                a: "Kernel basically Operating System ka logical core component aur central master engine hai.",
+                matlab: "Kayi baar log pure OS ko kernel bolte hain but dynamic view me, kernel first execution file hai jo bootup pe load ho kar RAM pe active rehti hai aur direct hardware control access privileges hold karti hai.",
+                remember: "Kernel user directly interact nahi karta, interface layers aur shells interact karti hain."
+            },
+            {
+                id: 6, sec: "sec1",
+                q: "What are system calls and why are they needed?",
+                a: "System calls basically API end-points hain jo system application processes ko privilege kernel access channels open karke dete hain.",
+                matlab: "Socho tumhare normal program ko write function execute karke console write pipeline open karni hai, toh application CPU mode upgrade demand dynamic system control call execute karegi.",
+                eg: "`fork()`, `read()`, `write()`, `exec()` commands runtime libraries execution platforms me basic system calls run karte hain."
+            },
+            {
+                id: 7, sec: "sec1",
+                q: "What is the difference between user mode and kernel mode?",
+                a: "Operating system applications safe execution boundaries ke liye execution flow dual modes me divide karta hai.",
+                bullets: [
+                    "User Mode (Mode Bit = 1): Restricted system access space where user applications run safely. Direct CPU commands write permission restricted hoti hai.",
+                    "Kernel Mode (Mode Bit = 0): Absolute privileges open system space. Direct memory segment manipulation aur hardware control accessible rehta hai."
+                ],
+                mistake: "Agar continuous segmentation fault trigger hota hai dynamic processing code loops me, user space restrictions automatic security logs execute karke crash prevention signals interrupt trigger karega."
+            },
+            {
+                id: 8, sec: "sec1",
+                q: "What is a shell in an operating system?",
+                a: "Shell basically command line interface parser ya desktop environment GUI layout layer hai jo commands user input lekar system kernel code pipelines tak forward karta hai.",
+                eg: "Linux Terminal inside `bash` interpreter, Windows Terminal inside `powershell` standard user execution layouts setup commands handle parameters."
+            },
+            {
+                id: 9, sec: "sec1",
+                q: "What is BIOS and what role does it play during booting?",
+                a: "BIOS (Basic Input Output System) ROM memory chip hardware code run-time routine hai.",
+                matlab: "System execution trigger switch hit hotey hi, BIOS motherboard connections scan aur hardware devices functionality tests execute karta hai.",
+                remember: "BIOS performs POST (Power On Self Test) sequence check pipelines before starting standard OS files load procedures."
+            },
+            {
+                id: 10, sec: "sec1",
+                q: "What happens when you turn on a computer? (Booting process)",
+                a: "Computer starts sequentially load logic execution patterns.",
+                bullets: [
+                    "Step 1: Power hits motherboard, executes BIOS ROM instructions directly.",
+                    "Step 2: POST processes inspect interconnected peripherals devices status validations.",
+                    "Step 3: BIOS scans MBR (Master Boot Record) segment address looking for active Boot Loader.",
+                    "Step 4: GRUB / Windows Boot Manager active boot loaders execution sequences loading kernel images RAM storage points mapping.",
+                    "Step 5: Kernel takes controls, initializes dynamic configurations daemon scripts initialization and shows desktop UI screen."
+                ]
+            },
+            {
+                id: 11, sec: "sec1",
+                q: "What is an interrupt in OS?",
+                a: "Interrupt basically CPU processing execution dynamic sequences to signal hardware ya software priority event handler blocks calling mechanism instructions target mapping values.",
+                eg: "Socho tum study padh rahe ho (CPU running standard instructions) aur suddenly bell baji gate par (Interrupt alert), tum temporary study bookmark mark karke gate open sequence call (Interrupt Service Routine - ISR) processing logic handle karke study restart coordinates pe wapas aaoge."
+            },
+            {
+                id: 12, sec: "sec1",
+                q: "What are the different types of interrupts?",
+                a: "Basically dynamic processing interrupts execute structures divided in standard systems targets parameters logs checks.",
+                bullets: [
+                    "Hardware Interrupts: Physical systems lines (Keyboard key, Mouse movement clicks, network incoming packages).",
+                    "Software Interrupts (Traps): Triggered intentionally inside code flows using programmatic system calls (Exceptions handling conditions like division by zero errors)."
+                ]
+            },
+            {
+                id: 13, sec: "sec1",
+                q: "What is the difference between hardware and software interrupts?",
+                a: "Hardware interrupts are completely asynchronous event targets trigger metrics from external system pins, while Software interrupts are generated synchronously inside executing instruction threads parsing actions."
+            },
+            {
+                id: 14, sec: "sec1",
+                q: "What is a device driver?",
+                a: "Device driver is a specialized software module designed to translate high level standard OS kernel calls to customized physical hardware command codes interface.",
+                eg: "Printer, Graphics Card setup connection configurations driver files instructions parsing mapping."
+            },
+            {
+                id: 15, sec: "sec1",
+                q: "What is multiprogramming in OS?",
+                a: "Multiprogramming ka simple objective hai optimal utilization of CPU.",
+                matlab: "RAM block memory me multi jobs queue up system process arrays me ready rehti hain. Ek process agar I/O operations block call par hold leti hai, CPU background processes automatically immediately shift next process elements executing systems without resting passive, idling blocks.",
+                diagram: "scheduler"
+            },
+            {
+                id: 16, sec: "sec1",
+                q: "What is multitasking? How is it different from multiprogramming?",
+                a: "Multitasking basically advanced continuous fast scheduling execution context switcher system logic structures time slice frames patterns.",
+                bullets: [
+                    "Multiprogramming switches CPU only when active job releases execution or moves inside sleep/I/O state blocks.",
+                    "Multitasking uses strict tiny clock segments (Time Slice) switching process so rapidly that user interacts concurrent tasks as if executing concurrently."
+                ]
+            },
+            {
+                id: 17, sec: "sec1",
+                q: "What is time-sharing in operating systems?",
+                a: "Time sharing multiprocessor multitasking concepts support setups where concurrent terminals log shared computational mainframe platforms sharing CPU resources dynamically.",
+                eg: "Mainframe servers handling connections tracking active multi session states."
+            },
+            {
+                id: 18, sec: "sec1",
+                q: "What is the difference between batch OS and real-time OS?",
+                a: "Batch OS processes elements without user active interactions targeting delayed batch schedules, RTOS executes processing operations strictly binding results within absolute deterministic time constraint targets."
+            },
+            {
+                id: 19, sec: "sec1",
+                q: "What is a distributed operating system?",
+                a: "Distributed OS organizes independent hardware CPU nodes interconnected across standard network segments working coordinate actions showing single uniform terminal interface to outer processes applications.",
+                eg: "Cloud nodes arrays, clusters networks databases coordinate computing standard systems."
+            },
+            {
+                id: 20, sec: "sec1",
+                q: "What is an embedded operating system? Give examples.",
+                a: "Highly customized hardware memory optimized system firmware target single operations logic checks (e.g., Washing Machine chip firmware systems, microwave control, IoT smart node drivers)."
+            },
+
+            // SECTION 2: Process Management (21-54)
+            {
+                id: 21, sec: "sec2", top20: true,
+                q: "What is a process in operating systems?",
+                a: "Process basically dynamic active representation state of an executing code program inside system memory.",
+                matlab: "Socho program (Passive file compiled and stored in harddisk) jab active state execute ho kar RAM space occupy karti hai, use Process bolte hain.",
+                diagram: "thread_vs_proc"
+            },
+            {
+                id: 22, sec: "sec2",
+                q: "What is the difference between a program and a process?",
+                a: "Program passive physical compiled file disk segment store properties hai, jabki Process active runtime execution dynamic thread coordinates systems variables parameters registers state control state sequence tracking setup container system logic properties validations checks is dynamic.",
+                bullets: [
+                    "Program code properties occupy space on secondary drive disk systems.",
+                    "Process execution occupies standard CPU threads operations registers, dynamic heap pointers mapping system."
+                ]
+            },
+            {
+                id: 23, sec: "sec2", top20: true,
+                q: "What are the different states of a process? Explain the process lifecycle.",
+                a: "A process goes through multiple states inside its lifecycle system.",
+                bullets: [
+                    "New: Process is currently creating layout schema registers mapping.",
+                    "Ready: Waiting in ready queue for CPU context allocation schedule.",
+                    "Running: Executing instructions directly on the CPU core.",
+                    "Waiting / Blocked: Waiting for resource lock availability or I/O request callbacks.",
+                    "Terminated: Finished instructions, cleanup dynamic files allocations memory segments structures."
+                ],
+                diagram: "process_states"
+            },
+            {
+                id: 24, sec: "sec2",
+                q: "What is a Process Control Block (PCB)? What information does it contain?",
+                a: "PCB is a logical data block struct model inside kernel space containing absolute track state parameters of individual operational processes properties.",
+                bullets: [
+                    "Process State: Active state value tracking (Ready, Running, etc.).",
+                    "Program Counter: Address instruction pointer tracking current steps sequence.",
+                    "CPU Registers: Storage snapshots of processing variables parameters before switching actions.",
+                    "Memory-management limits info: Page tables, base register descriptors mappings.",
+                    "List of Open Files references tracking handles system allocations."
+                ]
+            },
+            {
+                id: 25, sec: "sec2", top20: true,
+                q: "What is context switching?",
+                a: "Context switching is saving the running state snapshot of active process inside PCB, and reloading the pre-saved state snapshot of next scheduled process context to start executions directly.",
+                matlab: "Jab continuous execution streams shift sequences execute hoti hain, tab context transitions CPU scheduling loops dynamic triggers run karke parameters update coordinate karta hai.",
+                mistake: "Frequent context switching overhead wastes CPU execution clock cycles because no practical work instruction compiles during transitions states."
+            },
+            {
+                id: 26, sec: "sec2",
+                q: "Why is context switching considered overhead?",
+                a: "Because processing parameters mapping state swap loops consume active system cycles without computing real applications data logic operations. It is pure management code burden on CPU performance logs systems checks.",
+                remember: "Hardware support registers systems, multiple register banks configuration caches help speed up context switches transitions times."
+            },
+            {
+                id: 27, sec: "sec2", top20: true,
+                q: "What is the difference between a process and a thread?",
+                a: "Process is fully independent execution memory block workspace, while Thread is a lightweight sub-segment worker unit running inside process boundary scope sharing resource addresses space.",
+                bullets: [
+                    "Processes don't share memory structures natively (require explicit IPC channels).",
+                    "Threads share Code section, Data workspace heap, and open file descriptor maps naturally with sibling threads. They retain separate personal local dynamic storage stacks."
+                ],
+                diagram: "thread_vs_proc"
+            },
+            {
+                id: 28, sec: "sec2",
+                q: "What are the advantages of using threads over processes?",
+                a: "Threads are easier to spawn, speed up data exchanges naturally, and cut memory overhead down significantly.",
+                bullets: [
+                    "Context switching between thread objects is faster than process context switches.",
+                    "Resource sharing doesn't require complex inter-process synchronization logic.",
+                    "Ideal for building multi-tasking interactive operations in single user systems (like UI thread vs background download thread)."
+                ]
+            },
+            {
+                id: 29, sec: "sec2",
+                q: "What is a user-level thread vs kernel-level thread?",
+                a: "User-level threads are completely managed by users space runtime libraries without kernel intervention, while Kernel-level threads are directly scheduled and tracked inside standard operating system core routines structures logs.",
+                remember: "If a user-level thread makes a blocking system call, the entire host process gets blocked. Kernel-level threads allow sibling threads to continue execution."
+            },
+            {
+                id: 30, sec: "sec2",
+                q: "What is a multithreaded process?",
+                a: "A process designed with multiple active program instruction execution tracks designed to perform simultaneous background parallel actions inside single runtime shared memory.",
+                eg: "Web server processing concurrent socket calls running separate worker threads patterns."
+            },
+            {
+                id: 31, sec: "sec2",
+                q: "What are the different types of threads?",
+                a: "Broadly categorized by management entities into User level threads threads systems and Kernel-level scheduling structures threads coordinates designs."
+            },
+            {
+                id: 32, sec: "sec2",
+                q: "What is a zombie process?",
+                a: "Zombie process is a process that has completed its execution but its entry still lingers in the system process table.",
+                matlab: "Parent process ne iska status collect nahi kiya (didn't read exit status using `wait()` call). Isliye structural resource records trace tab tak memory list me hold rehta hai jab tak parent iska status clear nahi karta.",
+                remember: "Zombie process holds zero memory but consumes a Process ID (PID) slot."
+            },
+            {
+                id: 33, sec: "sec2",
+                q: "What is an orphan process?",
+                a: "Orphan process is a process whose parent has terminated or died, leaving it executing independently in user space space frames.",
+                bullets: [
+                    "The system handles orphan processes by immediately re-parenting them to the main system initialization process `init` (PID = 1)."
+                ]
+            },
+            {
+                id: 34, sec: "sec2",
+                q: "How does the OS handle orphan processes?",
+                a: "Using system initialization services daemon PID 1 (`init` system space manager) which intercepts orphans adopt operations automatically tracking and executing wait status clean up triggers safely."
+            },
+            {
+                id: 35, sec: "sec2",
+                q: "What is process scheduling? Why is it needed?",
+                a: "Process scheduling is the logical selection mechanism used to distribute available execution times across multiple wait state candidate ready processes.",
+                matlab: "Saves idle time on multi-core systems, ensures balanced resources distribution across user commands."
+            },
+            {
+                id: 36, sec: "sec2",
+                q: "What is a scheduler? What are the types of schedulers?",
+                a: "Schedulers are internal OS utility components that decide how processes move between states inside the process life cycle.",
+                bullets: [
+                    "Long-Term Scheduler (Job Scheduler): Selects batch jobs from secondary memory pool queues and moves them to RAM (Ready Queue). Controls multiprogramming degree.",
+                    "Short-Term Scheduler (CPU Scheduler): Picks process records from RAM ready state queue and allocates immediate execution cycles to run processes directly.",
+                    "Medium-Term Scheduler: Swaps process pages out of RAM to swap disks temporarily when physical memory runs low."
+                ]
+            },
+            {
+                id: 37, sec: "sec2",
+                q: "What is the difference between long-term, short-term, and medium-term scheduler?",
+                a: "Long-term works on structural queue selection rates (slow pacing), Short-term selects running candidate within milliseconds (hyper-fast loop), Medium-term deals with memory swapping workloads setups."
+            },
+            {
+                id: 38, sec: "sec2",
+                q: "What is a dispatcher in OS?",
+                a: "Dispatcher is the system component that actually assigns execution controls to the selected process picked by the short-term scheduler.",
+                bullets: [
+                    "Handles context switching.",
+                    "Performs jump commands transitions to restart user space codes address instructions parameters."
+                ]
+            },
+            {
+                id: 39, sec: "sec2",
+                q: "What is dispatch latency?",
+                a: "The complete time duration consumed by dispatcher system component while blocking current active process, saving states, switching mode configurations and triggering next selected candidate start sequence."
+            },
+            {
+                id: 40, sec: "sec2", top20: true,
+                q: "What are preemptive and non-preemptive scheduling?",
+                a: "Scheduling patterns handling cpu task assignments interrupts rules.",
+                bullets: [
+                    "Preemptive Scheduling: CPU can forcefully interrupt a running process and switch its execution control to a higher priority process even if the current job is incomplete.",
+                    "Non-preemptive Scheduling: Once a process gains CPU access control, it holds execution strictly until completion or voluntary release (no middle interrupts allowed)."
+                ],
+                tip: "Real-time systems must use Preemptive scheduling to guarantee rapid execution times for high-priority emergency alerts!"
+            },
+            {
+                id: 41, sec: "sec2",
+                q: "Explain First Come First Serve (FCFS) scheduling algorithm.",
+                a: "Simply works like a regular movie ticket queue setup system logic.",
+                matlab: "Jo process ready list queue coordinates me pehle registry entries enter karegi, CPU execution loops prioritize first selection criteria to that element sequentially.",
+                remember: "Non-preemptive scheduling by nature, can result in high average waiting times."
+            },
+            {
+                id: 42, sec: "sec2",
+                q: "What are the drawbacks of FCFS scheduling?",
+                a: "Suffers heavily from Convoy Effect, where small lightweight ready tasks must wait extremely long behind a single massive computing task occupying CPU cycles asynchronously."
+            },
+            {
+                id: 43, sec: "sec2",
+                q: "Explain Shortest Job First (SJF) scheduling.",
+                a: "SJF selects the process from the ready queue that has the shortest CPU burst time.",
+                bullets: [
+                    "Optimal algorithm: It yields the absolute mathematically minimum average waiting times.",
+                    "Can be preemptive (Shortest Remaining Time First - SRTF) or non-preemptive."
+                ],
+                mistake: "SJF is difficult to implement in true interactive environments because estimating the precise future CPU burst length of a newly created process is mathematically complex."
+            },
+            {
+                id: 44, sec: "sec2",
+                q: "What is the convoy effect in scheduling?",
+                a: "Convoy effect is when multiple small processes are blocked behind one huge CPU-bound process, dragging down system responsiveness.",
+                eg: "A single heavy cargo truck (big process) moving slowly on a narrow road blocking a long queue of fast cars (small processes) behind it."
+            },
+            {
+                id: 45, sec: "sec2", top20: true,
+                q: "Explain Round Robin scheduling algorithm.",
+                a: "Round Robin uses fixed small time chunks (Time Quantum) to loop through ready processes step-by-step.",
+                matlab: "Process queue circles step instructions: Job A gets 2ms CPU time, gets preempted, shifts to back of the queue, then Job B gets next 2ms, and so on. This prevents CPU monopolization.",
+                diagram: "scheduler"
+            },
+            {
+                id: 46, sec: "sec2",
+                q: "How does time quantum affect Round Robin scheduling?",
+                a: "It directly dictates system multitasking efficiency characteristics.",
+                bullets: [
+                    "If Time Quantum is too large: Round Robin reverts to a standard FCFS model.",
+                    "If Time Quantum is too small: The system degrades because of high CPU overhead from frequent context switching."
+                ]
+            },
+            {
+                id: 47, sec: "sec2",
+                q: "What is Priority Scheduling?",
+                a: "Each process gets assigned an explicit priority ranking number. The short-term scheduler selects the highest-priority process from the ready queue first.",
+                remember: "Low priority tasks run the risk of getting blocked indefinitely if high-priority tasks keep arriving."
+            },
+            {
+                id: 48, sec: "sec2", top20: true,
+                q: "What is starvation in scheduling?",
+                a: "Starvation is when low-priority processes wait indefinitely in the queue because new, high-priority tasks keep claiming CPU execution rights.",
+                bullets: [
+                    "Commonly seen in Priority and SJF scheduling algorithms."
+                ]
+            },
+            {
+                id: 49, sec: "sec2",
+                q: "What is aging in OS? How does it solve starvation?",
+                a: "Aging is a technique where the priority level of a process waiting in the queue is gradually increased over time.",
+                matlab: "Socho ek process hours se wait queue me stuck hai. Aging system periodic intervals me uski priority ranking badhata jayega taaki aakhir me wo highest priority par pahunch kar execute ho sake.",
+                tip: "Excellent real world example to explain during your interview!"
+            },
+            {
+                id: 50, sec: "sec2",
+                q: "Explain Multilevel Queue Scheduling.",
+                a: "The ready queue is split into separate distinct queues (e.g., Interactive foreground vs Background batch jobs), each running their own internal scheduling algorithms."
+            },
+            {
+                id: 51, sec: "sec2",
+                q: "What is Multilevel Feedback Queue Scheduling?",
+                a: "An advanced model of Multilevel Queue Scheduling where processes are allowed to dynamically shift between queues based on their execution behavior.",
+                bullets: [
+                    "If a process hog CPU time too long, it gets demoted to a lower-priority queue.",
+                    "I/O-heavy processes that release the CPU quickly are promoted to higher-priority queues."
+                ]
+            },
+            {
+                id: 52, sec: "sec2",
+                q: "What are the criteria for a good CPU scheduling algorithm?",
+                a: "A balanced CPU scheduler aims to optimize five standard metrics.",
+                bullets: [
+                    "Max CPU Utilization: Keeping the CPU core actively busy.",
+                    "Max Throughput: Completing the maximum number of processes per unit of time.",
+                    "Min Turnaround Time: Reducing the total time from process submission to its absolute completion.",
+                    "Min Waiting Time: Minimizing the time a process spends waiting in the ready queue.",
+                    "Min Response Time: Reducing the time it takes to produce the first output response."
+                ]
+            },
+            {
+                id: 53, sec: "sec2",
+                q: "What is turnaround time, waiting time, and response time?",
+                a: "Core time metrics used to analyze CPU scheduling algorithms.",
+                bullets: [
+                    "Turnaround Time (TAT): Complete life duration from process arrival to termination. `TAT = Completion Time - Arrival Time`",
+                    "Waiting Time (WT): The total duration a process spends waiting in the ready queue. `WT = TAT - Burst Time`",
+                    "Response Time (RT): The time gap from process submission until it generates its first execution output response."
+                ]
+            },
+            {
+                id: 54, sec: "sec2",
+                q: "How do you calculate average waiting time for a scheduling algorithm?",
+                a: "Calculate the individual waiting times for all processes in the set, sum them up, and divide by the total number of processes."
+            },
+
+            // SECTION 3: Process Synchronization (55-73)
+            {
+                id: 55, sec: "sec3",
+                q: "What is process synchronization? Why is it needed?",
+                a: "Process synchronization is coordinating concurrent executing threads to prevent critical data corruption when accessing shared resources.",
+                matlab: "Jab multiple threads same memory variables edit karne ki koshish karein, toh inconsistent values create ho sakti hain. Synchronization unhe systematic execution order me regulate karta hai.",
+                diagram: "joins"
+            },
+            {
+                id: 56, sec: "sec3", top20: true,
+                q: "What is a race condition?",
+                a: "A race condition is when multiple concurrent threads read and write to a shared variable at the same time, making the final outcome dependent on the exact execution timing of the threads.",
+                eg: "If Thread A and Thread B run `counter++` concurrently without protection, the value might increment by 1 instead of 2.",
+                remember: "A race condition can be prevented by securing the critical code sections using Mutex locks."
+            },
+            {
+                id: 57, sec: "sec3", top20: true,
+                q: "What is the critical section problem?",
+                a: "The critical section problem is designing a protocol that ensures only one process at a time can access a shared code block that reads or writes to shared resources.",
+                diagram: "joins"
+            },
+            {
+                id: 58, sec: "sec3",
+                q: "What are the three conditions needed to solve the critical section problem?",
+                a: "To solve the critical section problem, a protocol must satisfy three core conditions.",
+                bullets: [
+                    "Mutual Exclusion: If process P is executing in its critical section, no other processes can enter their critical sections for that resource.",
+                    "Progress: If the critical section is free, only processes wanting to enter can participate in deciding which one enters next. This decision cannot be postponed indefinitely.",
+                    "Bounded Waiting: There must be a limit on the number of times other processes can enter the critical section before a waiting process gets its turn."
+                ]
+            },
+            {
+                id: 59, sec: "sec3",
+                q: "What is mutual exclusion?",
+                a: "Only one execution thread can access a shared resource at any given time.",
+                eg: "Think of a single-user public restroom where locking the door prevents anyone else from entering while it's occupied."
+            },
+            {
+                id: 60, sec: "sec3", top20: true,
+                q: "What is a semaphore?",
+                a: "A semaphore is an integer variable managed by the OS that serves as a synchronized lock system for concurrent threads.",
+                bullets: [
+                    "Semaphores are accessed via two atomic operations: `wait()` (P) and `signal()` (V).",
+                    "Helps manage access to shared pools of system resources."
+                ]
+            },
+            {
+                id: 61, sec: "sec3",
+                q: "What is the difference between binary semaphore and counting semaphore?",
+                a: "Binary semaphores are limited to values of 0 and 1 (acting as simple on/off locks), while Counting semaphores can scale to any positive integer (representing a pool of available resources).",
+                remember: "Binary semaphores can be used to solve mutual exclusion, while counting semaphores are used for resource allocation."
+            },
+            {
+                id: 62, sec: "sec3",
+                q: "What are wait() and signal() operations in semaphores?",
+                a: "These are the core atomic synchronization methods used by semaphores.",
+                bullets: [
+                    "wait() [P operation]: Decrements the semaphore value. If the value drops below zero, the calling thread blocks until another thread increments it.",
+                    "signal() [V operation]: Increments the semaphore value. If threads are blocked, one of them is woken up and unblocked."
+                ]
+            },
+            {
+                id: 63, sec: "sec3",
+                q: "What is a mutex?",
+                a: "A mutex (Mutual Exclusion object) is a specialized binary locking mechanism that ensures exclusive access to a single shared resource.",
+                bullets: [
+                    "A mutex has a strict ownership rule: only the thread that acquired the lock can release it.",
+                    "Typically used to secure critical sections from race conditions."
+                ],
+                tip: "During interviews, emphasize that a Mutex is locking-based, while a Semaphore is signaling-based."
+            },
+            {
+                id: 64, sec: "sec3", top20: true,
+                q: "What is the difference between semaphore and mutex?",
+                a: "The key differences rest on ownership rules and structural design behaviors.",
+                bullets: [
+                    "Mutex has ownership: only the thread that locked it can unlock it. Semaphores can be signaled by any thread.",
+                    "Mutex is a locking mechanism. Semaphore is a signaling mechanism.",
+                    "Mutex cannot be used to manage resource pools, only binary mutual exclusion."
+                ]
+            },
+            {
+                id: 65, sec: "sec3",
+                q: "What is busy waiting (spinlock)?",
+                a: "A technique where a thread continuously loops and checks a condition in a tight code loop instead of going to sleep.",
+                bullets: [
+                    "Wastes CPU cycles (high power draw and resource hogging).",
+                    "Can be useful on multi-core systems where the wait times are expected to be extremely short, as it avoids context-switching overhead."
+                ]
+            },
+            {
+                id: 66, sec: "sec3",
+                q: "What is the Producer-Consumer problem?",
+                a: "A classic synchronization problem where two threads, a Producer (writing to a buffer) and a Consumer (reading from the buffer), share a fixed-size storage buffer.",
+                bullets: [
+                    "The Producer must not add items when the buffer is full.",
+                    "The Consumer must not read items when the buffer is empty."
+                ],
+                diagram: "acid"
+            },
+            {
+                id: 67, sec: "sec3",
+                q: "How do you solve the Producer-Consumer problem using semaphores?",
+                a: "By using three semaphores: a mutex lock, a counting semaphore tracking empty slots, and a counting semaphore tracking filled slots."
+            },
+            {
+                id: 68, sec: "sec3",
+                q: "What is the Reader-Writer problem?",
+                a: "A classic synchronization scenario where multiple readers are allowed to access a dataset concurrently, but writers must secure absolute exclusive access (no concurrent reads or writes allowed)."
+            },
+            {
+                id: 69, sec: "sec3",
+                q: "What is the Dining Philosophers problem?",
+                a: "A classic concurrency challenge demonstrating deadlocks, where five philosophers sit around a table with five chopsticks and must share adjacent utensils to eat.",
+                bullets: [
+                    "If everyone picks up their left chopstick first, a circular wait deadlock occurs."
+                ]
+            },
+            {
+                id: 70, sec: "sec3",
+                q: "What is the Sleeping Barber problem?",
+                a: "A synchronization scenario that models a barber shop with waiting chairs. If there are no customers, the barber sleeps; when a customer arrives, they must wake the barber or wait in a chair if all seats are taken."
+            },
+            {
+                id: 71, sec: "sec3",
+                q: "What is a monitor in process synchronization?",
+                a: "A high-level programming language construct that wraps shared variables and functions inside an exclusive access container.",
+                bullets: [
+                    "Only one thread can execute code inside a monitor instance at any given time.",
+                    "Simpler and safer to use than raw, low-level semaphores."
+                ]
+            },
+            {
+                id: 72, sec: "sec3",
+                q: "What is Peterson's solution?",
+                a: "A classic software-based solution for the critical section problem restricted to exactly two processes.",
+                bullets: [
+                    "Uses a shared `turn` variable and a boolean `flag` array to prevent race conditions."
+                ]
+            },
+            {
+                id: 73, sec: "sec3",
+                q: "What is a test-and-set lock?",
+                a: "A hardware-level atomic instruction that reads and writes a memory variable in a single, uninterrupted clock cycle, used to build low-level lock structures."
+            },
+
+            // SECTION 4: Deadlocks (74-88)
+            {
+                id: 74, sec: "sec4", top20: true,
+                q: "What is a deadlock in operating systems?",
+                a: "Deadlock is a state where a set of processes are permanently blocked because each holds a resource while waiting for another resource held by someone else in the set.",
+                matlab: "Socho do cars ek narrow single-lane road par aamne-samne aa gayi hain, aur dono piche hatne ko taiyar nahi hain. Dono indefinitely blocked ho jayengi.",
+                diagram: "deadlock_rag"
+            },
+            {
+                id: 75, sec: "sec4", top20: true,
+                q: "What are the necessary conditions for a deadlock to occur?",
+                a: "Deadlock will occur if and only if all four Coffman conditions are met simultaneously.",
+                bullets: [
+                    "Mutual Exclusion: Resources cannot be shared; only one process can hold a resource at a time.",
+                    "Hold and Wait: A process holding a resource can request and wait for additional resources.",
+                    "No Preemption: Resources cannot be forcefully taken from a process; they must be released voluntarily.",
+                    "Circular Wait: A closed chain of processes exists where each waits for a resource held by the next."
+                ],
+                diagram: "deadlock_rag"
+            },
+            {
+                id: 76, sec: "sec4",
+                q: "Explain mutual exclusion, hold and wait, no preemption, and circular wait.",
+                a: "These are the four conditions that must exist for a deadlock to lock up system processes.",
+                bullets: [
+                    "Mutual Exclusion: Resource is locked exclusively.",
+                    "Hold and Wait: Grab a resource and wait for more.",
+                    "No Preemption: Locked resources cannot be stolen.",
+                    "Circular Wait: A waits for B, B waits for C, C waits for A."
+                ]
+            },
+            {
+                id: 77, sec: "sec4",
+                q: "What is the difference between deadlock and starvation?",
+                a: "Deadlock is a permanent freeze state involving circular resource locks. Starvation is a temporary or indefinite wait state caused by unfair scheduling priority.",
+                bullets: [
+                    "Deadlock processes are completely stuck and cannot recover without intervention.",
+                    "Starving processes are ready to run but are bypassed by the scheduler in favor of higher priority tasks."
+                ]
+            },
+            {
+                id: 78, sec: "sec4",
+                q: "What is deadlock prevention? How can each condition be prevented?",
+                a: "Deadlock prevention aims to design the system in a way that eliminates at least one of the four necessary Coffman conditions.",
+                bullets: [
+                    "Prevent Hold and Wait: Require processes to request all needed resources at once before executing.",
+                    "Prevent No Preemption: If a process cannot acquire a new resource, it must release all its currently held resources.",
+                    "Prevent Circular Wait: Enforce a strict ordering on how all resources must be requested."
+                ]
+            },
+            {
+                id: 79, sec: "sec4",
+                q: "What is deadlock avoidance?",
+                a: "Deadlock avoidance dynamically analyzes resource requests at runtime to ensure the system always remains in a safe state.",
+                bullets: [
+                    "Requires the OS to have prior knowledge of the maximum resources a process can request."
+                ]
+            },
+            {
+                id: 80, sec: "sec4",
+                q: "What is the Banker's Algorithm?",
+                a: "The Banker's Algorithm is a resource allocation and deadlock avoidance algorithm used by the OS to verify if a resource request can be safely granted without risking an unsafe state.",
+                matlab: "Yeh check karta hai ki agar request accept kar li jaye, toh kya hamare paas baaki processes ke max claims ko satisfy karne ke liye enough resources bachenge.",
+                tip: "Make sure you can calculate Allocation, Max, and Available matrices for interviews!"
+            },
+            {
+                id: 81, sec: "sec4",
+                q: "What is a safe state and unsafe state in Banker's Algorithm?",
+                a: "A safe state exists if there is an execution sequence that allows all processes to run and complete; an unsafe state does not guarantee this, and could lead to a deadlock.",
+                remember: "An unsafe state is not a deadlock yet, but it has the potential to slide into one if resource demands spike."
+            },
+            {
+                id: 82, sec: "sec4",
+                q: "What is the Resource Allocation Graph (RAG)?",
+                a: "A directed graph showing the current allocation state of resources and requesting processes in a system.",
+                bullets: [
+                    "Vertices represent Processes (circles) and Resources (rectangles).",
+                    "Edges represent requests (process to resource) or allocations (resource to process)."
+                ],
+                diagram: "deadlock_rag"
+            },
+            {
+                id: 83, sec: "sec4",
+                q: "How can you detect a deadlock using RAG?",
+                a: "If the RAG contains a cycle, a deadlock is present (or highly likely, depending on resource instance counts).",
+                bullets: [
+                    "For single-instance resources: A cycle in the graph guarantees a deadlock.",
+                    "For multi-instance resources: A cycle indicates a potential deadlock, but not a guaranteed one."
+                ]
+            },
+            {
+                id: 84, sec: "sec4",
+                q: "What is deadlock detection?",
+                a: "Deadlock detection is when the OS periodically runs diagnostic algorithms (like cycle detection) to identify deadlocked processes after they have occurred."
+            },
+            {
+                id: 85, sec: "sec4",
+                q: "What is deadlock recovery? What are the methods?",
+                a: "Once a deadlock is detected, the OS can recover using two main methods.",
+                bullets: [
+                    "Process Termination: Abort all deadlocked processes, or kill them one-by-one until the dependency cycle is broken.",
+                    "Resource Preemption: Forcefully reclaim a resource from a process and assign it to another, rolling back the preempted process's state."
+                ]
+            },
+            {
+                id: 86, sec: "sec4",
+                q: "What is the difference between deadlock prevention and deadlock avoidance?",
+                a: "Prevention uses static design rules to block the necessary conditions for deadlock. Avoidance uses dynamic runtime analysis to steer clear of unsafe states."
+            },
+            {
+                id: 87, sec: "sec4",
+                q: "Can deadlock occur with a single process? Why or why not?",
+                a: "No, a single process cannot enter a deadlock because it does not have circular dependencies with other entities over shared resources."
+            },
+            {
+                id: 88, sec: "sec4",
+                q: "What is a livelock? How is it different from deadlock?",
+                a: "Livelock is a state where processes continuously change their active states in response to each other, but make zero forward progress.",
+                eg: "Two people trying to pass each other in a narrow hallway, both repeatedly stepping to the same side at the same time."
+            },
+
+            // SECTION 5: Memory Management (89-123)
+            {
+                id: 89, sec: "sec5",
+                q: "What is memory management in OS?",
+                a: "Memory management is organizing, tracking, and allocating primary memory (RAM) to active system processes.",
+                matlab: "Ensures RAM allocations are used efficiently, prevents processes from overwriting each other's memory spaces, and handles address translations.",
+                diagram: "paging"
+            },
+            {
+                id: 90, sec: "sec5", top20: true,
+                q: "What is the difference between logical address and physical address?",
+                a: "Logical address is generated by the CPU during program execution, while Physical address is the actual hardware address location in the RAM chips.",
+                bullets: [
+                    "Logical addresses are virtual and mapped by the MMU.",
+                    "Physical addresses are loaded directly into the memory bus pins."
+                ]
+            },
+            {
+                id: 91, sec: "sec5",
+                q: "What is the Memory Management Unit (MMU)?",
+                a: "A hardware device that translates virtual/logical addresses generated by the CPU into physical RAM addresses in real-time.",
+                diagram: "paging"
+            },
+            {
+                id: 92, sec: "sec5",
+                q: "What is address binding?",
+                a: "Mapping logical instructions and program variables to actual physical locations in memory.",
+                bullets: [
+                    "Can occur at Compile time (static addresses), Load time (addresses assigned when loading into RAM), or Execution time (dynamic address shifts)."
+                ]
+            },
+            {
+                id: 93, sec: "sec5",
+                q: "What is swapping in memory management?",
+                a: "Temporarily moving an idle process out of primary memory (RAM) to secondary storage (swap disk), and restoring it later when needed.",
+                remember: "Helps free up immediate RAM buffer space for high-priority processes."
+            },
+            {
+                id: 94, sec: "sec5",
+                q: "What is contiguous memory allocation?",
+                a: "Each process is allocated a single, continuous block of physical memory space.",
+                bullets: [
+                    "Simple to implement, but can lead to severe fragmentation issues."
+                ]
+            },
+            {
+                id: 95, sec: "sec5",
+                q: "What are fixed and variable partitioning?",
+                a: "Techniques for dividing up physical memory.",
+                bullets: [
+                    "Fixed Partitioning: Memory is divided into fixed, pre-allocated slots. Can cause internal fragmentation.",
+                    "Variable Partitioning: Slots are created dynamically based on the exact size requested by a process. Can cause external fragmentation."
+                ]
+            },
+            {
+                id: 96, sec: "sec5", top20: true,
+                q: "What is internal fragmentation?",
+                a: "Internal fragmentation is wasted memory space within a pre-allocated partition that has been assigned to a process.",
+                matlab: "Socho ek process ko 18KB memory chahiye aur humne use 20KB ka fixed block assign kiya. Bacha hua 2KB unusable ho jayega, jise internal fragmentation kehte hain."
+            },
+            {
+                id: 97, sec: "sec5", top20: true,
+                q: "What is external fragmentation?",
+                a: "External fragmentation is when total free memory space exists to satisfy a request, but cannot be used because it is split across small, non-contiguous blocks.",
+                eg: "If you have two free blocks of 5KB separated by an active process, you cannot allocate a new 10KB request even though 10KB of total space is free."
+            },
+            {
+                id: 98, sec: "sec5",
+                q: "How is compaction used to solve external fragmentation?",
+                a: "Compaction shifts all active memory blocks together to one end of the physical memory, consolidating all smaller free slots into a single large block."
+            },
+            {
+                id: 99, sec: "sec5", top20: true,
+                q: "What is paging in operating systems?",
+                a: "Paging is a non-contiguous memory management technique where logical memory is divided into fixed-size blocks called pages, and physical memory is split into identical blocks called frames.",
+                matlab: "Paging allows a process's memory to be scattered across different locations in physical RAM, completely eliminating external fragmentation.",
+                diagram: "paging"
+            },
+            {
+                id: 100, sec: "sec5",
+                q: "What is a page and a frame?",
+                a: "Pages are the fixed-size logical partitions of virtual memory; Frames are the identical physical partitions of primary RAM.",
+                remember: "The size of a virtual page must be exactly equal to the size of a physical frame."
+            },
+            {
+                id: 101, sec: "sec5", top20: true,
+                q: "What is a page table?",
+                a: "A page table is a data structure kept in RAM by the OS that maps the virtual pages of a process to their corresponding physical frames.",
+                diagram: "paging"
+            },
+            {
+                id: 102, sec: "sec5",
+                q: "How does paging eliminate external fragmentation?",
+                a: "Because any free physical frame in RAM can be allocated to any logical page of a process, meaning there is no requirement for contiguous physical allocation."
+            },
+            {
+                id: 103, sec: "sec5", top20: true,
+                q: "What is a page fault?",
+                a: "A page fault is an interrupt triggered by the hardware MMU when a running process attempts to access a page that is not currently loaded into physical RAM.",
+                matlab: "Iska matlab page physical RAM me nahi hai, balki virtual storage swap memory disk par store hai.",
+                mistake: "Do not confuse a page fault with a crash; it is a normal recovery cycle used to pull needed pages from disk."
+            },
+            {
+                id: 104, sec: "sec5",
+                q: "What happens when a page fault occurs?",
+                a: "The OS halts the executing thread and retrieves the missing page from secondary storage.",
+                bullets: [
+                    "Trap to OS core registers interrupt.",
+                    "Locate the missing page on the swap disk.",
+                    "Find a free physical frame in RAM and read the page into it.",
+                    "Update the process's page table map.",
+                    "Resume the halted instruction thread."
+                ]
+            },
+            {
+                id: 105, sec: "sec5",
+                q: "What is segmentation?",
+                a: "Segmentation is a memory management technique that divides program memory into logical segments based on user perspective (e.g., Code segment, Stack, Heap, Library routines).",
+                bullets: [
+                    "Segments can have variable sizes."
+                ]
+            },
+            {
+                id: 106, sec: "sec5", top20: true,
+                q: "What is the difference between paging and segmentation?",
+                a: "Paging divides memory into fixed-size, hardware-centric blocks; Segmentation divides memory into variable-size, user-centric blocks.",
+                bullets: [
+                    "Paging is transparent to the programmer. Segmentation is visible.",
+                    "Paging eliminates external fragmentation. Segmentation suffers from it."
+                ]
+            },
+            {
+                id: 107, sec: "sec5",
+                q: "What is a Translation Lookaside Buffer (TLB)?",
+                a: "A hardware cache on the CPU that stores recent page-to-frame address mappings to speed up memory address translation.",
+                bullets: [
+                    "Saves the system from having to perform double RAM accesses (one to read the page table, and one to read the actual data)."
+                ]
+            },
+            {
+                id: 108, sec: "sec5",
+                q: "What is a TLB hit and TLB miss?",
+                a: "A TLB hit occurs when the requested page mapping is found in the TLB cache; a TLB miss occurs when it is not, requiring a slower lookup in the physical page table.",
+                remember: "A high TLB hit ratio is critical for maintaining fast CPU execution speeds."
+            },
+            {
+                id: 109, sec: "sec5",
+                q: "What is the effective memory access time with TLB?",
+                a: "A weighted average calculation based on TLB hit ratio, cache speed, and physical RAM access speed."
+            },
+            {
+                id: 110, sec: "sec5",
+                q: "What is inverted page table?",
+                a: "Instead of maintaining a separate page table for each process, an inverted page table maintains a single, system-wide table indexed by frame number.",
+                bullets: [
+                    "Saves significant physical memory by tracking actual physical frames rather than virtual pages."
+                ]
+            },
+            {
+                id: 111, sec: "sec5",
+                q: "What is multi-level paging?",
+                a: "Dividing a large page table into multiple smaller tables to avoid storing a massive, contiguous block of page table memory in RAM.",
+                bullets: [
+                    "Commonly used in 64-bit systems to manage vast virtual address spaces."
+                ]
+            },
+            {
+                id: 112, sec: "sec5", top20: true,
+                q: "What is virtual memory?",
+                a: "Virtual memory is a technique that allows programs to execute even if their total memory footprint is larger than the available physical RAM.",
+                matlab: "Yeh programmer ko ek massive, continuous memory space ka illusion deta hai, jabki physical data segmented hokar secondary disk and RAM me split rehta hai.",
+                diagram: "paging"
+            },
+            {
+                id: 113, sec: "sec5",
+                q: "Why is virtual memory needed?",
+                a: "To run large programs, increase the degree of multiprogramming, and protect process memory spaces from interfering with each other."
+            },
+            {
+                id: 114, sec: "sec5",
+                q: "What is demand paging?",
+                a: "Pages are loaded into physical RAM only when they are actively requested by the CPU during program execution.",
+                bullets: [
+                    "Reduces unnecessary disk reads and frees up RAM for active processes."
+                ]
+            },
+            {
+                id: 115, sec: "sec5", top20: true,
+                q: "What is a page replacement algorithm?",
+                a: "The logic used by the OS to decide which physical page to swap out of RAM when a page fault occurs and no free frames are available.",
+                bullets: [
+                    "FIFO (First In First Out)",
+                    "LRU (Least Recently Used)",
+                    "Optimal Page Replacement"
+                ]
+            },
+            {
+                id: 116, sec: "sec5", top20: true,
+                q: "Explain FIFO page replacement algorithm.",
+                a: "Wipes out the oldest page in memory first, regardless of how often it is being accessed.",
+                bullets: [
+                    "Simple to implement, but can suffer from Belady's Anomaly."
+                ]
+            },
+            {
+                id: 117, sec: "sec5",
+                q: "What is Belady's Anomaly?",
+                a: "Belady's Anomaly is when allocating more physical frames to a process paradoxically increases the number of page faults it experiences.",
+                bullets: [
+                    "Commonly seen in FIFO page replacement algorithms."
+                ]
+            },
+            {
+                id: 118, sec: "sec5", top20: true,
+                q: "Explain LRU (Least Recently Used) page replacement.",
+                a: "Replaces the physical page in memory that has not been accessed for the longest duration of time.",
+                bullets: [
+                    "Highly efficient, and does not suffer from Belady's Anomaly."
+                ],
+                tip: "Often requested to be solved on paper during junior interviews. Keep a practice example handy!"
+            },
+            {
+                id: 119, sec: "sec5",
+                q: "Explain Optimal page replacement algorithm.",
+                a: "Replaces the page that will not be used for the longest period of time in the future.",
+                bullets: [
+                    "Yields the absolute minimum page fault count.",
+                    "Impossible to implement in practice because it requires predicting the future execution path of a process."
+                ]
+            },
+            {
+                id: 120, sec: "sec5", top20: true,
+                q: "What is thrashing?",
+                a: "Thrashing is a performance-destroying state where a system spends more time page-faulting and swapping pages in and out of disk than executing actual instructions.",
+                matlab: "Jab processes ke paas globally enough memory pages nahi hote, toh wo continuously page fault trigger karte hain. Isse CPU utilization zero ho jata hai kyunki CPU hamesha disk swap operations ka wait karta rehta hai."
+            },
+            {
+                id: 121, sec: "sec5",
+                q: "How can thrashing be prevented?",
+                a: "By allocating the minimum required page count to each process using working-set models or local page replacement algorithms."
+            },
+            {
+                id: 122, sec: "sec5",
+                q: "What is the working set model?",
+                a: "An algorithm that tracks a process's active page set over a sliding window of time, ensuring these critical pages remain loaded in RAM to prevent page faults."
+            },
+            {
+                id: 123, sec: "sec5",
+                q: "What is the difference between page fault and segmentation fault?",
+                a: "Page fault is a normal OS recovery event triggered when a page is on disk instead of RAM. Segmentation fault is a memory access violation crash triggered when a program attempts to access an unauthorized memory address space."
+            },
+
+            // SECTION 6: File Systems (124-138)
+            {
+                id: 124, sec: "sec6",
+                q: "What is a file system?",
+                a: "A file system is the logical structure and set of rules used by the OS to organize, store, name, and access files on secondary storage.",
+                eg: "FAT32, NTFS, ext4 configurations."
+            },
+            {
+                id: 125, sec: "sec6",
+                q: "What are file attributes?",
+                a: "Metadata stored alongside file content (e.g., Name, Identifier, Type, Size, Creation Timestamp, Read/Write permissions)."
+            },
+            {
+                id: 126, sec: "sec6",
+                q: "What are the different file access methods?",
+                a: "Standard file access protocols: Sequential Access (reading bytes sequentially in order) and Direct/Random Access (jumping directly to any byte index)."
+            },
+            {
+                id: 127, sec: "sec6",
+                q: "What is sequential access vs direct access?",
+                a: "Sequential access reads data in order from start to finish (like a cassette tape); direct access allows jumping to any data block instantly (like an audio CD)."
+            },
+            {
+                id: 128, sec: "sec6",
+                q: "What is a directory in file systems?",
+                a: "A system file that holds catalog mapping references to child files and subdirectories, helping organize storage structurally."
+            },
+            {
+                id: 129, sec: "sec6",
+                q: "What are single-level, two-level, and hierarchical directory structures?",
+                a: "Single-level stores all files in a single shared directory; Two-level splits directories by user profiles; Hierarchical allows users to create nested subdirectories in a tree structure."
+            },
+            {
+                id: 130, sec: "sec6",
+                q: "What is file allocation?",
+                a: "The method used to assign physical disk sectors to files (Contiguous, Linked, or Indexed Allocation)."
+            },
+            {
+                id: 131, sec: "sec6",
+                q: "Explain contiguous file allocation.",
+                a: "Files are stored in continuous physical disk sectors.",
+                bullets: [
+                    "Fastest read speeds.",
+                    "Suffers from severe external fragmentation as files are deleted and modified."
+                ]
+            },
+            {
+                id: 132, sec: "sec6",
+                q: "Explain linked file allocation.",
+                a: "Files are stored as a linked list of disk sectors, where each sector contains a pointer to the next block.",
+                bullets: [
+                    "No external fragmentation.",
+                    "Slower read speeds, as files cannot be accessed randomly."
+                ]
+            },
+            {
+                id: 133, sec: "sec6",
+                q: "Explain indexed file allocation.",
+                a: "An index block is created for each file containing a list of all its physical disk sector pointers.",
+                bullets: [
+                    "Supports both random and sequential access.",
+                    "Wastes an entire disk block for indexing, even for tiny files."
+                ]
+            },
+            {
+                id: 134, sec: "sec6",
+                q: "What is the File Allocation Table (FAT)?",
+                a: "A file system architecture that uses a central lookup table on disk to map the linked list of file sectors."
+            },
+            {
+                id: 135, sec: "sec6",
+                q: "What is an inode?",
+                a: "An index node (inode) is a UNIX data structure that stores all metadata about a file (permissions, size, owners) except its actual name and raw content."
+            },
+            {
+                id: 136, sec: "sec6",
+                q: "What is the difference between hard link and soft link?",
+                a: "A hard link points directly to the underlying physical inode of a file; a soft link (symlink) is a shortcut file that points to the file path name.",
+                bullets: [
+                    "Deleting the original file breaks a soft link, but a hard link remains functional as long as at least one link to the inode exists."
+                ]
+            },
+            {
+                id: 137, sec: "sec6",
+                q: "What is free space management?",
+                a: "The method used by the OS to track unallocated disk sectors (e.g., using Bitmaps or Linked Lists of free blocks)."
+            },
+            {
+                id: 138, sec: "sec6",
+                q: "What is disk scheduling?",
+                a: "Optimizing the sequence of physical disk I/O requests to reduce head movement time.",
+                diagram: "table"
+            },
+
+            // SECTION 7: Disk Scheduling (139-146)
+            {
+                id: 139, sec: "sec7",
+                q: "What is seek time, rotational latency, and data transfer time?",
+                a: "The components of physical disk access delay.",
+                bullets: [
+                    "Seek Time: The time taken to physically position the read/write head over the target track.",
+                    "Rotational Latency: The time taken for the target sector to rotate under the read/write head.",
+                    "Data Transfer Time: The time taken to read or write the actual data bytes to the disk surface."
+                ]
+            },
+            {
+                id: 140, sec: "sec7",
+                q: "Explain FCFS disk scheduling algorithm.",
+                a: "Services disk requests in the exact order they arrive.",
+                bullets: [
+                    "Fair and simple, but results in high head movement (seek time)."
+                ]
+            },
+            {
+                id: 141, sec: "sec7",
+                q: "Explain SSTF (Shortest Seek Time First) disk scheduling.",
+                a: "Selects the disk request closest to the current head position to minimize head movement.",
+                bullets: [
+                    "Reduces seek times, but can cause starvation for requests located far from the current head position."
+                ]
+            },
+            {
+                id: 142, sec: "sec7",
+                q: "What is the drawback of SSTF?",
+                a: "Can cause severe starvation for edge-of-disk requests if new requests keep arriving near the center of the disk."
+            },
+            {
+                id: 143, sec: "sec7",
+                q: "Explain SCAN disk scheduling algorithm.",
+                a: "The disk head moves continuously back and forth from one end of the disk to the other, servicing requests along the way (also called the Elevator Algorithm)."
+            },
+            {
+                id: 144, sec: "sec7",
+                q: "Explain C-SCAN disk scheduling algorithm.",
+                a: "A modified version of SCAN where the head services requests in one direction only; once it reaches the end, it returns to the start without servicing requests on the way back."
+            },
+            {
+                id: 145, sec: "sec7",
+                q: "Explain LOOK and C-LOOK algorithms.",
+                a: "Optimized versions of SCAN/C-SCAN where the head reverses direction immediately after servicing the last request in that direction, instead of traveling all the way to the physical edge of the disk."
+            },
+            {
+                id: 146, sec: "sec7",
+                q: "Which disk scheduling algorithm is most efficient?",
+                a: "SSTF is highly efficient for light workloads, but SCAN/LOOK variants are preferred for heavy, concurrent disk access scenarios."
+            },
+
+            // SECTION 8: Comparisons and Trade-offs (147-160)
+            {
+                id: 147, sec: "sec8", top20: true,
+                q: "Process vs Thread – when to use which?",
+                a: "Use Processes when absolute isolation and security are required; use Threads when speed and lightweight concurrency are prioritized.",
+                bullets: [
+                    "Processes: Ideal for separate independent apps (like running Chrome and Spotify).",
+                    "Threads: Ideal for closely related tasks within an app (like background saving while editing a document)."
+                ]
+            },
+            {
+                id: 148, sec: "sec8",
+                q: "Paging vs Segmentation – which is better and why?",
+                a: "Paging is physically superior because it eliminates external fragmentation; Segmentation is logically better as it aligns with user code views. Modern systems often use a hybrid approach: Paged Segmentation."
+            },
+            {
+                id: 149, sec: "sec8", top20: true,
+                q: "Mutex vs Semaphore – key differences?",
+                a: "Mutex focuses on strict thread ownership and binary locking; Semaphore focuses on signaling and managing resources pools.",
+                bullets: [
+                    "Use Mutex to secure a critical section code block.",
+                    "Use Semaphore to manage a pool of available connections or printer queues."
+                ]
+            },
+            {
+                id: 150, sec: "sec8",
+                q: "Preemptive vs Non-preemptive scheduling – trade-offs?",
+                a: "Preemptive scheduling provides higher responsiveness for interactive systems, but incurs high context-switching overhead. Non-preemptive is simpler and faster for batch computing, but can cause starvation."
+            },
+            {
+                id: 151, sec: "sec8",
+                q: "FCFS vs SJF vs Round Robin – which to choose when?",
+                a: "Use FCFS for simple batch processing; SJF for optimal average waiting times under known workloads; Round Robin for time-sharing interactive user environments."
+            },
+            {
+                id: 152, sec: "sec8",
+                q: "Internal vs External fragmentation – which is worse?",
+                a: "External fragmentation is typically worse because it can leave large amounts of memory unusable, though it can be mitigated using paging or compaction."
+            },
+            {
+                id: 153, sec: "sec8",
+                q: "Deadlock prevention vs Deadlock avoidance – which is practical?",
+                a: "Avoidance is theoretically elegant but hard to implement due to unpredictable future claims; Prevention using static design rules is much more common in production environments."
+            },
+            {
+                id: 154, sec: "sec8",
+                q: "Monolithic kernel vs Microkernel – differences?",
+                a: "Monolithic kernels pack all services into a single kernel-space address (extremely fast but prone to crashes); Microkernels move most services to user-space (very stable but slower due to message passing)."
+            },
+            {
+                id: 155, sec: "sec8",
+                q: "Hard link vs Soft link – when to use which?",
+                a: "Use hard links to keep access to a file even if the original name is deleted; use soft links for directories and paths across different disk volumes."
+            },
+            {
+                id: 156, sec: "sec8",
+                q: "Contiguous vs Linked vs Indexed allocation – trade-offs?",
+                a: "Contiguous is best for sequential read speed; Linked is best for dynamic growing files without external fragmentation; Indexed is the gold standard for supporting both random and sequential access."
+            },
+            {
+                id: 157, sec: "sec8",
+                q: "User-level threads vs Kernel-level threads – pros and cons?",
+                a: "User-level threads are ultra-fast to create and manage but can block the whole process on I/O; Kernel-level threads are heavier but support true multi-processing and non-blocking operations."
+            },
+            {
+                id: 158, sec: "sec8",
+                q: "Virtual memory vs Physical memory – why virtual memory?",
+                a: "Virtual memory decouples software execution space from physical hardware constraints, enabling the execution of massive programs on systems with limited physical RAM."
+            },
+            {
+                id: 159, sec: "sec8",
+                q: "LRU vs FIFO vs Optimal – which is best for page replacement?",
+                a: "Optimal is the theoretical best; LRU is the best practical implementation because it leverages the temporal locality of programs; FIFO should generally be avoided."
+            },
+            {
+                id: 160, sec: "sec8",
+                q: "Bounded buffer vs Unbounded buffer in Producer-Consumer?",
+                a: "Bounded buffers have a fixed capacity limit (realistic, requiring producer blocking logic); Unbounded buffers have unlimited capacity (theoretical, never blocking the producer)."
+            },
+
+            // SECTION 9: Practical and Scenario-Based (161-174)
+            {
+                id: 161, sec: "sec9",
+                q: "A process is stuck and not responding. What could be the reasons?",
+                a: "Could be stuck in an infinite CPU calculation loop, blocked waiting on a resource lock (Deadlock), or starved by the CPU scheduler."
+            },
+            {
+                id: 162, sec: "sec9",
+                q: "How would you detect if a system is thrashing?",
+                a: "Look for high disk read/write activity coupled with near-zero CPU utilization.",
+                bullets: [
+                    "Run system resource diagnostics: if CPU idle time is high but disk queue length is saturated, the system is thrashing."
+                ]
+            },
+            {
+                id: 163, sec: "sec9",
+                q: "If page faults are increasing rapidly, what would you check?",
+                a: "Check if physical RAM is fully saturated, if the working set size of active processes has spiked, or if the current page replacement algorithm is suffering from an anomaly."
+            },
+            {
+                id: 164, sec: "sec9",
+                q: "How would you identify a deadlock in a running system?",
+                a: "Check for threads that are permanently stuck in block/wait states while holding other locks, or look for resource cycle dependencies using OS diagnostics."
+            },
+            {
+                id: 165, sec: "sec9",
+                q: "A system has become very slow. What OS-level issues could cause this?",
+                a: "Could be caused by low physical memory leading to thrashing, excessive context switching from too many active threads, or priority inversion."
+            },
+            {
+                id: 166, sec: "sec9",
+                q: "If multiple processes need to access shared data, how would you handle it?",
+                a: "By using shared memory regions paired with synchronization primitives like Mutex locks or Semaphores to secure critical sections."
+            },
+            {
+                id: 167, sec: "sec9",
+                q: "How would you choose a scheduling algorithm for an interactive system?",
+                a: "Round Robin or Multi-level Feedback Queue are ideal because they prioritize fast response times and guarantee fair share CPU allocation."
+            },
+            {
+                id: 168, sec: "sec9",
+                q: "If external fragmentation is causing issues, what solutions would you suggest?",
+                a: "Migrate the system memory layout to use Paging instead of contiguous partitions, or trigger compacting sweeps."
+            },
+            {
+                id: 169, sec: "sec9",
+                q: "A process is consuming 100% CPU. Is this always bad? Explain.",
+                a: "Not necessarily; a heavy scientific computation, video compilation, or rendering job legitimately requires 100% of available CPU cores."
+            },
+            {
+                id: 170, sec: "sec9",
+                q: "How does the OS handle a stack overflow?",
+                a: "It triggers a page protection fault interrupt because the stack pointer has exceeded its allocated boundary, instantly terminating the offending process."
+            },
+            {
+                id: 171, sec: "sec9",
+                q: "What happens if a process tries to access memory it doesn't own?",
+                a: "The MMU detects a boundary violation and triggers an interrupt, prompting the OS to terminate the process with a segmentation fault."
+            },
+            {
+                id: 172, sec: "sec9",
+                q: "Why do we need different CPU scheduling algorithms for different systems?",
+                a: "Because different environments have different optimization priorities (e.g., maximizing throughput in batch systems vs guaranteeing fast response times in interactive systems)."
+            },
+            {
+                id: 173, sec: "sec9", top20: true,
+                q: "If two threads are updating the same variable, what problems can occur?",
+                a: "A race condition can occur, leading to data corruption and inconsistent variables.",
+                remember: "Always secure shared variables using synchronization primitives."
+            },
+            {
+                id: 174, sec: "sec9",
+                q: "How would you implement a simple producer-consumer using pseudocode?",
+                a: "Use a buffer, locked by a mutex, and coordinated with counting semaphores representing empty and full slots.",
+                eg: "producer: wait(empty); wait(mutex); push(); signal(mutex); signal(full);"
+            },
+
+            // SECTION 10: Design and Architecture Basics (175-184)
+            {
+                id: 175, sec: "sec10",
+                q: "What are the components of an operating system architecture?",
+                a: "The architecture consists of hardware, the kernel core, system call interfaces, shell command parsers, and user applications.",
+                diagram: "mindmap"
+            },
+            {
+                id: 176, sec: "sec10",
+                q: "What is a monolithic kernel? Examples?",
+                a: "A kernel architecture where all OS services (scheduler, drivers, file systems) run within a single address space in kernel mode (e.g., Linux, Windows)."
+            },
+            {
+                id: 177, sec: "sec10",
+                q: "What is a microkernel? Examples?",
+                a: "A minimal kernel architecture that keeps only core components inside kernel mode, moving other services (drivers, file systems) to user space (e.g., L4, Mach)."
+            },
+            {
+                id: 178, sec: "sec10",
+                q: "What are the advantages of microkernel over monolithic kernel?",
+                a: "Microkernels are more stable, secure, and easier to extend; if a driver crashes, it does not bring down the entire system kernel.",
+                bullets: [
+                    "A crash in a user-space driver can be recovered automatically without rebooting."
+                ]
+            },
+            {
+                id: 179, sec: "sec10",
+                q: "What is a hybrid kernel?",
+                a: "An architecture that combines the speed of monolithic kernels with the clean logical structure of microkernels (e.g., macOS kernel)."
+            },
+            {
+                id: 180, sec: "sec10",
+                q: "What is layered architecture in OS design?",
+                a: "The OS is organized into a hierarchy of layers, where each layer is built on top of the layer below it, improving modularity."
+            },
+            {
+                id: 181, sec: "sec10",
+                q: "How does the OS ensure protection between processes?",
+                a: "By using hardware base and limit registers to restrict each process to its authorized memory space."
+            },
+            {
+                id: 182, sec: "sec10",
+                q: "What is the role of the scheduler in OS design?",
+                a: "To distribute available CPU cycles across ready processes in a way that maximizes overall system throughput and responsiveness."
+            },
+            {
+                id: 183, sec: "sec10",
+                q: "How does virtual memory help in running programs larger than physical memory?",
+                a: "By loading only the active program pages into RAM, leaving the rest on secondary swap storage until needed."
+            },
+            {
+                id: 184, sec: "sec10",
+                q: "What is the role of DMA (Direct Memory Access) in OS?",
+                a: "Allows high-speed hardware peripherals to transfer blocks of data directly to RAM without involving the CPU, saving critical processing cycles."
+            },
+
+            // SECTION 11: Rapid Fire (185-210)
+            { id: 185, sec: "sec11", top20: true, q: "What does OS stand for?", a: "Operating System." },
+            { id: 186, sec: "sec11", q: "Name two examples of real-time operating systems.", a: "VxWorks, FreeRTOS." },
+            { id: 187, sec: "sec11", top20: true, q: "What is a PCB?", a: "Process Control Block." },
+            { id: 188, sec: "sec11", q: "What is a system call? Example?", a: "A interface between user programs and the kernel (e.g., `fork()`)." },
+            { id: 189, sec: "sec11", q: "What causes a context switch?", a: "Interrupts, multitasking time slice expiration, or blocking system calls." },
+            { id: 190, sec: "sec11", q: "What is the time quantum in Round Robin?", a: "A small, fixed slice of execution time allocated to a process." },
+            { id: 191, sec: "sec11", q: "What is a safe state?", a: "A state where the system can satisfy all resource requests without risking a deadlock." },
+            { id: 192, sec: "sec11", top20: true, q: "What is a page table used for?", a: "To map logical pages to physical frames." },
+            { id: 193, sec: "sec11", q: "What is TLB?", a: "Translation Lookaside Buffer (a cache for page table mappings)." },
+            { id: 194, sec: "sec11", top20: true, q: "What is thrashing?", a: "When a system spends more time page swapping than executing tasks." },
+            { id: 195, sec: "sec11", top20: true, q: "What is a critical section?", a: "A code block that reads or writes to shared resources." },
+            { id: 196, sec: "sec11", top20: true, q: "What does FIFO stand for?", a: "First In First Out." },
+            { id: 197, sec: "sec11", q: "What is a frame in memory?", a: "A fixed-size physical memory partition." },
+            { id: 198, sec: "sec11", q: "Name one disk scheduling algorithm.", a: "SSTF (Shortest Seek Time First)." },
+            { id: 199, sec: "sec11", q: "What is an inode?", a: "A metadata block that stores information about UNIX files." },
+            { id: 200, sec: "sec11", q: "What is fragmentation?", a: "Wasted memory space that occurs inside partitions." },
+            { id: 201, sec: "sec11", q: "What is the use of fork() system call?", a: "To create a new child process." },
+            { id: 202, sec: "sec11", q: "What is exec() system call?", a: "To replace the current process image with a new executable program." },
+            { id: 203, sec: "sec11", q: "What is wait() system call?", a: "Forces the parent process to wait for the child process to complete." },
+            { id: 204, sec: "sec11", top20: true, q: "What is deadlock?", a: "A freeze state involving circular resource dependencies." },
+            { id: 205, sec: "sec11", top20: true, q: "What is starvation?", a: "When low-priority processes are indefinitely bypassed by the scheduler." },
+            { id: 206, sec: "sec11", q: "What is aging?", a: "Gradually increasing a process's priority over time to prevent starvation." },
+            { id: 207, sec: "sec11", q: "What is spooling?", a: "Buffering data in intermediate storage so slow hardware peripherals can process it in their own time." },
+            { id: 208, sec: "sec11", q: "What is a bootstrap loader?", a: "A small startup program that loads the OS kernel into memory during bootup." },
+            { id: 209, sec: "sec11", q: "What is the purpose of MMU?", a: "Translates logical/virtual addresses to physical RAM addresses." },
+            { id: 210, sec: "sec11", q: "What is a semaphore?", a: "An integer-based lock mechanism used to manage process synchronization." },
+
+            // SECTION 12: Common Mistakes Questions (211-220)
+            {
+                id: 211, sec: "sec12",
+                q: "What is a common mistake when implementing mutex locks?",
+                a: "Forgetting to release the lock, causing all other waiting threads to block indefinitely."
+            },
+            {
+                id: 212, sec: "sec12",
+                q: "What happens if you forget to release a semaphore?",
+                a: "Causes resource leaks, as the unreleased resources remain blocked and unusable by other threads."
+            },
+            {
+                id: 213, sec: "sec12",
+                q: "Why is busy waiting considered a poor solution?",
+                a: "Because it keeps the CPU pinned at 100% load continuously checking a lock condition, wasting energy and execution cycles."
+            },
+            {
+                id: 214, sec: "sec12",
+                q: "What is a common cause of segmentation faults?",
+                a: "Attempting to dereference a null pointer, or writing data beyond allocated array bounds."
+            },
+            {
+                id: 215, sec: "sec12",
+                q: "What mistake can cause deadlock in resource allocation?",
+                a: "Requesting multiple locks in different orders across different threads."
+            },
+            {
+                id: 216, sec: "sec12",
+                q: "Why can priority scheduling lead to starvation?",
+                a: "Because incoming high-priority tasks can keep the CPU occupied indefinitely, leaving low-priority tasks stranded."
+            },
+            {
+                id: 217, sec: "sec12",
+                q: "What is a common mistake in implementing producer-consumer?",
+                a: "Forgetting to acquire the mutex lock before pushing or pulling items from the buffer."
+            },
+            {
+                id: 218, sec: "sec12",
+                q: "What happens if page size is too large or too small?",
+                a: "Too large causes severe internal fragmentation; too small results in massive, hard-to-manage page tables."
+            },
+            {
+                id: 219, sec: "sec12",
+                q: "What is the problem with using FCFS for interactive systems?",
+                a: "Causes high response times and stuttering user interfaces because small UI tasks get blocked behind heavy background tasks."
+            },
+            {
+                id: 220, sec: "sec12",
+                q: "Why should you avoid holding multiple locks at once?",
+                a: "Because it increases the risk of circular wait dependencies, raising the likelihood of a deadlock."
+            }
+        ];
+
+        // RENDER PIPELINE & FILTERS
+        let currentFilter = 'all';
+        const wrapper = document.getElementById('questions-wrapper');
+        const searchInput = document.getElementById('search');
+
+        function loadRevisionState() {
+            const masteredKeys = JSON.parse(localStorage.getItem('mastered_os_qs') || '[]');
+            masteredKeys.forEach(id => {
+                const el = document.getElementById(`chk-${id}`);
+                if (el) {
+                    el.checked = true;
+                    document.getElementById(`card-${id}`).style.opacity = '0.75';
+                }
+            });
+            updateProgressPercentage();
+        }
+
+        function updateProgressPercentage() {
+            const checkboxes = document.querySelectorAll('.checkbox-mastered');
+            const checked = Array.from(checkboxes).filter(c => c.checked).length;
+            const pct = checkboxes.length > 0 ? Math.round((checked / checkboxes.length) * 100) : 0;
+            document.getElementById('progress-pct').innerText = `${pct}%`;
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+        }
+
+        function toggleMastered(id) {
+            const card = document.getElementById(`card-${id}`);
+            const chk = document.getElementById(`chk-${id}`);
+            let masteredKeys = JSON.parse(localStorage.getItem('mastered_os_qs') || '[]');
+
+            if (chk.checked) {
+                card.style.opacity = '0.75';
+                if (!masteredKeys.includes(id)) masteredKeys.push(id);
+            } else {
+                card.style.opacity = '1';
+                masteredKeys = masteredKeys.filter(k => k !== id);
+            }
+            localStorage.setItem('mastered_os_qs', JSON.stringify(masteredKeys));
+            updateProgressPercentage();
+        }
+
+        function markAllMastered() {
+            const checkboxes = document.querySelectorAll('.checkbox-mastered');
+            const masteredKeys = [];
+            checkboxes.forEach(chk => {
+                chk.checked = true;
+                const id = parseInt(chk.id.split('-')[1]);
+                document.getElementById(`card-${id}`).style.opacity = '0.75';
+                masteredKeys.push(id);
+            });
+            localStorage.setItem('mastered_os_qs', JSON.stringify(masteredKeys));
+            updateProgressPercentage();
+        }
+
+        function getDiagramHTML(type) {
+            if (type === "process_states") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Process State Transitions</div>
+                    <svg viewBox="0 0 500 180" style="width:100%; height:auto;">
+                        <rect x="20" y="70" width="60" height="40" rx="8" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="35" y="95" font-family="Caveat" font-size="18">New</text>
+                        <path d="M 80,90 L 120,90" stroke="var(--pencil-gray)" stroke-width="2" />
+                        
+                        <rect x="120" y="70" width="70" height="40" rx="8" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="138" y="95" font-family="Caveat" font-size="18">Ready</text>
+                        <path d="M 190,80 L 250,80" stroke="var(--pencil-gray)" stroke-width="2" />
+                        
+                        <rect x="250" y="70" width="80" height="40" rx="8" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="268" y="95" font-family="Caveat" font-size="18">Running</text>
+                        <path d="M 250,100 L 190,100" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <path d="M 330,90 L 390,90" stroke="var(--pencil-gray)" stroke-width="2" />
+                        
+                        <rect x="390" y="70" width="90" height="40" rx="8" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="403" y="95" font-family="Caveat" font-size="16">Terminated</text>
+                        
+                        <rect x="180" y="130" width="80" height="35" rx="8" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="195" y="152" font-family="Caveat" font-size="16">Blocked</text>
+                        <path d="M 290,110 L 260,135" stroke="var(--pencil-gray)" stroke-dasharray="3,3" stroke-width="2" />
+                        <path d="M 180,145 L 140,110" stroke="var(--pencil-gray)" stroke-dasharray="3,3" stroke-width="2" />
+                    </svg>
+                </div>`;
+            }
+            if (type === "thread_vs_proc") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Thread Memory Allocation</div>
+                    <svg viewBox="0 0 500 160" style="width:100%; height:auto;">
+                        <rect x="10" y="10" width="480" height="140" rx="10" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="20" y="30" font-family="Schoolbell" font-size="16" fill="var(--red-marker)">Process Boundaries Space</text>
+                        
+                        <rect x="30" y="45" width="120" height="90" rx="5" fill="none" stroke="var(--pencil-gray)" stroke-width="2" stroke-dasharray="4,4" />
+                        <text x="45" y="80" font-family="Caveat" font-size="18">Shared Heap</text>
+                        <text x="45" y="110" font-family="Caveat" font-size="18">& Files Map</text>
+                        
+                        <rect x="180" y="45" width="130" height="90" rx="5" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="195" y="70" font-family="Caveat" font-size="18">Thread 1</text>
+                        <text x="195" y="100" font-family="Caveat" font-size="16" fill="var(--blue-pen)">- Stack A</text>
+                        <text x="195" y="120" font-family="Caveat" font-size="16" fill="var(--blue-pen)">- Registers</text>
+                        
+                        <rect x="330" y="45" width="130" height="90" rx="5" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="345" y="70" font-family="Caveat" font-size="18">Thread 2</text>
+                        <text x="345" y="100" font-family="Caveat" font-size="16" fill="var(--blue-pen)">- Stack B</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "paging") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: MMU Paging Translation</div>
+                    <svg viewBox="0 0 500 150" style="width:100%; height:auto;">
+                        <text x="10" y="30" font-family="Caveat" font-size="18" fill="var(--blue-pen)">CPU Virtual Page [p | d]</text>
+                        <rect x="10" y="45" width="140" height="40" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        
+                        <path d="M 150,65 L 210,65" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <rect x="210" y="30" width="110" height="80" rx="5" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="220" y="55" font-family="Caveat" font-size="18">Page Table</text>
+                        <text x="220" y="80" font-family="Caveat" font-size="16" fill="var(--red-marker)">p0 -> Frame 4</text>
+                        <text x="220" y="100" font-family="Caveat" font-size="16" fill="var(--red-marker)">p1 -> Frame 9</text>
+                        
+                        <path d="M 320,65 L 380,65" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <rect x="380" y="45" width="110" height="40" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="385" y="70" font-family="Caveat" font-size="18" fill="var(--blue-pen)">Physical RAM</text>
+                    </svg>
+                </div>`;
+            }
+            if (type === "deadlock_rag") {
+                return `
+                <div class="sketch-diagram">
+                    <div style="text-align:center; font-weight:bold; color:var(--red-marker); margin-bottom:5px;">Sketch: Circular Resource Loop (RAG)</div>
+                    <svg viewBox="0 0 400 160" style="width:100%; height:auto;">
+                        <circle cx="80" cy="80" r="25" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="68" y="85" font-family="Caveat" font-size="20">Proc A</text>
+                        
+                        <circle cx="320" cy="80" r="25" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="308" y="85" font-family="Caveat" font-size="20">Proc B</text>
+                        
+                        <rect x="180" y="15" width="40" height="40" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="188" y="40" font-family="Caveat" font-size="18">Res 1</text>
+                        
+                        <rect x="180" y="105" width="40" height="40" fill="none" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="188" y="130" font-family="Caveat" font-size="18">Res 2</text>
+                        
+                        <!-- Arrows -->
+                        <path d="M 105,70 L 180,45" stroke="var(--red-marker)" stroke-width="2" marker-end="url(#arrow)" />
+                        <path d="M 180,35 L 105,60" stroke="var(--blue-pen)" stroke-width="1.5" />
+                        
+                        <path d="M 220,125 L 295,100" stroke="var(--red-marker)" stroke-width="2" />
+                        <path d="M 295,90 L 220,115" stroke="var(--blue-pen)" stroke-width="1.5" />
+                    </svg>
+                </div>`;
+            }
+            if (type === "table") {
+                return `
+                <div class="sketch-diagram">
+                    <table class="sketch-table">
+                        <thead>
+                            <tr>
+                                <th>Comparison metric</th>
+                                <th>System Software</th>
+                                <th>Application Software</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Purpose</td>
+                                <td>Direct platform manage krna</td>
+                                <td>User specific problems solve krna</td>
+                            </tr>
+                            <tr>
+                                <td>Execution</td>
+                                <td>Background automatically run krta h</td>
+                                <td>User interaction and request par active</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>`;
+            }
+            if (type === "mindmap") {
+                return `
+                <div class="sketch-diagram">
+                    <svg viewBox="0 0 400 150" style="width:100%; height:auto;">
+                        <rect x="150" y="10" width="100" height="30" rx="5" fill="#fef08a" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="175" y="32" font-family="Caveat" font-size="20">OS Kernel Core</text>
+                        <path d="M 150,25 L 80,60" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <path d="M 200,40 L 200,80" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <path d="M 250,25 L 320,60" stroke="var(--pencil-gray)" stroke-width="2" />
+                        <text x="40" y="80" font-family="Caveat" font-size="18" fill="var(--red-marker)">Monolithic</text>
+                        <text x="170" y="100" font-family="Caveat" font-size="18" fill="var(--blue-pen)">Microkernel</text>
+                        <text x="300" y="80" font-family="Caveat" font-size="18" fill="var(--red-marker)">Hybrid</text>
+                    </svg>
+                </div>`;
+            }
+            return '';
+        }
+
+        function renderQuestions(items) {
+            wrapper.innerHTML = '';
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `card-${item.id}`;
+
+                let stampHTML = item.top20 ? `<span class="stamp-star">⭐ Asked in Interviews</span>` : '';
+                let diagramHTML = item.diagram ? getDiagramHTML(item.diagram) : '';
+                
+                let bulletsHTML = '';
+                if (item.bullets && item.bullets.length > 0) {
+                    bulletsHTML = `<ul style="margin-left: 25px; margin-bottom: 10px; list-style-type: square;">`;
+                    item.bullets.forEach(b => {
+                        bulletsHTML += `<li>${b}</li>`;
+                    });
+                    bulletsHTML += `</ul>`;
+                }
+
+                let calloutHTML = '';
+                if (item.tip) {
+                    calloutHTML += `<div class="callout-sticky">💡 <strong>Interview Tip:</strong> ${item.tip}</div>`;
+                }
+                if (item.remember) {
+                    calloutHTML += `<div class="callout-sticky callout-remember">🔖 <strong>Remember This:</strong> ${item.remember}</div>`;
+                }
+                if (item.mistake) {
+                    calloutHTML += `<div class="callout-sticky callout-mistake">❌ <strong>Common Mistake:</strong> ${item.mistake}</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="q-header">
+                        <input type="checkbox" class="checkbox-mastered" id="chk-${item.id}" onchange="toggleMastered(${item.id})">
+                        <span class="q-num">${index + 1}</span>
+                        <h3 class="handwritten-red" style="display:inline; vertical-align:middle; cursor:pointer;" onclick="toggleCheck(${item.id})">${item.q}</h3>
+                        ${stampHTML}
+                    </div>
+                    <div class="handwritten-blue" style="margin-left: 40px; margin-top: 5px;">
+                        <p style="margin-bottom: 8px;"><span class="highlight">${item.a}</span></p>
+                        ${item.matlab ? `<p style="margin-bottom:8px; font-style:italic;"><strong>Matlab yeh hai ki:</strong> ${item.matlab}</p>` : ''}
+                        ${item.eg ? `<p style="margin-bottom:8px; font-family:'Schoolbell', cursive; color:#475569;"><strong>Analogy/Example:</strong> <code>${item.eg}</code></p>` : ''}
+                        ${bulletsHTML}
+                        ${diagramHTML}
+                        ${calloutHTML}
+                    </div>
+                `;
+                wrapper.appendChild(card);
+            });
+            loadRevisionState();
+        }
+
+        function toggleCheck(id) {
+            const chk = document.getElementById(`chk-${id}`);
+            if (chk) {
+                chk.checked = !chk.checked;
+                toggleMastered(id);
+            }
+        }
+
+        function filterSection(section) {
+            currentFilter = section;
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Highlight current menu button
+            const activeBtn = Array.from(document.querySelectorAll('.nav-btn')).find(b => {
+                if (section === 'all' && b.innerText.includes('Complete')) return true;
+                if (section === 'top20' && b.innerText.includes('Top 20')) return true;
+                if (section === 'sec1' && b.innerText.includes('Section 1')) return true;
+                if (section === 'sec2' && b.innerText.includes('Section 2')) return true;
+                if (section === 'sec3' && b.innerText.includes('Section 3')) return true;
+                if (section === 'sec4' && b.innerText.includes('Section 4')) return true;
+                if (section === 'sec5' && b.innerText.includes('Section 5')) return true;
+                if (section === 'sec6' && b.innerText.includes('Section 6')) return true;
+                if (section === 'sec7' && b.innerText.includes('Section 7')) return true;
+                if (section === 'sec8' && b.innerText.includes('Section 8')) return true;
+                if (section === 'sec9' && b.innerText.includes('Section 9')) return true;
+                if (section === 'sec10' && b.innerText.includes('Section 10')) return true;
+                if (section === 'sec11' && b.innerText.includes('Section 11')) return true;
+                if (section === 'sec12' && b.innerText.includes('Section 12')) return true;
+                return false;
+            });
+            if (activeBtn) activeBtn.classList.add('active');
+
+            let filtered = osDatabase;
+            if (section === 'top20') {
+                filtered = osDatabase.filter(item => item.top20);
+            } else if (section !== 'all') {
+                filtered = osDatabase.filter(item => item.sec === section);
+            }
+            renderQuestions(filtered);
+        }
+
+        // SEARCH ENGINE FUNCTIONALITY
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            let baseData = osDatabase;
+            
+            if (currentFilter === 'top20') {
+                baseData = osDatabase.filter(item => item.top20);
+            } else if (currentFilter !== 'all') {
+                baseData = osDatabase.filter(item => item.sec === currentFilter);
+            }
+
+            const filtered = baseData.filter(item => {
+                return item.q.toLowerCase().includes(query) || 
+                       item.a.toLowerCase().includes(query) ||
+                       (item.matlab && item.matlab.toLowerCase().includes(query));
+            });
+            renderQuestions(filtered);
+        });
+
+        // STUDY MODES
+        function toggleDarkStudyMode() {
+            document.body.classList.toggle('dark-study-mode');
+            document.getElementById('sidebar').classList.toggle('sidebar-dark');
+        }
+
+        // INITIAL LOAD
+        window.onload = function() {
+            renderQuestions(osDatabase);
+        }
+    </script>
+</body>
+</html>
